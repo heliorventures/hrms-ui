@@ -121,6 +121,19 @@ function approvalRules(
 }
 
 export const NAVIGATION_DESTINATIONS: readonly NavigationDestination[] = [
+  page('settings', '/organization-settings', 'Organization settings', 140.4, [
+    'organization',
+    'companies',
+    'roles',
+    'access assignments',
+    'directory',
+  ]),
+  {
+    path: '/organization-access',
+    label: 'My organization access',
+    order: 14,
+    keywords: ['organization', 'identity', 'invitation', 'link account'],
+  },
   {
     path: '/organization-workspace',
     label: 'Organization workspace',
@@ -339,7 +352,12 @@ export const NAVIGATION_DESTINATIONS: readonly NavigationDestination[] = [
     'api',
     'availability',
   ]),
-  page('settings', '/admin/settings', 'Administration', 144, ['company', 'settings']),
+  page('settings', '/admin/settings', 'Company settings', 144, [
+    'company',
+    'settings',
+    'email',
+    'smtp',
+  ]),
   reports('people', 'people', 26),
   reports('attendance', 'attendance', 33),
   reports('timesheets', 'timesheets', 44),

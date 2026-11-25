@@ -78,8 +78,9 @@ const WORKSPACES: Partial<Record<NavigationSectionKey, readonly WorkspaceDefinit
     },
   ],
   settings: [
+    { label: 'Organization settings', paths: ['/organization-settings'] },
     { label: 'Access', paths: ['/admin/access'] },
-    { label: 'Administration', paths: ['/admin/settings'] },
+    { label: 'Company settings', paths: ['/admin/settings'] },
     { label: 'Service health', paths: ['/admin/module-health'] },
   ],
 };

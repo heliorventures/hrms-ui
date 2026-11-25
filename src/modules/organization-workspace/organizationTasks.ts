@@ -1,11 +1,4 @@
-export type OrganizationTask =
-  | 'inbox'
-  | 'team'
-  | 'progress'
-  | 'history'
-  | 'payroll'
-  | 'hr'
-  | 'administration';
+export type OrganizationTask = 'inbox' | 'team' | 'progress' | 'history' | 'payroll' | 'hr';
 interface TaskFlags {
   canManage: boolean;
   canDelegate: boolean;
@@ -43,7 +36,5 @@ export function organizationTasks(
     )
   )
     tasks.push({ value: 'hr', label: 'Company HR administration' });
-  if (organization.canManage || organization.canDelegate)
-    tasks.push({ value: 'administration', label: 'Administration' });
   return tasks;
 }

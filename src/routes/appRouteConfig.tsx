@@ -372,7 +372,7 @@ export const TENANT_APP_ROUTES: AppChildRoute[] = [
   {
     kind: 'page',
     path: 'admin/settings',
-    title: 'Administration settings',
+    title: 'Company settings',
     tenantPath: '/admin/settings',
     load: () => import('../modules/admin/AdminSettingsPage'),
   },

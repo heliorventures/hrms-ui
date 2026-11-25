@@ -194,7 +194,6 @@ const SCOPED_CAPABILITY_PERMISSIONS: Partial<
   'route.admin.expenseCategories': { permission: PERMISSIONS.expenseManage, scopes: ALL_SCOPE },
   'route.admin.leaveSettings': { permission: PERMISSIONS.leaveManage, scopes: ALL_SCOPE },
   'route.admin.moduleHealth': { permission: PERMISSIONS.roleManage, scopes: ALL_SCOPE },
-  'route.admin.settings': { permission: PERMISSIONS.roleManage, scopes: ALL_SCOPE },
   'route.insights': { permission: PERMISSIONS.analyticsRead, scopes: ALL_SCOPE },
   'route.workplace.compensation': {
     permission: PERMISSIONS.compensationManage,

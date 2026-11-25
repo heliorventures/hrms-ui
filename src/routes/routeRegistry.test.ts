@@ -41,6 +41,18 @@ const EXPECTED_TENANT_ROUTES = [
   { kind: 'page', path: 'loans/policies', title: 'Loan policies', tenantPath: '/loans/policies' },
   {
     kind: 'page',
+    path: 'organization-settings',
+    title: 'Organization settings',
+    tenantPath: '/organization-settings',
+  },
+  {
+    kind: 'page',
+    path: 'organization-access',
+    title: 'My organization access',
+    tenantPath: '/organization-access',
+  },
+  {
+    kind: 'page',
     path: 'organization-workspace',
     title: 'Organization workspace',
     tenantPath: '/organization-workspace',
@@ -308,7 +320,7 @@ const EXPECTED_TENANT_ROUTES = [
   {
     kind: 'page',
     path: 'admin/settings',
-    title: 'Administration settings',
+    title: 'Company settings',
     tenantPath: '/admin/settings',
   },
   {

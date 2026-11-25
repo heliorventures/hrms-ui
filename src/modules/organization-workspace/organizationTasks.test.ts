@@ -17,7 +17,7 @@ it('does not turn organization metadata administration into employee or payroll 
     organizationTasks({ ...workspace, canManage: true }, [
       { capabilities: ['organization:manage'] },
     ])
-  ).toEqual([{ value: 'administration', label: 'Administration' }]);
+  ).toEqual([]);
 });
 
 it('exposes team tasks for explicit employee-read or feedback capabilities without a private review inbox', () => {

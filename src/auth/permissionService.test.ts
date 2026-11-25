@@ -3,6 +3,26 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedClientSession } from './clientSession';
 import { createPermissionService } from './permissionService';
 
+describe('Email within existing Settings', () => {
+  it('email-only account enters existing settings with ALL read scope and no employee identity', () => {
+    expect(
+      serviceWith(['email_settings:read'], [], { 'email_settings:read': 'ALL' }).canRoute(
+        '/admin/settings'
+      )
+    ).toBe(true);
+    for (const scope of ['SELF', 'TEAM', 'DEPARTMENT', ''])
+      expect(
+        serviceWith(['email_settings:read'], [], { 'email_settings:read': scope }).canRoute(
+          '/admin/settings'
+        )
+      ).toBe(false);
+  });
+  it('manage or test alone cannot enter settings', () => {
+    for (const code of ['email_settings:manage', 'email_settings:test'])
+      expect(serviceWith([code], [], { [code]: 'ALL' }).canRoute('/admin/settings')).toBe(false);
+  });
+});
+
 function serviceWith(
   permissions: string[],
   jwtRoles: string[] = [],

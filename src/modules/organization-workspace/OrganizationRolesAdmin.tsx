@@ -7,7 +7,6 @@ import {
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
 
-import OrganizationBindings from './OrganizationBindings';
 import type { OrganizationRecord } from './organizationDocuments';
 import OrganizationPager from './OrganizationPager';
 import OrganizationQueryState from './OrganizationQueryState';
@@ -21,7 +20,7 @@ const OrganizationRolesAdmin = ({ scope }: { scope: OrganizationScope }) => {
   const [editor, setEditor] = useState<OrganizationRecord | 'new' | null>(null);
   const roles = useOrganizationConfiguration(scope, OrganizationConfigurationKind.Roles);
   const catalog = useOrganizationQuery(
-    `${organizationScopeKey(scope)}|catalog`,
+    scope.organization.canManage ? `${organizationScopeKey(scope)}|catalog` : null,
     async () =>
       (await scope.client.request(OrganizationCapabilityCatalogDocument))
         .organizationCapabilityCatalog
@@ -70,7 +69,6 @@ const OrganizationRolesAdmin = ({ scope }: { scope: OrganizationScope }) => {
           />
         </OrganizationQueryState>
       ) : null}
-      <OrganizationBindings scope={scope} roles={roles.data?.items ?? []} />
     </div>
   );
 };

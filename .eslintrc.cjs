@@ -23,6 +23,7 @@ module.exports = {
     'src/api/loans/**',
     'src/api/organization/**',
     'src/api/organization-employee/**',
+    'src/api/notification/**',
   ],
   parser: '@typescript-eslint/parser',
   parserOptions: {

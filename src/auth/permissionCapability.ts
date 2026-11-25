@@ -25,6 +25,10 @@ const ALL_SCOPE: readonly ExplicitPermissionScope[] = ['ALL'];
 const SELF_SCOPE: readonly ExplicitPermissionScope[] = ['SELF'];
 
 const CAPABILITY_ANY_RULES: Partial<Record<Capability, readonly Check[]>> = {
+  'route.admin.settings': [
+    check(PERMISSIONS.roleManage, ALL_SCOPE),
+    check(PERMISSIONS.emailSettingsRead, ALL_SCOPE),
+  ],
   'route.admin.companyLocations': [
     check(PERMISSIONS.employeeManage, ALL_SCOPE),
     check(PERMISSIONS.employeeWrite, ALL_SCOPE),

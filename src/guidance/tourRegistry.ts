@@ -31,6 +31,7 @@ import { organizationDocumentsTour } from '../modules/organization/guidance/Orga
 import { organizationEmployeesTour } from '../modules/organization/guidance/OrganizationEmployeesTour';
 import { orgChartTour } from '../modules/organization/guidance/OrgChartTour';
 import { profileReviewTour } from '../modules/organization/guidance/ProfileReviewTour';
+import { organizationPageTours } from '../modules/organization-workspace/OrganizationPageTours';
 import { payrollCompensationPageTour } from '../modules/payroll/guidance/PayrollCompensationPageTour';
 import { payrollPageTour } from '../modules/payroll/guidance/PayrollPageTour';
 import { payrollPayPageTour } from '../modules/payroll/guidance/PayrollPayPageTour';
@@ -108,6 +109,7 @@ export const TOUR_REGISTRY: readonly TourDefinition[] = [
   hrAccessManagementPageTour,
   adminSettingsPageTour,
   moduleHealthPageTour,
+  ...organizationPageTours,
 ].map(withFeatureDestinations);
 
 /**

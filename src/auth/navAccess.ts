@@ -13,7 +13,9 @@ export function canManageNotifications(opts: NavAccessOptions): boolean {
 }
 
 export function canAccessTenantPath(path: string, opts: NavAccessOptions): boolean {
-  if (path === '/organization-workspace') {
+  if (
+    ['/organization-workspace', '/organization-settings', '/organization-access'].includes(path)
+  ) {
     return organizationEnabled() && opts.clientSession !== null;
   }
   return createPermissionService(opts.clientSession).canRoute(path);

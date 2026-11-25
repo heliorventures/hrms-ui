@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { GraphQLClient } from 'graphql-request';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import {
@@ -11,19 +12,17 @@ import {
   OrganizationOperation,
   OrganizationPendingCommandsDocument,
   OrganizationResourceDocument,
+  OrganizationWorkspacesDocument,
 } from '../../api/organization/graphql';
 
-import type {
-  OrganizationClientScope,
-  OrganizationCommands,
-  OrganizationWorkspace,
-} from './organizationTypes';
+import type { OrganizationClientScope, OrganizationWorkspace } from './organizationTypes';
 import OrganizationWorkspaceShell from './OrganizationWorkspaceShell';
+import { useOrganizationSession } from './useOrganizationSession';
 
 afterEach(cleanup);
 
 const organization: OrganizationWorkspace = {
-  id: 'org-a',
+  id: '00000000-0000-4000-8000-000000000001',
   name: 'Synthetic Organization',
   version: 1,
   canManage: false,
@@ -34,17 +33,9 @@ const organization: OrganizationWorkspace = {
   canHistory: false,
   canPayroll: false,
 };
-const commands: OrganizationCommands = {
-  commands: [],
-  submit: vi.fn().mockResolvedValue(undefined),
-  retry: vi.fn().mockResolvedValue(undefined),
-  check: vi.fn().mockResolvedValue(undefined),
-  cancel: vi.fn().mockResolvedValue(undefined),
-  retainOrganizations: vi.fn(),
-  retainCompanies: vi.fn(),
-  reset: vi.fn(),
-  restorePending: vi.fn(),
-  beginPendingRecovery: vi.fn(() => vi.fn(() => false)),
+const SessionShell = ({ access }: { access: OrganizationClientScope }) => {
+  const session = useOrganizationSession('work', access);
+  return <OrganizationWorkspaceShell session={session} />;
 };
 const accessWith = (request: unknown): OrganizationClientScope => ({
   client: { request } as GraphQLClient,
@@ -56,6 +47,8 @@ const accessWith = (request: unknown): OrganizationClientScope => ({
 
 it('keeps payroll unavailable to metadata-only administrators', async () => {
   const request = vi.fn().mockImplementation((document: unknown) => {
+    if (document === OrganizationWorkspacesDocument)
+      return Promise.resolve({ organizationWorkspaces: [{ ...organization, canManage: true }] });
     if (document === OrganizationPendingCommandsDocument)
       return Promise.resolve({
         organizationPendingCommands: {
@@ -96,15 +89,12 @@ it('keeps payroll unavailable to metadata-only administrators', async () => {
     return Promise.reject(new Error('Unexpected synthetic operation'));
   });
   render(
-    <OrganizationWorkspaceShell
-      access={accessWith(request)}
-      organization={{ ...organization, canManage: true }}
-      commands={commands}
-      refreshAccess={vi.fn()}
-    />
+    <MemoryRouter>
+      <SessionShell access={accessWith(request)} />
+    </MemoryRouter>
   );
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Administration' })).toBeDefined());
-  expect(screen.queryByRole('button', { name: 'Scoped payroll' })).toBeNull();
+  await screen.findByText('No organization tasks are granted to this identity.');
+  expect(screen.queryByRole('tab', { name: 'Payroll' })).toBeNull();
   expect(request.mock.calls.some(([document]) => document === OrganizationResourceDocument)).toBe(
     false
   );
@@ -112,6 +102,10 @@ it('keeps payroll unavailable to metadata-only administrators', async () => {
 
 it('does not read payroll until the user selects an explicit authorized business company', async () => {
   const request = vi.fn().mockImplementation((document: unknown) => {
+    if (document === OrganizationWorkspacesDocument)
+      return Promise.resolve({
+        organizationWorkspaces: [{ ...organization, canApprove: true, canPayroll: true }],
+      });
     if (document === OrganizationPendingCommandsDocument)
       return Promise.resolve({
         organizationPendingCommands: {
@@ -126,7 +120,7 @@ it('does not read payroll until the user selects an explicit authorized business
       return Promise.resolve({
         organizationCompanies: [
           {
-            membershipId: 'member-b',
+            membershipId: '00000000-0000-4000-8000-000000000002',
             tenantId: 'company-b',
             name: 'Company B',
             status: 'ACTIVE',
@@ -152,7 +146,7 @@ it('does not read payroll until the user selects an explicit authorized business
       return Promise.resolve({
         organizationResource: {
           commandId: 'read-b',
-          resourceId: 'member-b',
+          resourceId: '00000000-0000-4000-8000-000000000002',
           status: 'COMMITTED',
           resourceVersion: 7,
           result: { cycles: [], after: null, has_more: false },
@@ -161,15 +155,12 @@ it('does not read payroll until the user selects an explicit authorized business
     return Promise.reject(new Error('Unexpected synthetic operation'));
   });
   render(
-    <OrganizationWorkspaceShell
-      access={accessWith(request)}
-      organization={{ ...organization, canApprove: true, canPayroll: true }}
-      commands={commands}
-      refreshAccess={vi.fn()}
-    />
+    <MemoryRouter>
+      <SessionShell access={accessWith(request)} />
+    </MemoryRouter>
   );
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Scoped payroll' })).toBeDefined());
-  fireEvent.click(screen.getByRole('button', { name: 'Scoped payroll' }));
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'Payroll' })).toBeDefined());
+  fireEvent.click(screen.getByRole('tab', { name: 'Payroll' }));
   await waitFor(() =>
     expect(
       screen.getByText('Select the explicit business target company for payroll.')
@@ -179,15 +170,15 @@ it('does not read payroll until the user selects an explicit authorized business
     false
   );
   fireEvent.change(screen.getByRole('combobox', { name: 'Business target company' }), {
-    target: { value: 'member-b' },
+    target: { value: '00000000-0000-4000-8000-000000000002' },
   });
   await waitFor(() =>
     expect(request).toHaveBeenCalledWith(
       OrganizationResourceDocument,
       expect.objectContaining({
-        organizationId: 'org-a',
-        membershipId: 'member-b',
-        resourceId: 'member-b',
+        organizationId: '00000000-0000-4000-8000-000000000001',
+        membershipId: '00000000-0000-4000-8000-000000000002',
+        resourceId: '00000000-0000-4000-8000-000000000002',
         expectedVersion: 7,
         operation: OrganizationOperation.PayrollList,
       })

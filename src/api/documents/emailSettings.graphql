@@ -1,0 +1,34 @@
+fragment CompanyEmailSettingsFields on EmailSettingsPublic {
+  id
+  version
+  enabled
+  smtpHost
+  smtpPort
+  tlsMode
+  senderName
+  senderEmail
+  accountEmail
+  credentialPresent
+  categories {
+    leave
+    approval
+    payslip
+    missedPunchOut
+  }
+}
+
+query CompanyEmailSettings {
+  emailSettings { ...CompanyEmailSettingsFields }
+}
+
+mutation SaveCompanyEmailSettings($input: SaveEmailSettingsInput!) {
+  saveEmailSettings(input: $input) { ...CompanyEmailSettingsFields }
+}
+
+mutation SendCompanyEmailSettingsTest($expectedVersion: Int!) {
+  sendEmailSettingsTest(expectedVersion: $expectedVersion) { id state code }
+}
+
+query CompanyEmailSettingsTest($id: UUID!) {
+  emailSettingsTest(id: $id) { id state code }
+}

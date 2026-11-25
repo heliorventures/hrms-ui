@@ -1,0 +1,83 @@
+# Generated from local kabipay-notification export_schema SDL.
+input SaveEmailSettingsInput {
+  expectedVersion: Int!
+  enabled: Boolean!
+  smtpHost: String!
+  smtpPort: Int!
+  senderName: String!
+  senderEmail: String!
+  accountEmail: String!
+  categories: EmailCategoriesInput!
+  credentialAction: EmailCredentialAction!
+  credentialValue: String
+}
+
+enum EmailCredentialAction {
+  PRESERVE
+  REPLACE
+  CLEAR
+}
+
+input EmailCategoriesInput {
+  leave: Boolean!
+  approval: Boolean!
+  payslip: Boolean!
+  missedPunchOut: Boolean!
+}
+
+type EmailTestStatus {
+  id: UUID!
+  state: EmailTestState!
+  code: String
+}
+
+enum EmailTestState {
+  QUEUED
+  ACCEPTED
+  FAILED
+  UNCERTAIN
+  SKIPPED
+}
+
+"""
+A UUID is a unique 128-bit number, stored as 16 octets. UUIDs are parsed as
+Strings within GraphQL. UUIDs are used to assign unique identifiers to
+entities without requiring a central allocating authority.
+
+# References
+
+* [Wikipedia: Universally Unique Identifier](http://en.wikipedia.org/wiki/Universally_unique_identifier)
+* [RFC4122: A Universally Unique Identifier (UUID) URN Namespace](http://tools.ietf.org/html/rfc4122)
+"""
+scalar UUID
+
+type EmailSettingsPublic {
+  id: UUID!
+  version: Int!
+  enabled: Boolean!
+  smtpHost: String!
+  smtpPort: Int!
+  tlsMode: String!
+  senderName: String!
+  senderEmail: String!
+  accountEmail: String!
+  categories: EmailCategories!
+  credentialPresent: Boolean!
+}
+
+type EmailCategories {
+  leave: Boolean!
+  approval: Boolean!
+  payslip: Boolean!
+  missedPunchOut: Boolean!
+}
+
+extend type Query {
+  emailSettings: EmailSettingsPublic!
+  emailSettingsTest(id: UUID!): EmailTestStatus!
+}
+
+extend type Mutation {
+  saveEmailSettings(input: SaveEmailSettingsInput!): EmailSettingsPublic!
+  sendEmailSettingsTest(expectedVersion: Int!): EmailTestStatus!
+}

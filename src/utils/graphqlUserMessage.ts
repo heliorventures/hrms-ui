@@ -1,5 +1,7 @@
 import { ClientError } from 'graphql-request';
 
+import { EMAIL_SETTINGS_MESSAGES } from './emailSettingsMessages';
+
 const FALLBACK_MESSAGE = 'We could not complete this action. Try again.';
 export const LEAVE_WORKFLOW_REFRESH_MESSAGE =
   'This leave request moved to another approval step. Refresh leave requests before trying again.';
@@ -9,6 +11,10 @@ const ATTENDANCE_CONFLICT_MESSAGE =
   'This attendance record changed. Refresh it before trying again.';
 
 function codeToMessage(code: string): string | null {
+  return EMAIL_SETTINGS_MESSAGES[code.toUpperCase()] ?? standardCodeToMessage(code);
+}
+
+function standardCodeToMessage(code: string): string | null {
   switch (code.toUpperCase()) {
     case 'BAD_USER_INPUT':
     case 'VALIDATION_ERROR':
