@@ -1,0 +1,34 @@
+query CompanyDepartments($page: PageInput, $search: String) {
+  companyDepartments(page: $page, search: $search) {
+    nodes {
+      id
+      name
+      code
+      parentDepartmentId
+    }
+    pageInfo {
+      totalCount
+      totalPages
+      currentPage
+      perPage
+      hasNextPage
+      hasPrevPage
+    }
+  }
+}
+
+mutation CreateDepartment($input: CreateDepartmentInput!) {
+  createDepartment(input: $input) {
+    id
+    name
+    code
+    parentDepartmentId
+  }
+}
+
+query EmployeeDepartmentReferences($page: PageInput, $search: String) {
+  employeeDepartmentReferences(page: $page, search: $search) {
+    nodes { id name code parentDepartmentId }
+    pageInfo { totalCount totalPages currentPage perPage hasNextPage hasPrevPage }
+  }
+}

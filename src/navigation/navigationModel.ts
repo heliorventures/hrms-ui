@@ -353,6 +353,8 @@ export const NAVIGATION_DESTINATIONS: readonly NavigationDestination[] = [
     'availability',
   ]),
   page('settings', '/admin/settings', 'Company settings', 144, [
+    'departments',
+    'create department',
     'company',
     'settings',
     'email',

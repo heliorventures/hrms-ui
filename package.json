@@ -17,6 +17,7 @@
     "codegen:organization": "node scripts/generate-organization-client.mjs",
     "codegen:notification": "node scripts/generate-notification-client.mjs",
     "codegen:organization-employee": "node scripts/generate-organization-employee-client.mjs",
+    "codegen:departments": "node scripts/generate-departments-client.mjs",
     "test:recorder": "node --test tools/demo-recorder/test/*.test.mjs",
     "test": "vitest run",
     "security:audit": "npm audit --package-lock-only --include=dev --audit-level=low"

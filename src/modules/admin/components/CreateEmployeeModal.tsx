@@ -18,8 +18,8 @@ import { useFeedbackState } from '../../../hooks/useFeedbackState';
 import { useGraphClient } from '../../../hooks/useGraphClient';
 import { toDateInputValue } from '../../../utils/dateInput';
 import { graphQlUserMessage } from '../../../utils/graphqlUserMessage';
+import EmployeeDepartmentPicker from '../departments/EmployeeDepartmentPicker';
 import {
-  buildDepartmentOptions,
   buildDesignationOptions,
   buildManagerOptions,
   EMPLOYEE_STATUS_OPTIONS,
@@ -55,7 +55,6 @@ const CreateEmployeeModal = ({ isOpen, onClose, onCreated }: CreateEmployeeModal
   const [departmentId, setDepartmentId] = useState('');
   const [designationId, setDesignationId] = useState('');
   const [reportingManagerId, setReportingManagerId] = useState('');
-  const [deptOptions, setDeptOptions] = useState<SelectOption[]>([]);
   const [desigOptions, setDesigOptions] = useState<SelectOption[]>([]);
   const [managerOptions, setManagerOptions] = useState<SelectOption[]>([]);
   const [roleOptions, setRoleOptions] = useState<SelectOption[]>([]);
@@ -93,9 +92,8 @@ const CreateEmployeeModal = ({ isOpen, onClose, onCreated }: CreateEmployeeModal
         canManageLoginAccounts
           ? EmployeeModalAdminDirectoryDocument
           : EmployeeModalDirectoryDocument,
-        { dlim: 100, glim: 100, elim: 100, rlim: 80 }
+        { dlim: 1, glim: 100, elim: 100, rlim: 80 }
       );
-      setDeptOptions(buildDepartmentOptions(res.departments ?? []));
       setDesigOptions(buildDesignationOptions(res.designations ?? []));
       setManagerOptions(buildManagerOptions(res.employees ?? []));
       setRoleOptions([
@@ -278,15 +276,7 @@ const CreateEmployeeModal = ({ isOpen, onClose, onCreated }: CreateEmployeeModal
           fullWidth
         />
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Select
-            label="Department"
-            value={departmentId}
-            onChange={(e) => {
-              setDepartmentId(e.target.value);
-            }}
-            options={deptOptions.length ? deptOptions : [LOADING_EMPLOYEE_FORM_OPTION]}
-            fullWidth
-          />
+          <EmployeeDepartmentPicker value={departmentId} onChange={setDepartmentId} />
           <Select
             label="Designation"
             value={designationId}

@@ -1,0 +1,20 @@
+# Employee service department-management contract. Verify with codegen:departments --schema-path <Employee SDL>.
+input CreateDepartmentInput {
+  name: String!
+  code: String!
+  parentDepartmentId: ID
+}
+
+type CompanyDepartmentPage {
+  nodes: [Department!]!
+  pageInfo: PageInfo!
+}
+
+extend type Query {
+  companyDepartments(page: PageInput, search: String): CompanyDepartmentPage!
+  employeeDepartmentReferences(page: PageInput, search: String): CompanyDepartmentPage!
+}
+
+extend type Mutation {
+  createDepartment(input: CreateDepartmentInput!): Department!
+}

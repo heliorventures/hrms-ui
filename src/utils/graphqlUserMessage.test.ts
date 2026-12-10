@@ -5,6 +5,16 @@ import { describe, expect, it } from 'vitest';
 import { graphQlUserMessage } from './graphqlUserMessage';
 
 describe('graphQlUserMessage', () => {
+  it('explains department name conflicts without exposing database errors', () => {
+    expect(graphQlUserMessage({ code: 'DEPARTMENT_NAME_CONFLICT' })).toBe(
+      'A department already uses this name. Choose a different name.'
+    );
+  });
+  it('explains department code conflicts without exposing database errors', () => {
+    expect(graphQlUserMessage({ code: 'DEPARTMENT_CODE_CONFLICT' })).toBe(
+      'A department already uses this code. Choose a different code.'
+    );
+  });
   it('maps managed-attendance conflicts and denials without exposing target details', () => {
     expect(graphQlUserMessage({ code: 'CONFLICT' }, 'attendance-management')).toBe(
       'This attendance record changed. Refresh it before trying again.'

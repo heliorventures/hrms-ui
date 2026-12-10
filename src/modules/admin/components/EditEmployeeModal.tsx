@@ -24,8 +24,8 @@ import {
   employeeManagerName,
   localManagerUpdate,
 } from '../../organization/employeeManagerPresentation';
+import EmployeeDepartmentPicker from '../departments/EmployeeDepartmentPicker';
 import {
-  buildDepartmentOptions,
   buildDesignationOptions,
   buildManagerOptions,
   EMPLOYEE_STATUS_OPTIONS,
@@ -43,6 +43,7 @@ export interface EditEmployeeRow {
   employmentType?: string | null;
   dateOfJoining: string;
   departmentId?: string | null;
+  departmentName?: string | null;
   designationId?: string | null;
   reportingManagerId?: string | null;
   reportingManagerOrganizationManaged: boolean;
@@ -84,7 +85,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
   const [accountRoleId, setAccountRoleId] = useState('');
   const [accountBusy, setAccountBusy] = useState(false);
   const [accountMessage, setAccountMessage] = useFeedbackState<string | null>(null, 'success');
-  const [deptOptions, setDeptOptions] = useState<SelectOption[]>([]);
   const [desigOptions, setDesigOptions] = useState<SelectOption[]>([]);
   const [managerOptions, setManagerOptions] = useState<SelectOption[]>([]);
   const [roleOptions, setRoleOptions] = useState<SelectOption[]>([]);
@@ -101,9 +101,8 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
         tenantDirectoryRoles?: { id: string; name: string; isSystemRole: boolean }[];
       }>(
         canReadRoleDirectory ? EmployeeModalAdminDirectoryDocument : EmployeeModalDirectoryDocument,
-        { dlim: 100, glim: 100, elim: 100, rlim: 80 }
+        { dlim: 1, glim: 100, elim: 100, rlim: 80 }
       );
-      setDeptOptions(buildDepartmentOptions(res.departments ?? []));
       setDesigOptions(buildDesignationOptions(res.designations ?? []));
       setManagerOptions(buildManagerOptions(res.employees ?? [], employee?.id));
       setRoleOptions([
@@ -465,14 +464,10 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
           )}
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Select
-            label="Department"
+          <EmployeeDepartmentPicker
             value={departmentId}
-            onChange={(e) => {
-              setDepartmentId(e.target.value);
-            }}
-            options={deptOptions.length ? deptOptions : [LOADING_EMPLOYEE_FORM_OPTION]}
-            fullWidth
+            currentLabel={departmentId === employee?.departmentId ? employee.departmentName : null}
+            onChange={setDepartmentId}
           />
           <Select
             label="Designation"

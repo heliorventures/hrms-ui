@@ -3,6 +3,23 @@ import { describe, expect, it } from 'vitest';
 import type { ParsedClientSession } from './clientSession';
 import { createPermissionService } from './permissionService';
 
+describe('Departments within Company settings', () => {
+  it('allows employee write/manage only with company-wide scope', () => {
+    for (const permission of ['employee:write', 'employee:manage']) {
+      for (const scope of ['SELF', 'TEAM', 'DEPARTMENT', ''])
+        expect(
+          serviceWith([permission], [], { [permission]: scope }).canRoute('/admin/settings')
+        ).toBe(false);
+      expect(
+        serviceWith([permission], [], { [permission]: 'ALL' }).canRoute('/admin/settings')
+      ).toBe(true);
+    }
+    expect(
+      serviceWith(['employee:read'], [], { 'employee:read': 'ALL' }).canRoute('/admin/settings')
+    ).toBe(false);
+  });
+});
+
 describe('Email within existing Settings', () => {
   it('email-only account enters existing settings with ALL read scope and no employee identity', () => {
     expect(

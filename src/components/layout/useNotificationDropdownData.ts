@@ -16,6 +16,8 @@ import {
 } from '../../modules/notifications/notificationQueries';
 import { graphQlUserMessage } from '../../utils/graphqlUserMessage';
 
+import { useVisibleNotificationPolling } from './useVisibleNotificationPolling';
+
 export interface BoardNotification {
   id: string;
   title?: string | null;
@@ -34,7 +36,6 @@ interface NotificationPreviewData {
 }
 
 const PREVIEW_LIMIT = 15;
-const REFRESH_MS = 60_000;
 
 type NotificationClient = ReturnType<typeof useGraphClient>;
 
@@ -112,6 +113,7 @@ export function useNotificationDropdownData({
   clientRef.current = client;
   const [state, setState] = useState<NotificationState>(() => emptyNotificationState(client));
   const countRequestId = useRef(0);
+  const countInFlight = useRef<number | null>(null);
   const previewRequestId = useRef(0);
 
   const loadCount = useCallback(
@@ -128,9 +130,15 @@ export function useNotificationDropdownData({
   );
 
   const refreshCount = useCallback(async () => {
-    if (!isAuthenticated) return;
+    if (
+      !isAuthenticated ||
+      document.visibilityState !== 'visible' ||
+      countInFlight.current !== null
+    )
+      return;
     const requestClient = client;
     const requestId = ++countRequestId.current;
+    countInFlight.current = requestId;
     try {
       const data = await loadCount();
       if (requestId !== countRequestId.current || clientRef.current !== requestClient) return;
@@ -145,6 +153,8 @@ export function useNotificationDropdownData({
         ...stateForClient(current, requestClient),
         countError: graphQlUserMessage(error),
       }));
+    } finally {
+      if (countInFlight.current === requestId) countInFlight.current = null;
     }
   }, [client, isAuthenticated, loadCount]);
 
@@ -189,10 +199,14 @@ export function useNotificationDropdownData({
     }
 
     setState(emptyNotificationState(client));
-    void refreshCount();
-    const timer = window.setInterval(() => void refreshCount(), REFRESH_MS);
-    return () => window.clearInterval(timer);
+    return () => {
+      countRequestId.current += 1;
+      previewRequestId.current += 1;
+      countInFlight.current = null;
+    };
   }, [client, isAuthenticated, refreshCount]);
+
+  useVisibleNotificationPolling(isAuthenticated, refreshCount);
 
   useEffect(() => {
     if (isOpen && isAuthenticated) void refreshPreview();

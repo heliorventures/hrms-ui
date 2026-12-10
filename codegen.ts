@@ -54,6 +54,7 @@ const schema: CodegenConfig['schema'] = [
   join(__dirname, 'src', 'api', 'schema-extensions', 'prejoining.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'hrms-guidance.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'company-working-calendar.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'departments.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'loans.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'organization.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'notification-email.graphql'),

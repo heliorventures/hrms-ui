@@ -7,10 +7,12 @@ import PageTabs, { PageTabPanel } from '../../components/common/PageTabs';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePageTabs } from '../../hooks/usePageTabs';
 
+import { canManageDepartments } from './departments/departmentAccess';
 import { canViewEmail } from './email/emailSettingsModel';
 
 const Overview = lazy(() => import('./AdminSettingsOverview'));
 const EmailSettings = lazy(() => import('./email/EmailSettingsPanel'));
+const Departments = lazy(() => import('./departments/DepartmentsPanel'));
 
 const AdminSettingsPage = () => {
   const { tenantId, user, clientSession } = useAuth();
@@ -20,6 +22,7 @@ const AdminSettingsPage = () => {
       ? [{ id: 'administration', label: 'Administration' }]
       : []),
     ...(canViewEmail(access) ? [{ id: 'email', label: 'Email' }] : []),
+    ...(canManageDepartments(access) ? [{ id: 'departments', label: 'Departments' }] : []),
   ];
   const { tab, setTab } = usePageTabs(tabs);
   const owner = JSON.stringify([tenantId, user?.id, authorizationStateKey(clientSession)]);
@@ -30,6 +33,11 @@ const AdminSettingsPage = () => {
         <>
           <PageTabs tabs={tabs} value={tab} onValueChange={setTab} />
           <Suspense fallback={<p role="status">Loading settings...</p>}>
+            {tab === 'departments' && (
+              <PageTabPanel id="departments" activeTab={tab}>
+                <Departments key={owner} />
+              </PageTabPanel>
+            )}
             {tab === 'administration' && (
               <PageTabPanel id="administration" activeTab={tab}>
                 <Overview key={owner} />

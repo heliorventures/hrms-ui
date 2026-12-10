@@ -40,6 +40,10 @@ function standardCodeToMessage(code: string): string | null {
       return 'A login account already uses this email address. Use a different email or leave it blank.';
     case 'USER_USERNAME_CONFLICT':
       return 'A login account already uses this username. Choose a different username.';
+    case 'DEPARTMENT_CODE_CONFLICT':
+      return 'A department already uses this code. Choose a different code.';
+    case 'DEPARTMENT_NAME_CONFLICT':
+      return 'A department already uses this name. Choose a different name.';
     case 'EMPLOYEE_CODE_CONFLICT':
       return 'An employee already uses this employee code. Choose a different code.';
     case 'EXPENSE_CLAIM_LIMIT_EXCEEDED':
