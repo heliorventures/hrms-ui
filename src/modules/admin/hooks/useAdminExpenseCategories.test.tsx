@@ -8,12 +8,13 @@ import {
   ExpensePoliciesForAdminDocument,
   ExpensePolicyDirectoryDocument,
   UpsertExpensePolicyAdminDocument,
+  UpsertExpenseCategoryAdminDocument,
 } from '../../../api/graphql/graphql';
 
 import { useAdminExpenseCategories } from './useAdminExpenseCategories';
 
 type RequestClient = {
-  request: ReturnType<typeof vi.fn>;
+  request: ReturnType<typeof vi.fn<(document: unknown, variables?: unknown) => Promise<unknown>>>;
 };
 
 const graphState = vi.hoisted(() => ({
@@ -78,7 +79,7 @@ function deferred<T>() {
 }
 
 function createClient(directory: Promise<ReturnType<typeof completeDirectoryResult>>) {
-  const request = vi.fn();
+  const request = vi.fn<(document: unknown, variables?: unknown) => Promise<unknown>>();
   request.mockImplementation((document: unknown) => {
     if (document === AdminExpenseCategoriesDocument) {
       return Promise.resolve({ expenseCategories: [category] });
@@ -127,9 +128,7 @@ describe('useAdminExpenseCategories directory ownership', () => {
     await waitFor(() => {
       expect(view.result.current.policyPickerBusy).toBe(false);
       expect(view.result.current.departmentOptions.map(({ id }) => id)).toEqual(['department-b']);
-      expect(view.result.current.designationOptions.map(({ id }) => id)).toEqual([
-        'designation-b',
-      ]);
+      expect(view.result.current.designationOptions.map(({ id }) => id)).toEqual(['designation-b']);
       expect(view.result.current.roleOptions.map(({ id }) => id)).toEqual(['role-b']);
     });
 
@@ -151,9 +150,7 @@ describe('useAdminExpenseCategories directory ownership', () => {
   });
 
   it('hides retained options and blocks scoped submission until the replacement client directory is confirmed', async () => {
-    graphState.client = createClient(
-      Promise.resolve(directoryResult('department-a', 'Finance'))
-    );
+    graphState.client = createClient(Promise.resolve(directoryResult('department-a', 'Finance')));
     const firstClient = graphState.client;
     const view = renderHook(() => useAdminExpenseCategories());
 
@@ -210,9 +207,7 @@ describe('useAdminExpenseCategories directory ownership', () => {
   });
 
   it('exposes UUID fallback state only after the current client directory request fails', async () => {
-    graphState.client = createClient(
-      Promise.resolve(directoryResult('department-a', 'Finance'))
-    );
+    graphState.client = createClient(Promise.resolve(directoryResult('department-a', 'Finance')));
     const view = renderHook(() => useAdminExpenseCategories());
 
     await waitFor(() =>
@@ -348,5 +343,31 @@ describe('useAdminExpenseCategories directory ownership', () => {
 
     expect(view.result.current.policyForm.departmentId).toBe('department-a');
     expect(view.result.current.departmentOptions.map(({ id }) => id)).toEqual(['department-a']);
+  });
+});
+
+it('creates an expense category from its name without submitting a code', async () => {
+  const client = createClient(Promise.resolve(completeDirectoryResult('a')));
+  const previous = client.request.getMockImplementation();
+  if (!previous) throw new Error('Expected the base directory request fixture.');
+  client.request.mockImplementation((document: unknown, variables: unknown) => {
+    if (document === UpsertExpenseCategoryAdminDocument)
+      return Promise.resolve({ upsertExpenseCategoryAdmin: category });
+    return previous(document, variables);
+  });
+  graphState.client = client;
+  const view = renderHook(() => useAdminExpenseCategories());
+  await waitFor(() => expect(view.result.current.loading).toBe(false));
+  act(() => {
+    view.result.current.openNewCategory();
+  });
+  act(() => {
+    view.result.current.setForm({ name: 'Travel', code: '', maxAmountPerClaim: '' });
+  });
+  await act(async () => {
+    await view.result.current.saveCategory({ preventDefault() {} } as never);
+  });
+  expect(client.request).toHaveBeenCalledWith(UpsertExpenseCategoryAdminDocument, {
+    input: { id: undefined, name: 'Travel', maxAmountPerClaim: null },
   });
 });

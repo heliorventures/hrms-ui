@@ -1,0 +1,61 @@
+mutation ProvisionLeaveBalancesPage($year: Int!, $after: ID) {
+  provisionLeaveBalancesPage(year: $year, after: $after) {
+    employeeId
+    balancesUpdated
+    review
+  }
+}
+query LeaveAccrualPreview($employeeId: ID!, $leaveTypeId: ID!, $year: Int!) {
+  leaveAccrualPreview(employeeId: $employeeId, leaveTypeId: $leaveTypeId, year: $year)
+}
+mutation ActivateHalfDayLeaveSummary(
+  $employeeId: ID!
+  $leaveTypeId: ID!
+  $year: Int!
+  $requestId: ID!
+  $reason: String!
+  $reviewed: JSON!
+) {
+  activateHalfDayLeaveSummary(
+    employeeId: $employeeId
+    leaveTypeId: $leaveTypeId
+    year: $year
+    requestId: $requestId
+    reason: $reason
+    reviewed: $reviewed
+  )
+}
+mutation EnrollLeaveAccrualBaseline(
+  $employeeId: ID!
+  $leaveTypeId: ID!
+  $year: Int!
+  $through: NaiveDate
+  $priorCarry: String!
+  $reason: String!
+  $reviewed: JSON!
+) {
+  enrollLeaveAccrualBaseline(
+    employeeId: $employeeId
+    leaveTypeId: $leaveTypeId
+    year: $year
+    through: $through
+    priorCarry: $priorCarry
+    reason: $reason
+    reviewed: $reviewed
+  )
+}
+mutation ReconcileLeaveAccrual(
+  $employeeId: ID!
+  $leaveTypeId: ID!
+  $year: Int!
+  $reason: String!
+  $reviewed: JSON!
+) {
+  reconcileLeaveAccrual(
+    employeeId: $employeeId
+    leaveTypeId: $leaveTypeId
+    year: $year
+    reason: $reason
+    reviewed: $reviewed
+  )
+}

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { RbacAccessBoardDocument, type RbacAccessBoardQuery } from '../../api/rbac/graphql';
+import { useAsyncScope } from '../../hooks/useAsyncScope';
 import type { useGraphClient } from '../../hooks/useGraphClient';
 import { graphQlUserMessage } from '../../utils/graphqlUserMessage';
 
@@ -8,21 +9,31 @@ export function useRbacDirectory(
   client: ReturnType<typeof useGraphClient>,
   setError: (message: string | null) => void
 ) {
-  const [board, setBoard] = useState<RbacAccessBoardQuery | null>(null);
+  const [data, setData] = useState<{ owner: typeof client; board: RbacAccessBoardQuery } | null>(
+    null
+  );
+  const scope = useAsyncScope(client);
+  const sequence = useRef(0);
   const [loading, setLoading] = useState(true);
   const reload = useCallback(async () => {
+    const isCurrent = scope.capture();
+    if (!isCurrent()) return;
+    const requestId = ++sequence.current;
+    const current = () => isCurrent() && requestId === sequence.current;
     setLoading(true);
     setError(null);
     try {
-      setBoard(await client.request(RbacAccessBoardDocument));
+      const board = await client.request(RbacAccessBoardDocument);
+      if (current()) setData({ owner: client, board });
     } catch (err) {
-      setError(graphQlUserMessage(err));
+      if (current()) setError(graphQlUserMessage(err));
     } finally {
-      setLoading(false);
+      if (current()) setLoading(false);
     }
-  }, [client, setError]);
-  useEffect(() => {
+  }, [client, scope, setError]);
+  useLayoutEffect(() => {
+    setData(null);
     void reload();
   }, [reload]);
-  return { board, loading, reload };
+  return { board: data?.owner === client ? data.board : null, loading, reload };
 }

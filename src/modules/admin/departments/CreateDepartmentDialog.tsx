@@ -18,13 +18,11 @@ interface Props {
 }
 const CreateDepartmentDialog = ({ onClose, onCreated }: Props) => {
   const [name, setName] = useState('');
-  const [code, setCode] = useState('');
   const [parent, setParent] = useState<DepartmentChoice | null>(null);
   const mutation = useCompanyMutation();
   const save = async () => {
     const input: CreateDepartmentInput = {
       name: name.trim(),
-      code: code.trim(),
       parentDepartmentId: parent?.id ?? null,
     };
     if (await mutation.run(CreateDepartmentDocument, { input })) onCreated();
@@ -47,20 +45,10 @@ const CreateDepartmentDialog = ({ onClose, onCreated }: Props) => {
           onChange={(event) => setName(event.target.value)}
           fullWidth
         />
-        <Input
-          label="Department code"
-          value={code}
-          maxLength={50}
-          required
-          disabled={mutation.busy}
-          onChange={(event) => setCode(event.target.value)}
-          description="A unique code, such as HR or ENG. Codes are saved in uppercase."
-          fullWidth
-        />
         <DepartmentParentPicker selected={parent} onSelect={setParent} disabled={mutation.busy} />
         {mutation.error ? <FeedbackToast variant="error">{mutation.error}</FeedbackToast> : null}
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" disabled={mutation.busy || !name.trim() || !code.trim()}>
+          <Button type="submit" disabled={mutation.busy || !name.trim()}>
             {mutation.busy ? 'Saving department...' : 'Save department'}
           </Button>
           <Button type="button" variant="outline" disabled={mutation.busy} onClick={onClose}>

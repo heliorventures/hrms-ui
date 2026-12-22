@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { requireDemo } from './contracts.mjs';
 import { demoGeolocation } from './gps.mjs';
+import { validateProjectStory } from './scenarios/project-contracts.mjs';
+import { validateAssetStory } from './scenarios/asset-contracts.mjs';
 
 export const toolRoot = fileURLToPath(new URL('../', import.meta.url));
 export const repoRoot = path.resolve(toolRoot, '../..');
@@ -44,6 +46,8 @@ function range(data, name) {
 }
 
 export function validateScenarioData(id, config) {
+  validateProjectStory(id, config);
+  validateAssetStory(id, config);
   if (id === 'punch') demoGeolocation(config.attendance);
   if (id === 'leave-apply') {
     const data = config.leave;

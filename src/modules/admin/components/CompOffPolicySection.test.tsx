@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   ApprovedCompOffLeavesDocument,
+  AutoCompOffReviewDocument,
+  RetainReviewedCompOffCreditDocument,
   CancelApprovedCompOffLeaveDocument,
   CompOffSettingsDocument,
   SaveCompOffPolicyDocument,
@@ -45,6 +47,23 @@ const approved = {
 beforeEach(() => {
   state.permissions = new Set(['leave:manage']);
   state.request = vi.fn((document: unknown) => {
+    if (document === AutoCompOffReviewDocument)
+      return Promise.resolve({
+        compOffAutoReviews: [
+          {
+            id: 'source-1',
+            version: 2,
+            hasCredit: true,
+            employeeName: 'Asha Rao',
+            employeeCode: 'EMP01',
+            workedDate: '2026-12-15',
+            detail: 'credit is reserved',
+            snapshot: { workedMinutes: 120 },
+          },
+        ],
+      });
+    if (document === RetainReviewedCompOffCreditDocument)
+      return Promise.resolve({ retainReviewedCompOffCredit: true });
     if (document === CompOffSettingsDocument) return Promise.resolve(settings);
     if (document === ApprovedCompOffLeavesDocument)
       return Promise.resolve({ approvedCompOffLeaves: [approved] });
@@ -67,6 +86,27 @@ describe('comp-off administration', () => {
     expect(view.container.innerHTML).toBe('');
     expect(state.request).not.toHaveBeenCalled();
   });
+  it('shows automatic credit review evidence to HR', async () => {
+    render(<CompOffPolicySection />);
+    expect(await screen.findByText('credit is reserved')).toBeTruthy();
+    expect(within(screen.getByRole('article')).getByText(/2026-12-15/)).toBeTruthy();
+  });
+  it('submits the observed revision and evidence with the HR reason', async () => {
+    render(<CompOffPolicySection />);
+    await screen.findByText('credit is reserved');
+    fireEvent.change(screen.getByLabelText('Reason for retaining credit for Asha Rao'), {
+      target: { value: 'Approved historical exception' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Retain reviewed credit' }));
+    await waitFor(() =>
+      expect(state.request).toHaveBeenCalledWith(RetainReviewedCompOffCreditDocument, {
+        sourceId: 'source-1',
+        expectedVersion: 2,
+        expectedSnapshot: { workedMinutes: 120 },
+        reason: 'Approved historical exception',
+      })
+    );
+  });
   it('selects an employee by name and leaves all three optional limits unset', async () => {
     render(<CompOffPolicySection />);
     await waitFor(() =>
@@ -80,7 +120,7 @@ describe('comp-off administration', () => {
     fireEvent.change(screen.getByRole('listbox', { name: 'Employee' }), {
       target: { value: 'employee-1' },
     });
-    fireEvent.change(screen.getByLabelText('Credit validity (days after approval)'), {
+    fireEvent.change(screen.getByLabelText('Credit validity (days)'), {
       target: { value: '30' },
     });
     fireEvent.change(screen.getByLabelText('Submit claim within (days after work)'), {
@@ -95,6 +135,7 @@ describe('comp-off administration', () => {
           employeeId: 'employee-1',
           designationId: null,
           enabled: true,
+          earningApprovalMode: 'DISCOVER_THEN_HR_APPROVE',
           validityDays: 30,
           claimDeadlineDays: 7,
           monthlyEarningLimit: null,

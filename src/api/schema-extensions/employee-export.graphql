@@ -1,0 +1,10 @@
+type EmployeeCoreDataExport {
+  fileName: String!
+  csv: String!
+  rowCount: Int!
+  generatedAt: DateTime!
+}
+
+extend type Query {
+  employeeCoreDataCsv: EmployeeCoreDataExport!
+}

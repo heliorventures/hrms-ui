@@ -79,6 +79,13 @@ const AssetInventorySection = (props: AssetInventorySectionProps) => {
     },
     { key: 'assetTag', label: 'Tag', render: (row: AssetRow) => row.assetTag || '—' },
     {
+      key: 'configurationDetails',
+      label: 'Configuration',
+      render: (row: AssetRow) => (
+        <span className="whitespace-pre-wrap">{row.configurationDetails || '—'}</span>
+      ),
+    },
+    {
       key: 'serialNumber',
       label: 'Serial no.',
       render: (row: AssetRow) => row.serialNumber || '—',

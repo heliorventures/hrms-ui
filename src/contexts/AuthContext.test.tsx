@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { TokenPair } from '../auth/authClient';
+import { AuthError, type TokenPair } from '../auth/authClient';
 import {
+  clientRefreshKey,
   getClientAccessToken,
   getClientRefreshToken,
   getOperatorAccessToken,
@@ -24,6 +26,7 @@ const authClient = vi.hoisted(() => ({
   refreshClient: vi.fn<[string], Promise<TokenPair>>(),
   refreshOps: vi.fn<[string], Promise<TokenPair>>(),
 }));
+const tenantResolution = vi.hoisted(() => ({ id: '11111111-1111-4111-8111-111111111111' }));
 
 interface OriginalAuthClient {
   AuthError: new (status: number, code: string, message: string) => Error;
@@ -37,7 +40,7 @@ vi.mock('../auth/authClient', async (importOriginal) => {
 vi.mock('./TenantContext', () => ({
   useTenant: () => ({
     currentTenant: {
-      id: '11111111-1111-4111-8111-111111111111',
+      id: tenantResolution.id,
       name: 'Acme Health',
       companyCode: 'ACME',
     },
@@ -153,6 +156,7 @@ async function seedBothSessionsAndTenantError(): Promise<void> {
 }
 
 beforeEach(() => {
+  tenantResolution.id = TENANT_ID;
   localStorage.clear();
   setClientAccessToken(null);
   setOperatorAccessToken(null);
@@ -164,7 +168,7 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe('operator session expiry isolation', () => {
+describe('persisted client session lifecycle', () => {
   it('restores the tenant session from the tenant-keyed refresh token after browser refresh', async () => {
     setClientRefreshToken(TENANT_ID, `${TENANT_ID}.stored-refresh`);
     authClient.refreshClient.mockResolvedValueOnce({
@@ -177,8 +181,148 @@ describe('operator session expiry isolation', () => {
     await waitFor(() => expect(screen.getByTestId('tenant-user').textContent).toBe('tenant-user'));
     expect(authClient.refreshClient).toHaveBeenCalledWith(`${TENANT_ID}.stored-refresh`);
     expect(getClientRefreshToken(TENANT_ID)).toBe(`${TENANT_ID}.rotated-refresh`);
+    await waitFor(() => expect(currentAuth().loading).toBe(false));
   });
 
+  it('retains a failed bootstrap login and restores it when the browser resumes', async () => {
+    const refresh = `${TENANT_ID}.resume-refresh`;
+    setClientRefreshToken(TENANT_ID, refresh);
+    authClient.refreshClient.mockRejectedValueOnce(new TypeError('network unavailable'));
+    renderAuthProvider();
+    await waitFor(() => expect(currentAuth().loading).toBe(false));
+    expect(getClientRefreshToken(TENANT_ID)).toBe(refresh);
+    expect(currentAuth().error).toBeNull();
+
+    authClient.refreshClient.mockResolvedValueOnce({
+      ...tenantPair,
+      refresh: `${TENANT_ID}.resumed`,
+    });
+    fireEvent.focus(window);
+    await waitFor(() => expect(currentAuth().isAuthenticated).toBe(true));
+    expect(getClientRefreshToken(TENANT_ID)).toBe(`${TENANT_ID}.resumed`);
+  });
+
+  it('clears an expired persisted family without a refresh request', async () => {
+    setClientRefreshToken(TENANT_ID, `${TENANT_ID}.expired`, Math.floor(Date.now() / 1000) - 1);
+    renderAuthProvider();
+    await waitFor(() => expect(currentAuth().loading).toBe(false));
+    expect(authClient.refreshClient).not.toHaveBeenCalled();
+    expect(getClientRefreshToken(TENANT_ID)).toBeNull();
+    expect(currentAuth().error).toBe('Your session expired. Sign in again.');
+  });
+
+  it('does not restore a delayed bootstrap response after logout', async () => {
+    const refresh = `${TENANT_ID}.pending`;
+    setClientRefreshToken(TENANT_ID, refresh);
+    let finish: ((pair: TokenPair) => void) | undefined;
+    authClient.refreshClient.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
+    renderAuthProvider();
+    await waitFor(() => expect(authClient.refreshClient).toHaveBeenCalledTimes(1));
+    await act(async () => currentAuth().logout());
+    await act(async () => {
+      finish?.({ ...tenantPair, refresh: `${TENANT_ID}.late` });
+      await Promise.resolve();
+    });
+    expect(currentAuth().isAuthenticated).toBe(false);
+    expect(getClientRefreshToken(TENANT_ID)).toBeNull();
+    expect(getClientAccessToken()).toBeNull();
+    expect(authClient.logoutClient).toHaveBeenCalledWith(refresh);
+  });
+
+  it('ends the in-memory tenant session when another tab logs out', async () => {
+    renderAuthProvider();
+    authClient.loginClient.mockResolvedValueOnce(tenantPair);
+    await act(async () => currentAuth().login('employee-1', 'password'));
+    expect(currentAuth().isAuthenticated).toBe(true);
+
+    setClientRefreshToken(TENANT_ID, null);
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: clientRefreshKey(TENANT_ID),
+          newValue: localStorage.getItem(clientRefreshKey(TENANT_ID)),
+        })
+      );
+    });
+
+    expect(currentAuth().isAuthenticated).toBe(false);
+    expect(getClientAccessToken()).toBeNull();
+  });
+});
+
+describe('client access recovery', () => {
+  it('preserves the persisted login when an expired access token meets a transient refresh failure', async () => {
+    renderAuthProvider();
+    const refresh = `${TENANT_ID}.access-recovery`;
+    authClient.loginClient.mockResolvedValueOnce({ ...tenantPair, refresh });
+    await act(async () => currentAuth().login('employee-1', 'password'));
+    authClient.refreshClient.mockRejectedValueOnce(new AuthError(503, 'UNAVAILABLE', 'Try later'));
+    act(() => currentAuth().expireClientSession());
+    await waitFor(() => expect(authClient.refreshClient).toHaveBeenCalledTimes(1));
+    expect(getClientRefreshToken(TENANT_ID)).toBe(refresh);
+    expect(currentAuth().error).toBeNull();
+  });
+
+  it('finishes restoration during StrictMode effect replay', async () => {
+    setClientRefreshToken(TENANT_ID, `${TENANT_ID}.strict-refresh`);
+    authClient.refreshClient.mockResolvedValueOnce({
+      ...tenantPair,
+      refresh: `${TENANT_ID}.strict-rotated`,
+    });
+    render(
+      <StrictMode>
+        <AuthProvider>
+          <AuthProbe />
+        </AuthProvider>
+      </StrictMode>
+    );
+    await waitFor(() => expect(currentAuth().isAuthenticated).toBe(true));
+    expect(currentAuth().loading).toBe(false);
+    expect(authClient.refreshClient).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a delayed family response after switching to a different tenant', async () => {
+    const otherTenant = '22222222-2222-4222-8222-222222222222';
+    setClientRefreshToken(TENANT_ID, `${TENANT_ID}.old-workspace`);
+    let finish: ((pair: TokenPair) => void) | undefined;
+    authClient.refreshClient.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        })
+    );
+    const view = renderAuthProvider();
+    await waitFor(() => expect(authClient.refreshClient).toHaveBeenCalledTimes(1));
+    tenantResolution.id = otherTenant;
+    setClientRefreshToken(otherTenant, `${otherTenant}.stored`);
+    authClient.refreshClient.mockResolvedValueOnce({
+      ...tenantPair,
+      tenantId: otherTenant,
+      refresh: `${otherTenant}.current`,
+      userId: 'other-tenant-user',
+    });
+    view.rerender(
+      <AuthProvider>
+        <AuthProbe />
+      </AuthProvider>
+    );
+    await waitFor(() => expect(currentAuth().tenantId).toBe(otherTenant));
+    await act(async () => {
+      finish?.({ ...tenantPair, refresh: `${TENANT_ID}.late` });
+      await Promise.resolve();
+    });
+    expect(currentAuth().user?.id).toBe('other-tenant-user');
+    expect(getClientRefreshToken(otherTenant)).toBe(`${otherTenant}.current`);
+    expect(getClientRefreshToken(TENANT_ID)).toBe(`${TENANT_ID}.old-workspace`);
+  });
+});
+
+describe('operator session expiry isolation', () => {
   it('expires only operator state and remains safe when responses repeat', async () => {
     renderAuthProvider();
     await seedBothSessionsAndTenantError();

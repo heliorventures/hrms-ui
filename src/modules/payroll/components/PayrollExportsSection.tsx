@@ -87,30 +87,6 @@ const monthlyExportCards: {
       </>
     ),
   },
-  {
-    key: 'bank',
-    title: 'Payroll — Bank Transfer List (CSV)',
-    buttonLabel: 'Download bank transfer CSV',
-    busyLabel: 'Downloading…',
-    description: (
-      <>
-        One row per payslip in the selected cycle: <span className="font-medium">net salary</span>{' '}
-        as the amount and the employee’s <span className="font-medium">primary bank account</span>{' '}
-        when one exists. Rows without a primary account include{' '}
-        <span className="font-mono text-xs">MISSING_BANK</span> in{' '}
-        <span className="font-mono text-xs">bank_status</span>. Generic CSV for ops — not a specific
-        bank’s upload template.
-      </>
-    ),
-  },
-  {
-    key: 'neft',
-    title: 'India — Bulk NEFT Credit Prep (CSV)',
-    buttonLabel: 'Download bulk NEFT prep CSV',
-    busyLabel: 'Downloading…',
-    description:
-      'Same cycle and net pay as the bank transfer list, with columns aimed at common multi-row NEFT salary uploads. Not an NPCI NACH mandate file or a bank binary template.',
-  },
 ];
 
 const PayrollExportsSection = ({

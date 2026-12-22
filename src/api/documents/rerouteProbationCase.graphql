@@ -1,0 +1,3 @@
+mutation RerouteProbationCase($input: RerouteProbationCaseInput!) {
+  rerouteProbationCase(input: $input)
+}

@@ -7,15 +7,36 @@ import { PageWorkspaceContext } from '../../navigation/pageWorkspaceContext';
 
 import PayrollPage from './PayrollPage';
 
-const state = vi.hoisted(() => ({ allPayslips: true, exports: true, owner: 'first' }));
+const state = vi.hoisted(() => ({
+  allPayslips: true,
+  exports: true,
+  owner: 'first',
+  refundOnly: false,
+  denyRefund: false,
+  tenantId: 'first-tenant',
+}));
 const latest = vi.hoisted(() => vi.fn());
-vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ clientSession: {} }) }));
-vi.mock('../../hooks/useGraphClient', () => ({ useGraphClient: () => ({}) }));
+const graphClient = vi.hoisted(() => ({
+  request: vi.fn().mockResolvedValue({
+    payrollReviewPolicy: { revision: 0, allow_single_operator: false },
+    payrollLiabilityPolicy: null,
+    fnfFinancialCases: { nodes: [], endCursor: null, hasNextPage: false },
+  }),
+}));
+vi.mock('../../contexts/AuthContext', () => ({
+  useAuth: () => ({ clientSession: {}, tenantId: state.tenantId, user: { id: 'current-user' } }),
+}));
+vi.mock('../../hooks/useGraphClient', () => ({ useGraphClient: () => graphClient }));
 vi.mock('../../auth/permissionService', () => ({
   authorizationStateKey: () => state.owner,
   createPermissionService: () => ({
-    canCapability: (name: string) => name !== 'action.payroll.export' || state.exports,
-    canScopedPermission: () => state.allPayslips,
+    canCapability: (name: string) =>
+      !state.refundOnly && (name !== 'action.payroll.export' || state.exports),
+    canScopedPermission: (permission: string) => {
+      if (state.denyRefund && permission === 'payroll:salary_payment_refund') return false;
+      if (state.refundOnly) return permission === 'payroll:salary_payment_refund';
+      return state.allPayslips;
+    },
   }),
 }));
 vi.mock('./hooks/usePayrollBoard', () => ({ usePayrollBoard: () => ({ data: null }) }));
@@ -49,6 +70,9 @@ afterEach(() => {
   state.allPayslips = true;
   state.exports = true;
   state.owner = 'first';
+  state.tenantId = 'first-tenant';
+  state.refundOnly = false;
+  state.denyRefund = false;
 });
 
 const open = (path = '/payroll/pay') =>
@@ -57,6 +81,19 @@ const open = (path = '/payroll/pay') =>
       <PayrollPage />
     </MemoryRouter>
   );
+
+it('offers salary correction refunds with the dedicated permission and no payroll administration grant', () => {
+  state.refundOnly = true;
+  open();
+  expect(screen.getByRole('region', { name: 'Salary payment refunds' })).toBeTruthy();
+  expect(screen.queryByRole('navigation', { name: 'Payroll workspaces' })).toBeNull();
+});
+
+it('does not expose salary refunds merely because other payroll capabilities are present', () => {
+  state.denyRefund = true;
+  open();
+  expect(screen.queryByRole('region', { name: 'Salary payment refunds' })).toBeNull();
+});
 
 it('offers four business workspaces and does not mount setup editors on opening runs', () => {
   open();
@@ -105,19 +142,22 @@ it('does not expose payslip/export tasks without their respective permissions', 
   expect(screen.queryByText('Employee slip viewer')).toBeNull();
 });
 
-it('clears retained exception entries when the authorization owner changes', () => {
-  const result = open('/payroll/pay?tab=monthly-inputs');
-  fireEvent.change(screen.getByLabelText('Exception reason'), {
-    target: { value: 'Private adjustment' },
-  });
-  state.owner = 'second';
-  result.rerender(
-    <MemoryRouter initialEntries={['/payroll/pay?tab=monthly-inputs']}>
-      <PayrollPage />
-    </MemoryRouter>
-  );
-  expect(screen.getByLabelText('Exception reason')).toHaveProperty('value', '');
-});
+it.each(['owner', 'tenantId'] as const)(
+  'clears retained exception entries when %s changes',
+  (field) => {
+    const result = open('/payroll/pay?tab=monthly-inputs');
+    fireEvent.change(screen.getByLabelText('Exception reason'), {
+      target: { value: 'Private adjustment' },
+    });
+    state[field] = 'second';
+    result.rerender(
+      <MemoryRouter initialEntries={['/payroll/pay?tab=monthly-inputs']}>
+        <PayrollPage />
+      </MemoryRouter>
+    );
+    expect(screen.getByLabelText('Exception reason')).toHaveProperty('value', '');
+  }
+);
 
 it('retains the payroll reports route selector alongside the local payroll sections', () => {
   const select = vi.fn();

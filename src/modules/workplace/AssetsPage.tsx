@@ -72,7 +72,6 @@ const AssetEditors = ({
     model.saveCategory({
       id: categoryEditor?.id ?? null,
       name: values.name.trim(),
-      code: values.code.trim().toUpperCase(),
     });
   const saveAsset = (values: AssetFormValues) =>
     model.saveAsset({
@@ -81,6 +80,7 @@ const AssetEditors = ({
       name: values.name.trim(),
       assetTag: optionalString(values.assetTag),
       serialNumber: optionalString(values.serialNumber),
+      configurationDetails: values.configurationDetails.trim() ? values.configurationDetails : null,
       purchaseValue: optionalString(values.purchaseValue),
       purchaseDate: optionalString(values.purchaseDate),
       locationId: optionalString(values.locationId),
@@ -165,6 +165,7 @@ const AssetsPage = () => {
         model={model}
         canManageAssets={canManageAssets}
         canReadInventory={canReadInventory}
+        canViewOwnAssets={can(PERMISSIONS.assetsSelf)}
         onCreateAsset={() => openAction(() => setAssetEditor(null))}
         onEditAsset={(row) => openAction(() => setAssetEditor(row))}
         onRetireAsset={(row) => openAction(() => setRetireTarget({ kind: 'asset', row }))}

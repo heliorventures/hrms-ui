@@ -31,6 +31,12 @@ export default function AssetHistorySection(props: AssetHistorySectionProps) {
       : []),
     { key: 'allocatedOn', label: 'Allocated on' },
     {
+      key: 'acceptedAt',
+      label: 'Acceptance',
+      render: (row: AssetAssignmentRow) =>
+        row.acceptedAt ? `Accepted ${row.acceptedAt}` : 'Not accepted',
+    },
+    {
       key: 'returnedOn',
       label: 'Returned on',
       render: (row: AssetAssignmentRow) => row.returnedOn || '—',

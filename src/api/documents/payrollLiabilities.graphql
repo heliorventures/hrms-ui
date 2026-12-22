@@ -1,0 +1,79 @@
+mutation CorrectSalaryPrepayment($input: JSON!) {
+  correctSalaryPrepayment(input: $input)
+}
+
+query EmployeePayables($employeeId: ID!) {
+  employeePayables(employeeId: $employeeId)
+}
+
+query PayrollLiabilityPolicy {
+  payrollLiabilityPolicy
+}
+
+query LateLwpCorrectionPreview($payslipId: ID!) {
+  lateLwpCorrectionPreview(payslipId: $payslipId)
+}
+
+mutation SavePayrollLiabilityPolicy($input: JSON!, $expectedRevision: Int!) {
+  savePayrollLiabilityPolicy(input: $input, expectedRevision: $expectedRevision)
+}
+
+mutation RecordSalaryPrepayment(
+  $employeeId: ID!
+  $year: Int!
+  $month: Int!
+  $amount: String!
+  $valueDate: NaiveDate!
+  $accountReference: String!
+  $paymentReference: String!
+  $evidence: JSON!
+  $commandKey: String!
+) {
+  recordSalaryPrepayment(
+    employeeId: $employeeId
+    year: $year
+    month: $month
+    amount: $amount
+    valueDate: $valueDate
+    accountReference: $accountReference
+    paymentReference: $paymentReference
+    evidence: $evidence
+    commandKey: $commandKey
+  )
+}
+
+mutation ProposeLateLwpCorrection(
+  $payslipId: ID!
+  $sourceVersion: String!
+  $assessment: JSON!
+  $reason: String!
+) {
+  proposeLateLwpCorrection(
+    payslipId: $payslipId
+    sourceVersion: $sourceVersion
+    assessment: $assessment
+    reason: $reason
+  )
+}
+
+mutation ApproveLateLwpCorrection($proposalId: ID!) {
+  approveLateLwpCorrection(proposalId: $proposalId)
+}
+query LateLwpCorrectionProposals(
+  $employeeId: ID!
+  $afterCreatedAt: DateTime
+  $afterId: ID
+  $first: Int
+  $state: String
+) {
+  lateLwpCorrectionProposals(
+    employeeId: $employeeId
+    afterCreatedAt: $afterCreatedAt
+    afterId: $afterId
+    first: $first
+    state: $state
+  )
+}
+mutation RejectLateLwpCorrection($proposalId: ID!, $reason: String!) {
+  rejectLateLwpCorrection(proposalId: $proposalId, reason: $reason)
+}

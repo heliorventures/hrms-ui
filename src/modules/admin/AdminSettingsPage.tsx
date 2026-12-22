@@ -13,17 +13,27 @@ import { canViewEmail } from './email/emailSettingsModel';
 const Overview = lazy(() => import('./AdminSettingsOverview'));
 const EmailSettings = lazy(() => import('./email/EmailSettingsPanel'));
 const Departments = lazy(() => import('./departments/DepartmentsPanel'));
+const SessionPolicy = lazy(() => import('./session-policy/SessionPolicyPanel'));
+const ProbationPolicy = lazy(() => import('./probation/ProbationPolicyPanel'));
+
+const settingsTabs = (access: ReturnType<typeof createPermissionService>) => [
+  ...(access.canScopedPermission(PERMISSIONS.employeeProbationManage, ['ALL'])
+    ? [{ id: 'probation', label: 'Probation' }]
+    : []),
+  ...(access.canScopedPermission(PERMISSIONS.roleManage, ['ALL'])
+    ? [{ id: 'administration', label: 'Administration' }]
+    : []),
+  ...(canViewEmail(access) ? [{ id: 'email', label: 'Email' }] : []),
+  ...(canManageDepartments(access) ? [{ id: 'departments', label: 'Departments' }] : []),
+  ...(access.canScopedPermission(PERMISSIONS.sessionPolicyConfigure, ['ALL'])
+    ? [{ id: 'sessions', label: 'Sessions' }]
+    : []),
+];
 
 const AdminSettingsPage = () => {
   const { tenantId, user, clientSession } = useAuth();
   const access = createPermissionService(clientSession);
-  const tabs = [
-    ...(access.canScopedPermission(PERMISSIONS.roleManage, ['ALL'])
-      ? [{ id: 'administration', label: 'Administration' }]
-      : []),
-    ...(canViewEmail(access) ? [{ id: 'email', label: 'Email' }] : []),
-    ...(canManageDepartments(access) ? [{ id: 'departments', label: 'Departments' }] : []),
-  ];
+  const tabs = settingsTabs(access);
   const { tab, setTab } = usePageTabs(tabs);
   const owner = JSON.stringify([tenantId, user?.id, authorizationStateKey(clientSession)]);
   return (
@@ -33,6 +43,16 @@ const AdminSettingsPage = () => {
         <>
           <PageTabs tabs={tabs} value={tab} onValueChange={setTab} />
           <Suspense fallback={<p role="status">Loading settings...</p>}>
+            {tab === 'probation' && (
+              <PageTabPanel id="probation" activeTab={tab}>
+                <ProbationPolicy key={owner} />
+              </PageTabPanel>
+            )}
+            {tab === 'sessions' && (
+              <PageTabPanel id="sessions" activeTab={tab}>
+                <SessionPolicy key={owner} />
+              </PageTabPanel>
+            )}
             {tab === 'departments' && (
               <PageTabPanel id="departments" activeTab={tab}>
                 <Departments key={owner} />

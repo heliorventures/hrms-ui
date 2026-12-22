@@ -39,6 +39,7 @@ const EXPECTED_TENANT_ROUTES = [
   { kind: 'page', path: 'loans/my', title: 'My loans', tenantPath: '/loans/my' },
   { kind: 'page', path: 'loans/admin', title: 'Loan administration', tenantPath: '/loans/admin' },
   { kind: 'page', path: 'loans/policies', title: 'Loan policies', tenantPath: '/loans/policies' },
+  { kind: 'page', path: 'probation/reviews', title: 'Probation reviews', tenantPath: '/probation/reviews' },
   {
     kind: 'page',
     path: 'organization-settings',

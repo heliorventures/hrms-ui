@@ -50,6 +50,27 @@ afterEach(() => {
 });
 
 describe('LoginPage', () => {
+  it('shows and hides the same password without submitting or losing input', async () => {
+    const user = userEventLibrary.setup();
+    const view = renderLogin();
+    const password = screen.getByLabelText<HTMLInputElement>('Password');
+    await user.type(password, 'private password');
+
+    expect(password.type).toBe('password');
+    await user.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password.type).toBe('text');
+    expect(password.value).toBe('private password');
+    expect(document.activeElement).toBe(password);
+    expect(mocks.auth.login).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(password.type).toBe('password');
+    expect(password.value).toBe('private password');
+    view.unmount();
+    renderLogin();
+    expect(screen.getByLabelText<HTMLInputElement>('Password').type).toBe('password');
+  });
+
   it('provides one semantic page heading and stable credential metadata', () => {
     const { container } = renderLogin();
     const username = screen.getByLabelText('Email, mobile number, or unique name');

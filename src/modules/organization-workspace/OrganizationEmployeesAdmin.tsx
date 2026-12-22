@@ -29,10 +29,7 @@ function employeeFields(
 ): SourceField[] {
   return [
     ...(create
-      ? [
-          { key: 'employee_code', label: 'Employee code', required: true },
-          { key: 'date_of_joining', label: 'Joining date', type: 'date' as const, required: true },
-        ]
+      ? [{ key: 'date_of_joining', label: 'Joining date', type: 'date' as const, required: true }]
       : []),
     { key: 'first_name', label: 'First name', required: true, value: text(record, 'first_name') },
     { key: 'last_name', label: 'Last name', required: true, value: text(record, 'last_name') },
@@ -58,7 +55,6 @@ function employeeFields(
       key: 'employment_type',
       label: 'Employment type',
       value: text(record, 'employment_type'),
-      options: [{ value: '', label: 'No change / unspecified' }, ...options(refs.employment_types)],
     },
   ];
 }
@@ -109,6 +105,12 @@ const EmployeeEditor = ({
   const busy = id ? resourcePending(scope, company.membershipId, id) : false;
   return (
     <div className="space-y-4">
+      {creating ? (
+        <p className="text-sm text-content-secondary">
+          Employee code will be allocated automatically. Probation or Active status follows the
+          company policy.
+        </p>
+      ) : null}
       <OrganizationSourceForm
         fields={employeeFields(record, refs, creating)}
         label={creating ? 'Create employee in source company' : 'Save source employee'}

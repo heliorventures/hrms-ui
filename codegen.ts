@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { CodegenConfig } from '@graphql-codegen/cli';
@@ -23,8 +23,13 @@ function gatewayUrlFromPublicConfig(): string {
  * run `Remove-Item Env:CODEGEN_SCHEMA_URL` if a stale override breaks schema load).
  */
 const schemaUrlOverride = process.env.CODEGEN_SCHEMA_URL?.trim();
-const schemaUrl =
-  schemaUrlOverride && schemaUrlOverride.length > 0
+const schemaPathOverride = process.env.CODEGEN_SCHEMA_PATH?.trim();
+if (schemaUrlOverride && schemaPathOverride) {
+  throw new Error('Set only one of CODEGEN_SCHEMA_URL and CODEGEN_SCHEMA_PATH.');
+}
+const schemaLocation = schemaPathOverride
+  ? resolve(__dirname, schemaPathOverride)
+  : schemaUrlOverride && schemaUrlOverride.length > 0
     ? schemaUrlOverride
     : gatewayUrlFromPublicConfig();
 if (schemaUrlOverride && schemaUrlOverride.length > 0 && !/^https?:\/\//i.test(schemaUrlOverride)) {
@@ -33,10 +38,11 @@ if (schemaUrlOverride && schemaUrlOverride.length > 0 && !/^https?:\/\//i.test(s
   );
 }
 
-/** Local extensions (e.g. new mutations before gateway is restarted) merged with gateway schema. */
-const schema: CodegenConfig['schema'] = [
-  schemaUrl,
+/** Local extensions support a development gateway that has not restarted yet. */
+const schemaExtensions = [
   join(__dirname, 'src', 'api', 'schema-extensions', 'payroll-run.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'bank-payments.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'payroll-standard-components.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'payroll-unpaid-leave.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'tenant-import.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'tax-admin.graphql'),
@@ -46,6 +52,11 @@ const schema: CodegenConfig['schema'] = [
   join(__dirname, 'src', 'api', 'schema-extensions', 'hrms-expense.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'hrms-notification.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'hrms-employee-profile.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'employee-export.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'employee-probation.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'leave-accrual.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'feedback-assets.graphql'),
+  join(__dirname, 'src', 'api', 'schema-extensions', 'feedback-leave.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'hrms-leave.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'comp-off.graphql'),
   join(__dirname, 'src', 'api', 'schema-extensions', 'workplace-setup.graphql'),
@@ -60,6 +71,11 @@ const schema: CodegenConfig['schema'] = [
   join(__dirname, 'src', 'api', 'schema-extensions', 'notification-email.graphql'),
 ];
 
+// A source export is authoritative: extensions must not hide missing server fields.
+const schema: CodegenConfig['schema'] = schemaPathOverride
+  ? [schemaLocation]
+  : [schemaLocation, ...schemaExtensions];
+
 const config: CodegenConfig = {
   schema,
   // Tenant and operator operations share schema validation; callers retain their own JWT clients.
@@ -69,7 +85,7 @@ const config: CodegenConfig = {
     'src/api/graphql/': {
       preset: 'client',
       config: {
-        scalars: { NaiveDate: 'string', DateTime: 'string' },
+        scalars: { ID: 'string', NaiveDate: 'string', NaiveTime: 'string', DateTime: 'string' },
       },
       presetConfig: {
         gqlTagName: 'graphql',

@@ -72,6 +72,7 @@ export type Capability =
   | 'route.organization.employees'
   | 'route.organization.orgChart'
   | 'route.organization.profileReviews'
+  | 'route.probation.reviews'
   | 'route.payroll.pay'
   | 'route.payroll.compensation'
   | 'route.payroll.payslips'
@@ -169,7 +170,6 @@ const SCOPED_CAPABILITY_PERMISSIONS: Partial<
     permission: PERMISSIONS.attendanceRegularize,
     scopes: APPROVAL_SCOPES,
   },
-  'route.payroll.pay': { permission: PERMISSIONS.payrollManage, scopes: ALL_SCOPE },
   'route.payroll.compensation': { permission: PERMISSIONS.payrollManage, scopes: ALL_SCOPE },
   'route.payroll.payslips': { permission: PERMISSIONS.payrollRead, scopes: ANY_EXPLICIT_SCOPE },
   'route.payroll.tax': { permission: PERMISSIONS.taxManage, scopes: ALL_SCOPE },
@@ -199,7 +199,6 @@ const SCOPED_CAPABILITY_PERMISSIONS: Partial<
     permission: PERMISSIONS.compensationManage,
     scopes: ALL_SCOPE,
   },
-  'route.workplace.learning': { permission: PERMISSIONS.learningManage, scopes: ALL_SCOPE },
   'route.workplace.recruitment': {
     permission: PERMISSIONS.recruitmentManage,
     scopes: ALL_SCOPE,
@@ -267,6 +266,7 @@ export const ROUTE_CAPABILITIES: Partial<Record<string, Capability>> = {
   '/organization/employees': 'route.organization.employees',
   '/organization/org-chart': 'route.organization.orgChart',
   '/organization/profile-reviews': 'route.organization.profileReviews',
+  '/probation/reviews': 'route.probation.reviews',
   '/profile/settings': 'route.profile.settings',
   '/timesheet': 'route.timesheet',
   '/admin/access': 'route.admin.access',

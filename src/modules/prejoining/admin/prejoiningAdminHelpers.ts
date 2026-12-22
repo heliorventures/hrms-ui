@@ -14,7 +14,6 @@ export const FIELD_CLASS =
 
 export const emptyConfig = (): PrejoiningConfig => ({ expiryHours: 48, fields: [], documents: [] });
 export const emptyConfirm = (): ConfirmJoinedDraft => ({
-  employeeCode: '',
   dateOfJoining: '',
   departmentId: '',
   designationId: '',

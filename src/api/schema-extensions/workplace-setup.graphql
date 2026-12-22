@@ -9,7 +9,7 @@ extend type BenefitEnrollment {
 
 input BenefitTypeInput {
   name: String!
-  code: String!
+  code: String
   category: String
 }
 

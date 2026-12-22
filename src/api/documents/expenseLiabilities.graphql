@@ -1,0 +1,45 @@
+query ExpenseTaxWorkbench(
+  $categoryId: ID
+  $reviewState: String
+  $afterDate: NaiveDate
+  $afterId: ID
+  $limit: Int
+  $basisDate: NaiveDate
+) {
+  expenseTaxWorkbench(
+    categoryId: $categoryId
+    reviewState: $reviewState
+    afterDate: $afterDate
+    afterId: $afterId
+    limit: $limit
+    basisDate: $basisDate
+  )
+}
+
+mutation PublishExpenseTaxPolicy($input: JSON!, $expectedRevision: Int!) {
+  publishExpenseTaxPolicy(input: $input, expectedRevision: $expectedRevision)
+}
+
+mutation ReviewExpenseTax($input: JSON!, $expectedRevision: Int!) {
+  reviewExpenseTax(input: $input, expectedRevision: $expectedRevision)
+}
+
+mutation ReverseExpensePayment(
+  $expenseId: ID!
+  $settlementId: ID!
+  $amount: String!
+  $paymentReference: String!
+  $reason: String!
+  $evidence: JSON!
+  $commandKey: String!
+) {
+  reverseExpensePayment(
+    expenseId: $expenseId
+    settlementId: $settlementId
+    amount: $amount
+    paymentReference: $paymentReference
+    reason: $reason
+    evidence: $evidence
+    commandKey: $commandKey
+  )
+}

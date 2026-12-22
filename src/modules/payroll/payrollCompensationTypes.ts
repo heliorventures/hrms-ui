@@ -67,7 +67,6 @@ export interface StructureDraftLine {
 
 export interface ComponentForm {
   name: string;
-  code: string;
   componentType: string;
   isTaxable: boolean;
   isFixed: boolean;

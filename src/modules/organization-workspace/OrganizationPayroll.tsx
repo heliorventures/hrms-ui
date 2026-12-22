@@ -27,6 +27,7 @@ const ScopedPayroll = ({
   const [selected, setSelected] = useState<OrganizationRecord | null>(null);
   const query = useOrganizationPayrollList(scope, company);
   const draft = (cycle: OrganizationRecord) => {
+    if (!company.capabilities.includes('payroll:prepare')) return;
     void scope.commands.submit(
       scope.organization.id,
       company.name,
@@ -50,7 +51,12 @@ const ScopedPayroll = ({
         <Button
           variant="outline"
           size="sm"
-          disabled={pending || changed || cycle.status === 'FINALIZED'}
+          disabled={
+            !company.capabilities.includes('payroll:prepare') ||
+            pending ||
+            changed ||
+            cycle.status === 'FINALIZED'
+          }
           onClick={() => draft(cycle)}
         >
           Generate source draft
@@ -126,12 +132,12 @@ const OrganizationPayroll = ({ scope }: { scope: OrganizationScope }) => {
         <p>Select the explicit business target company for payroll.</p>
       </Card>
     );
-  if (!scope.company.capabilities.includes('payroll:manage'))
+  if (!scope.company.capabilities.includes('payroll:read'))
     return (
       <Card>
         <p>
-          Your selected company does not grant payroll management. Organization administration alone
-          does not grant payroll access.
+          Your selected company does not grant payroll read access. Organization administration
+          alone does not grant payroll access.
         </p>
       </Card>
     );

@@ -1,0 +1,16 @@
+﻿query ProbationAdmissionFacts($employeeId: ID!) {
+  probationAdmissionFacts(employeeId: $employeeId) {
+    admissionId
+    employeeRevision
+    factsRevision
+    caseRevision
+    dateOfJoining
+    employmentType
+    currentResult
+    policyId
+    policyVersion
+    applicabilityMode
+    employmentTypes
+    joiningDateLocked
+  }
+}

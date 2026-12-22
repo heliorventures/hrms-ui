@@ -23,6 +23,25 @@ function serviceWith(
   return createPermissionService(session);
 }
 
+describe('expense tax workspace admission', () => {
+  it('admits exact ALL tax capabilities without inferring them from management or narrower scope', () => {
+    for (const permission of ['expense:tax_review', 'expense:tax_configure']) {
+      expect(serviceWith([permission], [], { [permission]: 'ALL' }).canRoute('/expenses')).toBe(
+        true
+      );
+      expect(serviceWith([permission], [], { [permission]: 'SELF' }).canRoute('/expenses')).toBe(
+        false
+      );
+    }
+    expect(
+      serviceWith(['expense:manage'], [], { 'expense:manage': 'ALL' }).canScopedPermission(
+        'expense:tax_review',
+        ['ALL']
+      )
+    ).toBe(false);
+  });
+});
+
 describe('canonical self-service authorization', () => {
   it('exports every canonical Rust-backed permission code used by React', () => {
     expect(PERMISSIONS).toMatchObject({
@@ -63,6 +82,73 @@ describe('canonical self-service authorization', () => {
         '/organization/employees'
       )
     ).toBe(false);
+  });
+});
+
+describe('separate payroll review authority', () => {
+  it.each([
+    'payroll:prepare',
+    'payroll:submit',
+    'payroll:approve',
+    'payroll:generate',
+    'payroll:register_export',
+    'payroll:review_configure',
+    'payroll:fnf_prepare',
+    'payroll:fnf_approve',
+    'payroll:fnf_recovery',
+    'payroll:fnf_configure',
+  ])('allows %s into payroll without granting setup management', (permission) => {
+    const reviewer = serviceWith([permission], [], { [permission]: 'ALL' });
+    expect(reviewer.canRoute('/payroll/pay')).toBe(true);
+    expect(reviewer.canCapability('action.payroll.manage')).toBe(false);
+    expect(serviceWith([permission]).canRoute('/payroll/pay')).toBe(false);
+    expect(
+      serviceWith([permission], ['ADMIN'], { [permission]: 'TEAM' }).canRoute('/payroll/pay')
+    ).toBe(false);
+  });
+});
+
+describe('session policy administration authority', () => {
+  it('requires explicit ALL configure scope to open settings for the policy', () => {
+    const permission = 'session_policy:configure';
+    expect(serviceWith([permission], [], { [permission]: 'ALL' }).canRoute('/admin/settings')).toBe(
+      true
+    );
+    for (const scope of ['SELF', 'TEAM', 'DEPARTMENT']) {
+      expect(
+        serviceWith([permission], ['ADMIN'], { [permission]: scope }).canRoute('/admin/settings')
+      ).toBe(false);
+    }
+  });
+});
+
+describe('bank payment workspace authority', () => {
+  it.each([
+    'payroll:bank_prepare',
+    'payroll:bank_export',
+    'payroll:bank_reconcile',
+    'payroll:bank_configure',
+  ])('opens payroll with exact ALL %s without granting salary setup', (permission) => {
+    const bank = serviceWith([permission], [], { [permission]: 'ALL' });
+    expect(bank.canRoute('/payroll/pay')).toBe(true);
+    expect(bank.canCapability('action.payroll.manage')).toBe(false);
+    expect(
+      serviceWith([permission], ['ADMIN'], { [permission]: 'TEAM' }).canRoute('/payroll/pay')
+    ).toBe(false);
+  });
+});
+
+describe('salary payment refund authority', () => {
+  it('opens payroll only for explicit ALL scope without granting payroll management', () => {
+    const permission = 'payroll:salary_payment_refund';
+    const refund = serviceWith([permission], [], { [permission]: 'ALL' });
+    expect(refund.canRoute('/payroll/pay')).toBe(true);
+    expect(refund.canCapability('action.payroll.manage')).toBe(false);
+    for (const scope of ['SELF', 'TEAM', 'DEPARTMENT']) {
+      expect(
+        serviceWith([permission], ['ADMIN'], { [permission]: scope }).canRoute('/payroll/pay')
+      ).toBe(false);
+    }
   });
 });
 

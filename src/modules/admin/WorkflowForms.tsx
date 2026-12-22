@@ -72,13 +72,19 @@ export const CreateWorkflowForm = ({
           }}
         />
         <p className="text-sm text-content-secondary">{workflowType(wEntity)?.description}</p>
-        <Select
-          label="First approver"
-          fullWidth
-          options={APPROVER_CHOICES}
-          value={firstApprover}
-          onChange={(event) => setFirstApprover(event.target.value)}
-        />
+        {wEntity !== 'PROBATION_CONFIRMATION' ? (
+          <Select
+            label="First approver"
+            fullWidth
+            options={APPROVER_CHOICES}
+            value={firstApprover}
+            onChange={(event) => setFirstApprover(event.target.value)}
+          />
+        ) : (
+          <p>
+            Add explicit, non-skippable HOD and HR stages after creating the probation workflow.
+          </p>
+        )}
         <p className="text-sm text-content-secondary">
           Eligible approvers have approval access for this request type. Assign that access in Roles
           &amp; Permissions. Reporting-manager steps also require a manager to be assigned to the
@@ -114,8 +120,6 @@ export const AddWorkflowStepForm = ({
     setSWorkflowId,
     sName,
     setSName,
-    sApprover,
-    setSApprover,
     sSla,
     setSSla,
     sBusy,
@@ -180,22 +184,46 @@ export const AddWorkflowStepForm = ({
           fullWidth
           required
         />
-        <Select
-          label="Who approves this step?"
-          fullWidth
-          options={APPROVER_CHOICES}
-          value={sApprover}
-          onChange={(event) => setSApprover(event.target.value)}
-        />
+        <StepApprovalChoice editor={editor} />
         <Button
           type="submit"
           variant="primary"
-          disabled={sBusy || !selectedWorkflow || !stepsData}
+          disabled={sBusy || !selectedWorkflow || !stepsData || editor.probation?.permission === ''}
           data-tour-anchor="workflows.add-step-action"
         >
           {sBusy ? 'Saving...' : 'Add Step'}
         </Button>
       </form>
     </Card>
+  );
+};
+
+const StepApprovalChoice = ({ editor }: { editor: ReturnType<typeof useWorkflowSteps> }) => {
+  const { probation, sApprover, setSApprover, setSProbationStage } = editor;
+  if (probation)
+    return (
+      <>
+        <Select
+          label="Probation stage"
+          fullWidth
+          options={probation.options}
+          value={probation.permission}
+          disabled={!probation.options.length}
+          onChange={(event) => setSProbationStage(event.target.value)}
+        />
+        <p>
+          Choose HR only, or add HOD assessment first and HR confirmation second. Each stage is
+          required.
+        </p>
+      </>
+    );
+  return (
+    <Select
+      label="Who approves this step?"
+      fullWidth
+      options={APPROVER_CHOICES}
+      value={sApprover}
+      onChange={(event) => setSApprover(event.target.value)}
+    />
   );
 };

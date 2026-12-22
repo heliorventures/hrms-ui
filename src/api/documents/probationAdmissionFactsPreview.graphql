@@ -1,0 +1,20 @@
+﻿query ProbationAdmissionFactsPreview($input: ProbationAdmissionFactsPreviewInput!) {
+  probationAdmissionFactsPreview(input: $input) {
+    admissionId
+    employeeRevision
+    factsRevision
+    caseRevision
+    policyId
+    policyVersion
+    applicabilityMode
+    employmentTypes
+    currentDateOfJoining
+    currentEmploymentType
+    currentResult
+    proposedRequired
+    baselineEligibleFrom
+    retainedEligibleFrom
+    requiredRetained
+    joiningDateLocked
+  }
+}

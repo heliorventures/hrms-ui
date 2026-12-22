@@ -1,12 +1,14 @@
 import { useState } from 'react';
 
-import Button from '../../../components/common/Button';
 import Card from '../../../components/common/Card';
-import type { PayrollDraft } from '../taxProjectionTypes';
+import type { PayrollDraft, PayrollReviewPermissions } from '../taxProjectionTypes';
 
 import PayrollDraftRow from './PayrollDraftRow';
 import PayrollHelp from './PayrollHelp';
 import { PayrollPaymentDateEditor } from './PayrollPaymentDateEditor';
+import { PayrollRegisterDiff } from './PayrollRegisterDiff';
+import { PayrollRegisterTable } from './PayrollRegisterTable';
+import { PayrollReviewControls } from './PayrollReviewControls';
 
 interface Props {
   draft: PayrollDraft;
@@ -15,7 +17,38 @@ interface Props {
   onRecalculate: () => void;
   onPaymentDate?: (date: string) => void;
   names?: Partial<Record<string, string>>;
+  permissions?: PayrollReviewPermissions;
+  onReview?: (action: 'SUBMIT' | 'APPROVE' | 'REJECT', reason: string, employees: string[]) => void;
+  onDownload?: () => void;
+  previousDraft?: PayrollDraft | null;
+  onCorrect?: (employeeId: string) => void;
 }
+const DraftPaymentDate = ({
+  draft,
+  busy,
+  permissions,
+  onPaymentDate,
+}: Pick<Props, 'draft' | 'busy' | 'permissions' | 'onPaymentDate'>) => {
+  if (!onPaymentDate || draft.review || permissions?.prepare === false) return null;
+  return <PayrollPaymentDateEditor busy={busy} onSave={onPaymentDate} />;
+};
+const DraftRegister = ({
+  draft,
+  previousDraft,
+  onCorrect,
+}: Pick<Props, 'draft' | 'previousDraft' | 'onCorrect'>) => {
+  if (!draft.register) return null;
+  return (
+    <>
+      <PayrollRegisterTable register={draft.register} onCorrect={onCorrect} />
+      {previousDraft?.register &&
+        previousDraft.cycle_id === draft.cycle_id &&
+        previousDraft.revision !== draft.revision && (
+          <PayrollRegisterDiff before={previousDraft.register} after={draft.register} />
+        )}
+    </>
+  );
+};
 const PayrollDraftReview = ({
   draft,
   busy,
@@ -23,6 +56,11 @@ const PayrollDraftReview = ({
   onRecalculate,
   onPaymentDate,
   names = {},
+  permissions,
+  onReview,
+  onDownload,
+  previousDraft,
+  onCorrect,
 }: Props) => {
   const [acknowledged, setAcknowledged] = useState<string[]>([]);
   const required = draft.employees
@@ -32,7 +70,12 @@ const PayrollDraftReview = ({
   return (
     <Card title={`Payroll review · revision ${draft.revision}`}>
       <div data-tour-anchor="payroll.draft-review" className="space-y-3">
-        {onPaymentDate && <PayrollPaymentDateEditor busy={busy} onSave={onPaymentDate} />}
+        <DraftPaymentDate
+          draft={draft}
+          busy={busy}
+          permissions={permissions}
+          onPaymentDate={onPaymentDate}
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p role="status" className="text-sm font-semibold">
             <span>{draft.employees.filter((row) => row.outcome === 'READY').length} ready</span>
@@ -46,10 +89,11 @@ const PayrollDraftReview = ({
             </span>
           </p>
           <PayrollHelp label="About payroll review">
-            Recalculate as often as needed while draft. Finalize &amp; Lock creates the reviewed
-            payslips and prevents further changes.
+            Review the complete stored muster, submit, approve and lock the revision, then generate
+            payslips.
           </PayrollHelp>
         </div>
+        <DraftRegister draft={draft} previousDraft={previousDraft} onCorrect={onCorrect} />
         {draft.employees.some((row) => row.outcome === 'REVIEW') && (
           <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">
             Calculations needing review show the missing setting below. Resolve it in Payroll Setup
@@ -106,14 +150,17 @@ const PayrollDraftReview = ({
               'Resolve all review items and recalculate. A cycle needs at least one eligible employee.'}
           </p>
         )}
-        <div className="flex gap-3">
-          <Button variant="outline" disabled={busy} onClick={onRecalculate}>
-            Recalculate
-          </Button>
-          <Button disabled={busy || !ready} onClick={() => onFinalize(required)}>
-            Finalize &amp; Lock
-          </Button>
-        </div>
+        <PayrollReviewControls
+          draft={draft}
+          busy={busy}
+          ready={ready}
+          employees={required}
+          permissions={permissions}
+          onReview={onReview}
+          onFinalize={onFinalize}
+          onRecalculate={onRecalculate}
+          onDownload={onDownload}
+        />
       </div>
     </Card>
   );

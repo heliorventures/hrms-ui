@@ -11,8 +11,6 @@ const required = (value: string) => value.trim().length > 0;
 export function validateAssetCategory(values: AssetCategoryFormValues) {
   const errors: FieldErrors<AssetCategoryFormValues> = {};
   if (!required(values.name)) errors.name = 'Category name is required.';
-  if (!required(values.code)) errors.code = 'Category code is required.';
-  if (values.code.trim().length > 30) errors.code = 'Category code cannot exceed 30 characters.';
   return errors;
 }
 
@@ -20,6 +18,8 @@ export function validateAsset(values: AssetFormValues) {
   const errors: FieldErrors<AssetFormValues> = {};
   if (!values.assetCategoryId) errors.assetCategoryId = 'Category is required.';
   if (!required(values.name)) errors.name = 'Asset name is required.';
+  if ([...values.configurationDetails].length > 4000)
+    errors.configurationDetails = 'Configuration cannot exceed 4000 characters.';
   if (values.purchaseValue.trim()) {
     const amount = Number(values.purchaseValue);
     if (!Number.isFinite(amount) || amount < 0) {

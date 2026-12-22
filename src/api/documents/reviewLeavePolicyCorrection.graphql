@@ -1,0 +1,3 @@
+mutation ReviewLeavePolicyCorrection($input: ReviewLeavePolicyCorrectionInput!) {
+  reviewLeavePolicyCorrection(input: $input)
+}

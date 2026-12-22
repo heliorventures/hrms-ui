@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import Badge from '../../../components/common/Badge';
 import Button from '../../../components/common/Button';
 import Card from '../../../components/common/Card';
@@ -21,7 +23,33 @@ interface PayrollCyclesCardProps {
   onChange: (field: keyof PayrollCycleFormState, value: string | number) => void;
   onCreate: () => void;
   onRun: (payrollCycleId: string) => void;
+  onCalculate?: (payrollCycleId: string) => void;
+  onRepairDate?: (payrollCycleId: string, date: string) => void;
+  canPrepare?: boolean;
 }
+
+const UndatedCycle = ({
+  cycleId,
+  busy,
+  onRepairDate,
+}: {
+  cycleId: string;
+  busy: boolean;
+  onRepairDate: (cycleId: string, date: string) => void;
+}) => {
+  const [date, setDate] = useState('');
+  return (
+    <div className="flex gap-2">
+      <label>
+        Payment date
+        <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+      </label>
+      <Button type="button" disabled={busy || !date} onClick={() => onRepairDate(cycleId, date)}>
+        Set payment date
+      </Button>
+    </div>
+  );
+};
 
 const PayrollCyclesCard = ({
   rows,
@@ -36,6 +64,9 @@ const PayrollCyclesCard = ({
   onChange,
   onCreate,
   onRun,
+  onCalculate,
+  onRepairDate,
+  canPrepare,
 }: PayrollCyclesCardProps) => (
   <Card title="Payroll Cycles">
     <NewPayrollCycleForm {...{ form, createBusy, createError, createOk, onChange, onCreate }} />
@@ -50,8 +81,8 @@ const PayrollCyclesCard = ({
       </FeedbackToast>
     )}
     <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-      Calculate a draft, review every employee and finalize when ready. You can recalculate any
-      draft cycle. Finalized cycles are locked.
+      Calculate a draft, review the stored muster, submit and approve the revision, then generate
+      payslips.
     </p>
     <Table
       data={rows}
@@ -81,15 +112,29 @@ const PayrollCyclesCard = ({
           label: 'Review',
           render: (row: PayrollCycleRow) =>
             row.status.toUpperCase() === 'DRAFT' ? (
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                disabled={runBusy === row.id}
-                onClick={() => onRun(row.id)}
-              >
-                {runBusy === row.id ? 'Calculating…' : 'Calculate draft'}
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={runBusy === row.id}
+                  onClick={() => onRun(row.id)}
+                >
+                  Open stored muster
+                </Button>
+                {canPrepare && onCalculate && (
+                  <Button
+                    variant="outline"
+                    disabled={Boolean(runBusy)}
+                    onClick={() => onCalculate(row.id)}
+                  >
+                    Calculate draft
+                  </Button>
+                )}
+                {canPrepare && onRepairDate && !row.paymentDate && (
+                  <UndatedCycle cycleId={row.id} busy={Boolean(runBusy)} onRepairDate={onRepairDate} />
+                )}
+              </div>
             ) : (
               '—'
             ),

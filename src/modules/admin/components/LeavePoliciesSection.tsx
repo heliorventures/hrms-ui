@@ -4,6 +4,7 @@ import Input from '../../../components/common/Input';
 import Modal from '../../../components/common/Modal';
 import Select from '../../../components/common/Select';
 import Table from '../../../components/common/Table';
+import { LeavePolicyHistory } from './LeavePolicyHistory';
 import type { AdminLeaveSettingsModel } from '../hooks/useAdminLeaveSettings';
 import {
   ACCRUAL_FREQUENCY_OPTIONS,
@@ -50,6 +51,7 @@ const LeavePoliciesSection = ({ model }: LeavePoliciesSectionProps) => (
               >
                 Edit
               </Button>
+              <LeavePolicyHistory policyId={row.id} leaveTypeId={row.leaveTypeId} />
               <Button
                 type="button"
                 variant="outline"

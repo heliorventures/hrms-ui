@@ -1,0 +1,21 @@
+extend type Query {
+  bankFileTemplates: JSON!
+  salaryBankTemplates: JSON!
+  salaryBankCandidates(month: Int!, year: Int!, after: UUID): JSON!
+  salaryBankBatches(month: Int!, year: Int!, after: String): JSON!
+  salaryBankBatch(batchId: UUID!): JSON!
+  fnfCashCandidates(after: UUID, first: Int!, fnfId: UUID): JSON!
+  fnfCashReturnCandidates(after: UUID, first: Int!, fnfId: UUID): JSON!
+  salaryPaymentRefundCandidates(after: UUID, first: Int!): JSON!
+}
+extend type Mutation {
+  saveBankFileTemplate(input: JSON!): JSON!
+  prepareSalaryBankBatch(input: JSON!): JSON!
+  exportSalaryBankBatch(batchId: UUID!, requestId: UUID!): JSON!
+  reconcileSalaryBankBatch(input: JSON!): JSON!
+  recordFnfCash(input: JSON!): JSON!
+  returnFnfCashSettlement(input: JSON!): JSON!
+  settleSalaryPaymentRefund(input: JSON!): JSON!
+  returnSalaryPaymentRefund(input: JSON!): JSON!
+  returnSalaryBankSettlement(input: JSON!): JSON!
+}

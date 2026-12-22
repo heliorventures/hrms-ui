@@ -33,6 +33,10 @@ vi.mock('../../hooks/useGraphClient', () => ({
   useGraphClient: () => testState,
 }));
 
+vi.mock('../../contexts/TenantContext', () => ({
+  useTenant: () => ({ currentTenant: { id: 'tenant-1' } }),
+}));
+
 beforeEach(() => {
   testState.permissions = new Set();
   testState.permissionScopes = {};

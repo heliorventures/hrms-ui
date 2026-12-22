@@ -24,6 +24,7 @@ query ExpenseBoard($limit: Int! = 20, $includeExpenses: Boolean!, $includeTravel
     paymentStatus
     paidAt
     paymentReference
+    settlementSummary
     receiptFileStorageId
     hasSupportingFile
   }

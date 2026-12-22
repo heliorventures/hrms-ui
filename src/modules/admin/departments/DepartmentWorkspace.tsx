@@ -11,11 +11,13 @@ import { useCompanyResource } from '../useCompanyResource';
 
 import CreateDepartmentDialog from './CreateDepartmentDialog';
 import DepartmentPagination from './DepartmentPagination';
+import RenameDepartmentDialog from './RenameDepartmentDialog';
 
 const DepartmentWorkspace = () => {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; name: string; code: string } | null>(null);
   const [success, setSuccess] = useFeedbackState<string | null>(null, 'success');
   const resource = useCompanyResource(CompanyDepartmentsDocument, {
     page: { page, perPage: 25 },
@@ -72,6 +74,11 @@ const DepartmentWorkspace = () => {
           columns={[
             { key: 'name', label: 'Department name' },
             { key: 'code', label: 'Code' },
+            {
+              key: 'actions',
+              label: '',
+              render: (row) => <Button onClick={() => setEditing(row)}>Edit name</Button>,
+            },
           ]}
         />
         <DepartmentPagination
@@ -83,6 +90,17 @@ const DepartmentWorkspace = () => {
         />
       </Card>
       {open ? <CreateDepartmentDialog onClose={() => setOpen(false)} onCreated={created} /> : null}
+      {editing ? (
+        <RenameDepartmentDialog
+          department={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            setSuccess('Department renamed.');
+            resource.reload();
+          }}
+        />
+      ) : null}
     </div>
   );
 };

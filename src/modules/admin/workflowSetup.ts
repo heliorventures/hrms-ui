@@ -29,9 +29,16 @@ export const WORKFLOW_TYPES = [
     permission: 'timesheet:approve',
     description: 'Approve submitted weekly timesheets.',
   },
+  {
+    value: 'PROBATION_CONFIRMATION',
+    label: 'Probation',
+    permission: 'employee:probation_hr',
+    description: 'Configure HR confirmation, with an optional preceding HOD assessment.',
+  },
 ] as const;
 
 export const WORKFLOW_DOMAINS = {
+  probation: { label: 'Probation', entityTypes: ['PROBATION_CONFIRMATION'] },
   loans: { label: 'Loans', entityTypes: ['LOAN_REQUEST'] },
   leave: { label: 'Leave', entityTypes: ['LEAVE_REQUEST'] },
   timesheets: { label: 'Timesheets', entityTypes: ['TIMESHEET_WEEK_BATCH'] },

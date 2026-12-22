@@ -7,6 +7,7 @@ import FeedbackToast from '../../../components/common/FeedbackToast';
 import Input from '../../../components/common/Input';
 import Modal from '../../../components/common/Modal';
 import { useTenant } from '../../../contexts/TenantContext';
+import { formatDayQuantity } from '../../../utils/dayQuantity';
 import { tenantDateKey } from '../../../utils/tenantTime';
 import {
   CancelCompOffDocument,
@@ -127,7 +128,7 @@ const ClaimHistory = ({
         {rows.map((row) => (
           <tr key={row.id} className="border-b border-line">
             <td className="py-2">{row.workedDate}</td>
-            <td>{row.units} day</td>
+            <td>{formatDayQuantity(row.units)} days</td>
             <td>
               <Badge size="sm">{row.status.toLowerCase()}</Badge>
               {row.rejectionReason && (
@@ -157,6 +158,7 @@ const BalanceSummary = ({ balance }: { balance: CompOffSummary['compOffBalance']
   <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-5">
     {[
       ['Available', balance.availableUnits],
+      ['Pending earning approval (unavailable)', balance.pendingEarningUnits ?? '0'],
       ['Reserved', balance.reservedUnits],
       ['Used', balance.usedUnits],
       ['Expired', balance.expiredUnits],
@@ -165,7 +167,7 @@ const BalanceSummary = ({ balance }: { balance: CompOffSummary['compOffBalance']
       <div key={label}>
         <dt className="text-content-secondary">{label}</dt>
         <dd className="text-lg font-semibold tabular-nums">
-          {value} <span className="text-xs font-normal">days</span>
+          {formatDayQuantity(value)} <span className="text-xs font-normal">days</span>
         </dd>
       </div>
     ))}
@@ -192,8 +194,8 @@ const PolicyStatus = ({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <p className="text-xs text-content-secondary">
-        Credits expire {policy.validityDays} days after approval. Leave must be taken before the
-        credit expires.
+        Attendance earnings expire {policy.validityDays} days after the date worked; manual claim
+        credits expire {policy.validityDays} days after approval. Leave must be taken before expiry.
       </p>
       {canSubmit && (
         <Button
@@ -228,11 +230,9 @@ const CompOffContent = ({ canSubmit }: { canSubmit: boolean }) => {
           variant={'error'}
           messageKey={board.error}
           action={
-            <>
-              <Button size="sm" variant="outline" onClick={board.reload}>
-                Retry
-              </Button>
-            </>
+            <Button size="sm" variant="outline" onClick={board.reload}>
+              Retry
+            </Button>
           }
         >
           {board.error}

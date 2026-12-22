@@ -50,6 +50,7 @@ query CompanyPayslipComponents {
   salaryComponents(limit: 500) {
     id
     name
+    code
     componentType
     showOnPayslip
   }

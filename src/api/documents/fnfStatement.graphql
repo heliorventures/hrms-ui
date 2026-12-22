@@ -1,0 +1,28 @@
+query FnfFinancialCases($after: UUID, $first: Int!) {
+  fnfFinancialCases(after: $after, first: $first)
+}
+query FnfPolicy($date: NaiveDate!) { fnfPolicy(date: $date) }
+query FnfValuationBasis($input: JSON!) { fnfValuationBasis(input: $input) }
+query FnfSourceCandidates($separationId: UUID!) {
+  fnfSourceCandidates(separationId: $separationId)
+}
+query FnfIssuedStatement($separationId: UUID!) {
+  fnfStatement(separationId: $separationId)
+}
+query FnfWorkspaceReview($separationId: UUID!, $date: NaiveDate!) {
+  fnfFinancialReview(separationId: $separationId) {
+    revision fingerprint input legacyFiguresFingerprint
+    settlement { id status financials }
+  }
+  previewFnfLoanExposure(separationId: $separationId, settlementDate: $date)
+}
+mutation PublishFnfPolicy($input: JSON!) { publishFnfPolicy(input: $input) }
+mutation ProposeFnfValuation($input: JSON!, $expectedRevision: Int!) {
+  proposeFnfValuation(input: $input, expectedRevision: $expectedRevision)
+}
+mutation DecideFnfValuation($separationId: UUID!, $valuationId: UUID!, $sourceVersion: String!, $approve: Boolean!, $reason: String!, $evidence: JSON!) {
+  decideFnfValuation(separationId: $separationId, valuationId: $valuationId, sourceVersion: $sourceVersion, approve: $approve, reason: $reason, evidence: $evidence)
+}
+mutation ReviewFnfStatement($separationId: UUID!, $fnfId: UUID!, $revision: Int!, $fingerprint: String!, $command: String!, $reason: String!) {
+  reviewFnfStatement(separationId: $separationId, fnfId: $fnfId, revision: $revision, fingerprint: $fingerprint, command: $command, reason: $reason)
+}

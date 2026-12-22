@@ -28,7 +28,7 @@ export function organizationTasks(
     tasks.push({ value: 'progress', label: 'Company progress' });
   if (flagOrGrant(organization.canHistory, granted, 'history:read'))
     tasks.push({ value: 'history', label: 'Business history' });
-  if (flagOrGrant(organization.canPayroll, granted, 'payroll:manage'))
+  if (flagOrGrant(organization.canPayroll, granted, 'payroll:read'))
     tasks.push({ value: 'payroll', label: 'Scoped payroll' });
   if (
     ['employee:manage', 'role:manage', 'workflow:manage', 'onboarding:manage'].some((capability) =>

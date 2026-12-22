@@ -1,0 +1,240 @@
+type EmployeeProbationState {
+  plannedEnd: NaiveDate
+  confirmationDate: NaiveDate
+  provenance: String!
+  classification: String!
+  revision: Int!
+  auditId: ID
+}
+
+input ChangeEmployeeProbationInput {
+  employeeId: ID!
+  action: String!
+  date: NaiveDate!
+  reason: String!
+  expectedRevision: Int!
+}
+
+type ProbationWorkflowOption {
+  id: ID!
+  name: String!
+  topology: String!
+}
+
+type ProbationDelegateOption {
+  userId: ID!
+  name: String!
+  scope: String!
+}
+
+type ProbationReviewTask {
+  employeeId: ID!
+  employeeName: String!
+  employeeCode: String!
+  employeeRevision: Int!
+  state: String!
+  eligibleFrom: NaiveDate
+}
+
+type ProbationReviewTaskPage {
+  tasks: [ProbationReviewTask!]!
+  nextCursor: ID
+}
+
+extend type Query {
+  probationReviewTasks(after: ID): ProbationReviewTaskPage!
+  probationDelegateOptions(caseId: ID!): [ProbationDelegateOption!]!
+  probationWorkflowOptions: [ProbationWorkflowOption!]!
+  probationAdmissionFacts(employeeId: ID!): ProbationAdmissionFacts
+  probationAdmissionFactsPreview(input: ProbationAdmissionFactsPreviewInput!): ProbationAdmissionFactsPreview!
+}
+
+type ProbationCase {
+  id: ID!
+  revision: Int!
+  state: String!
+  eligibleFrom: NaiveDate!
+  baselineEligibleFrom: NaiveDate!
+  workflowStepId: ID
+  assessment: String
+  recommendation: String
+  confirmationDate: NaiveDate
+  releaseStatus: String
+  releaseReason: String
+  employeeRevision: Int!
+}
+
+input StartProbationCaseInput {
+  employeeId: ID!
+  expectedEmployeeRevision: Int!
+}
+
+input AssessProbationCaseInput {
+  caseId: ID!
+  expectedRevision: Int!
+  workflowStepId: ID!
+  assessment: String!
+  recommendation: String!
+  reason: String!
+}
+
+input DecideProbationCaseInput {
+  caseId: ID!
+  expectedRevision: Int!
+  workflowStepId: ID!
+  outcome: String!
+  effectiveDate: NaiveDate
+  reason: String!
+}
+
+input RetryProbationReleaseInput {
+  caseId: ID!
+  expectedRevision: Int!
+  reason: String!
+}
+
+input RerouteProbationCaseInput {
+  caseId: ID!
+  expectedRevision: Int!
+  reason: String!
+}
+
+type LegacyProbationPreview {
+  status: String!
+  classification: String!
+  joiningDate: NaiveDate!
+  confirmationDate: NaiveDate
+  provenance: String!
+  revision: Int!
+  eligible: Boolean!
+}
+
+type ProbationReleaseYear {
+  leaveTypeId: ID!
+  leaveTypeName: String!
+  earningYear: Int!
+  earned: String!
+  expired: String!
+  carried: String!
+  released: String!
+  expiryMode: String!
+  asOf: NaiveDate!
+  revision: Int!
+}
+
+input ReviewLegacyProbationInput {
+  employeeId: ID!
+  expectedRevision: Int!
+  reason: String!
+}
+
+input DelegateProbationHodInput {
+  caseId: ID!
+  expectedRevision: Int!
+  workflowStepId: ID!
+  delegateUserId: ID!
+  delegateScope: String!
+  validFrom: NaiveDate!
+  validThrough: NaiveDate!
+  reason: String!
+}
+
+extend type Query {
+  employeeProbation(employeeId: ID!): EmployeeProbationState!
+  latestProbationPolicy: ProbationPolicy
+  probationCase(employeeId: ID!): ProbationCase
+  legacyProbationPreview(employeeId: ID!): LegacyProbationPreview!
+  probationReleaseReconciliation(employeeId: ID!): [ProbationReleaseYear!]!
+}
+
+extend type Mutation {
+  changeEmployeeProbation(input: ChangeEmployeeProbationInput!): EmployeeProbationState!
+  configureProbationPolicy(input: ConfigureProbationPolicyInput!): ProbationPolicy!
+  startProbationCase(input: StartProbationCaseInput!): ID!
+  assessProbationCase(input: AssessProbationCaseInput!): Boolean!
+  decideProbationCase(input: DecideProbationCaseInput!): Boolean!
+  retryProbationRelease(input: RetryProbationReleaseInput!): Boolean!
+  rerouteProbationCase(input: RerouteProbationCaseInput!): ID!
+  reviewLegacyProbation(input: ReviewLegacyProbationInput!): Boolean!
+  delegateProbationHod(input: DelegateProbationHodInput!): Boolean!
+  cancelProbationCase(input: RerouteProbationCaseInput!): Boolean!
+  reviewProbationAdmissionFacts(input: ReviewProbationAdmissionFactsInput!): ID!
+}
+
+type ProbationPolicy {
+  id: ID!
+  version: Int!
+  durationMonths: Int!
+  topology: String!
+  workflowId: ID
+  applicabilityMode: String!
+  employmentTypes: [String!]!
+  effectiveFrom: NaiveDate!
+}
+
+input ConfigureProbationPolicyInput {
+  expectedVersion: Int!
+  durationMonths: Int!
+  topology: String!
+  workflowId: ID
+  applicabilityMode: String!
+  employmentTypes: [String!]!
+  effectiveFrom: NaiveDate!
+  reason: String!
+}
+
+type ProbationAdmissionFacts {
+  admissionId: ID!
+  employeeRevision: Int!
+  factsRevision: Int!
+  caseRevision: Int
+  dateOfJoining: NaiveDate!
+  employmentType: String
+  currentResult: String!
+  policyId: ID!
+  policyVersion: Int!
+  applicabilityMode: String!
+  employmentTypes: [String!]!
+  joiningDateLocked: Boolean!
+}
+
+type ProbationAdmissionFactsPreview {
+  admissionId: ID!
+  employeeRevision: Int!
+  factsRevision: Int!
+  caseRevision: Int
+  policyId: ID!
+  policyVersion: Int!
+  applicabilityMode: String!
+  employmentTypes: [String!]!
+  currentDateOfJoining: NaiveDate!
+  currentEmploymentType: String
+  currentResult: String!
+  proposedRequired: Boolean!
+  baselineEligibleFrom: NaiveDate
+  retainedEligibleFrom: NaiveDate
+  requiredRetained: Boolean!
+  joiningDateLocked: Boolean!
+}
+
+input ProbationAdmissionFactsPreviewInput {
+  employeeId: ID!
+  expectedEmployeeRevision: Int!
+  expectedFactsRevision: Int!
+  expectedAdmissionId: ID!
+  expectedCaseRevision: Int
+  dateOfJoining: NaiveDate!
+  employmentType: String
+}
+
+input ReviewProbationAdmissionFactsInput {
+  employeeId: ID!
+  expectedEmployeeRevision: Int!
+  expectedFactsRevision: Int!
+  expectedAdmissionId: ID!
+  expectedCaseRevision: Int
+  dateOfJoining: NaiveDate!
+  employmentType: String
+  reason: String!
+  acknowledgeRequiredRetained: Boolean!
+}

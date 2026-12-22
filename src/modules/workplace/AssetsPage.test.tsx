@@ -37,6 +37,33 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it('lets a manager request a server-resolved My Assets view without an employee ID in the session', async () => {
+  auth.permissions = new Set([PERMISSIONS.assetsManage, PERMISSIONS.assetsSelf]);
+  render(
+    <MemoryRouter>
+      <AssetsPage />
+    </MemoryRouter>
+  );
+  fireEvent.change(screen.getByRole('combobox', { name: 'Asset section' }), {
+    target: { value: 'assignments' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'My Assets' }));
+  await waitFor(() =>
+    expect(
+      api.request.mock.calls.some(
+        ([, variables]: unknown[]) =>
+          variables !== null &&
+          typeof variables === 'object' &&
+          'selfOnly' in variables &&
+          variables.selfOnly === true &&
+          'employeeId' in variables &&
+          variables.employeeId === null
+      )
+    ).toBe(true)
+  );
+  expect(screen.queryByRole('button', { name: 'Assign Asset' })).toBeNull();
+});
+
 describe('asset workspace navigation', () => {
   it('keeps inventory readable without exposing management actions', async () => {
     auth.permissions = new Set([PERMISSIONS.assetsRead]);

@@ -1,0 +1,3 @@
+mutation SnapshotLeavePolicyHistory($policyId: ID!, $effectiveFrom: NaiveDate!, $expiryMode: String!, $reason: String!) {
+  snapshotLeavePolicyHistory(policyId: $policyId, effectiveFrom: $effectiveFrom, expiryMode: $expiryMode, reason: $reason)
+}

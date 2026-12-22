@@ -12,10 +12,9 @@ describe('asset validation', () => {
     expect(localDateInputValue(new Date(2026, 0, 2))).toBe('2026-01-02');
   });
 
-  it('requires category identity fields', () => {
-    expect(validateAssetCategory({ name: ' ', code: '' })).toEqual({
+  it('requires a category name', () => {
+    expect(validateAssetCategory({ name: ' ' })).toEqual({
       name: 'Category name is required.',
-      code: 'Category code is required.',
     });
   });
 
@@ -29,7 +28,26 @@ describe('asset validation', () => {
         purchaseValue: '-1',
         purchaseDate: '',
         locationId: '',
+        configurationDetails: '',
       }).purchaseValue
+    ).toBeDefined();
+  });
+
+  it('limits configuration to 4000 Unicode characters', () => {
+    const base = {
+      assetCategoryId: 'category',
+      name: 'Laptop',
+      serialNumber: '',
+      assetTag: '',
+      purchaseValue: '',
+      purchaseDate: '',
+      locationId: '',
+    };
+    expect(
+      validateAsset({ ...base, configurationDetails: '😀'.repeat(4000) }).configurationDetails
+    ).toBeUndefined();
+    expect(
+      validateAsset({ ...base, configurationDetails: '😀'.repeat(4001) }).configurationDetails
     ).toBeDefined();
   });
 

@@ -10,11 +10,15 @@ import { useGraphClient } from '../../hooks/useGraphClient';
 
 import EmployeeDirectoryBrowser from './employee-directory/EmployeeDirectoryBrowser';
 import { matchesDirectorySearch } from './employee-directory/employeeDirectoryModel';
-import { useEmployeeDirectory } from './employee-directory/useEmployeeDirectory';
+import {
+  useEmployeeDirectory,
+  type DirectorySort,
+} from './employee-directory/useEmployeeDirectory';
 
 const EmployeeDirectoryView = ({ ownerKey }: { ownerKey: string }) => {
   const client = useGraphClient('client');
-  const query = useEmployeeDirectory(client, ownerKey);
+  const [sort, setSort] = useState<DirectorySort>('DOJ_ASC');
+  const query = useEmployeeDirectory(client, ownerKey, sort);
   const [search, setSearch] = useState('');
   const rows = useMemo(
     () => query.data?.rows.filter((employee) => matchesDirectorySearch(employee, search)) ?? [],
@@ -40,6 +44,20 @@ const EmployeeDirectoryView = ({ ownerKey }: { ownerKey: string }) => {
           />
         </div>
         <span className="text-xs tabular-nums text-content-muted">{rows.length} employees</span>
+        <label className="text-sm">
+          Date of joining order
+          <select
+            aria-label="Date of joining order"
+            value={sort}
+            onChange={(event) =>
+              setSort(event.target.value === 'DOJ_DESC' ? 'DOJ_DESC' : 'DOJ_ASC')
+            }
+            className="ml-2 rounded border border-line bg-surface p-2"
+          >
+            <option value="DOJ_ASC">Oldest first</option>
+            <option value="DOJ_DESC">Newest first</option>
+          </select>
+        </label>
         <Button
           size="sm"
           variant="quiet"

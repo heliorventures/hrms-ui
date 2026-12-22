@@ -170,7 +170,6 @@ export function SetupModal({
 }
 export const benefitTypeFields: SetupField[] = [
   { name: 'name', label: 'Name', required: true, maxLength: 255 },
-  { name: 'code', label: 'Code', required: true, maxLength: 50 },
   { name: 'category', label: 'Category', maxLength: 100 },
 ];
 

@@ -1,4 +1,4 @@
-import { type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
@@ -10,6 +10,7 @@ import type {
   SalaryBreakupPreview,
   StructureDraftLine,
 } from './payrollCompensationTypes';
+import SalaryComponentManagement from './SalaryComponentManagement';
 
 interface SalaryComponentsSectionProps {
   board: BoardResult | null;
@@ -18,6 +19,7 @@ interface SalaryComponentsSectionProps {
   componentForm: ComponentForm;
   onComponentFormChange: (next: ComponentForm) => void;
   onSubmit: (event: FormEvent) => void;
+  onRefresh: () => Promise<void>;
 }
 
 export function SalaryComponentsSection({
@@ -27,24 +29,17 @@ export function SalaryComponentsSection({
   componentForm,
   onComponentFormChange,
   onSubmit,
+  onRefresh,
 }: SalaryComponentsSectionProps) {
   return (
-    <Card>
+    <SalaryComponentManagement board={board} busy={busy} loading={loading} onRefresh={onRefresh}>
       <form className="grid gap-3 md:grid-cols-6" onSubmit={onSubmit}>
         <input
           className="rounded-md border border-slate-300 px-3 py-2 text-sm md:col-span-2"
-          placeholder="Component name, e.g. Basic"
+          placeholder="Custom component name"
           value={componentForm.name}
           onChange={(event) =>
             onComponentFormChange({ ...componentForm, name: event.target.value })
-          }
-        />
-        <input
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
-          placeholder="Code, e.g. BASIC"
-          value={componentForm.code}
-          onChange={(event) =>
-            onComponentFormChange({ ...componentForm, code: event.target.value })
           }
         />
         <select
@@ -72,21 +67,7 @@ export function SalaryComponentsSection({
           Save
         </Button>
       </form>
-
-      <div className="mt-4 grid gap-2 md:grid-cols-2">
-        {(board?.salaryComponents ?? []).map((component) => (
-          <div key={component.id} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-            <span className="font-medium">{component.name}</span>{' '}
-            <span className="text-slate-500">
-              {component.code} - {component.componentType}
-            </span>
-          </div>
-        ))}
-        {!loading && (board?.salaryComponents ?? []).length === 0 ? (
-          <p className="text-sm text-slate-500">No salary components configured.</p>
-        ) : null}
-      </div>
-    </Card>
+    </SalaryComponentManagement>
   );
 }
 

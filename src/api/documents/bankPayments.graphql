@@ -1,0 +1,51 @@
+query BankFileTemplates {
+  bankFileTemplates
+}
+query SalaryBankTemplates {
+  salaryBankTemplates
+}
+query SalaryBankCandidates($month: Int!, $year: Int!, $after: UUID) {
+  salaryBankCandidates(month: $month, year: $year, after: $after)
+}
+query SalaryBankBatches($month: Int!, $year: Int!, $after: String) {
+  salaryBankBatches(month: $month, year: $year, after: $after)
+}
+query SalaryBankBatch($batchId: UUID!) {
+  salaryBankBatch(batchId: $batchId)
+}
+mutation SaveBankFileTemplate($input: JSON!) {
+  saveBankFileTemplate(input: $input)
+}
+mutation PrepareSalaryBankBatch($input: JSON!) {
+  prepareSalaryBankBatch(input: $input)
+}
+mutation ExportSalaryBankBatch($batchId: UUID!, $requestId: UUID!) {
+  exportSalaryBankBatch(batchId: $batchId, requestId: $requestId)
+}
+mutation ReconcileSalaryBankBatch($input: JSON!) {
+  reconcileSalaryBankBatch(input: $input)
+}
+query FnfCashCandidates($after: UUID, $first: Int!, $fnfId: UUID) {
+  fnfCashCandidates(after: $after, first: $first, fnfId: $fnfId)
+}
+mutation RecordFnfCash($input: JSON!) {
+  recordFnfCash(input: $input)
+}
+query FnfCashReturnCandidates($after: UUID, $first: Int!, $fnfId: UUID) {
+  fnfCashReturnCandidates(after: $after, first: $first, fnfId: $fnfId)
+}
+mutation ReturnFnfCashSettlement($input: JSON!) {
+  returnFnfCashSettlement(input: $input)
+}
+query SalaryPaymentRefundCandidates($after: UUID, $first: Int!) {
+  salaryPaymentRefundCandidates(after: $after, first: $first)
+}
+mutation SettleSalaryPaymentRefund($input: JSON!) {
+  settleSalaryPaymentRefund(input: $input)
+}
+mutation ReturnSalaryPaymentRefund($input: JSON!) {
+  returnSalaryPaymentRefund(input: $input)
+}
+mutation ReturnSalaryBankSettlement($input: JSON!) {
+  returnSalaryBankSettlement(input: $input)
+}

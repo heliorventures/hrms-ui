@@ -1,0 +1,5 @@
+query ProbationReleaseReconciliation($employeeId: ID!) {
+  probationReleaseReconciliation(employeeId: $employeeId) {
+    leaveTypeId leaveTypeName earningYear earned expired carried released expiryMode asOf revision
+  }
+}

@@ -1,0 +1,3 @@
+mutation ReviewLeavePeriodPolicy($employeeId: ID!, $leaveTypeId: ID!, $period: NaiveDate!, $reason: String!) {
+  reviewLeavePeriodPolicy(employeeId: $employeeId, leaveTypeId: $leaveTypeId, period: $period, reason: $reason)
+}

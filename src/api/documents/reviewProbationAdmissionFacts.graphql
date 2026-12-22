@@ -1,0 +1,3 @@
+﻿mutation ReviewProbationAdmissionFacts($input: ReviewProbationAdmissionFactsInput!) {
+  reviewProbationAdmissionFacts(input: $input)
+}

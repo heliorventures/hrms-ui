@@ -1,0 +1,3 @@
+mutation DelegateProbationHod($input: DelegateProbationHodInput!) {
+  delegateProbationHod(input: $input)
+}

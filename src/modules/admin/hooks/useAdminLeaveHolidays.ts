@@ -1,24 +1,24 @@
-import { useActionFeedback } from '../../../hooks/useActionFeedback';
-import { FormEvent, useCallback, useEffect, useState } from 'react';
-import type { useDialogs } from '../../../contexts/DialogContext';
-import type { useGraphClient } from '../../../hooks/useGraphClient';
-import { graphQlUserMessage } from '../../../utils/graphqlUserMessage';
+import { type FormEvent, useState } from 'react';
+
 import {
   DeleteHolidayCalendarAdminDocument,
   DeleteHolidayDayAdminDocument,
-  HolidaysInCalendarDocument,
   UpsertHolidayCalendarAdminDocument,
   UpsertHolidayDayAdminDocument,
-  type HolidaysInCalendarQuery,
 } from '../../../api/graphql/graphql';
+import type { useDialogs } from '../../../contexts/DialogContext';
+import { useActionFeedback } from '../../../hooks/useActionFeedback';
+import type { useGraphClient } from '../../../hooks/useGraphClient';
+import { graphQlUserMessage } from '../../../utils/graphqlUserMessage';
 import {
   createCalendarForm,
   createHolidayForm,
   DELETE_HOLIDAY_CALENDAR_DIALOG,
   DELETE_HOLIDAY_DIALOG,
-  HOLIDAY_LIMIT,
   nullableText,
 } from '../leaveSettingsUtils';
+
+import { useAdminLeaveHolidayDays } from './useAdminLeaveHolidayDays';
 
 interface UseAdminLeaveHolidaysArgs {
   client: ReturnType<typeof useGraphClient>;
@@ -35,58 +35,14 @@ export function useAdminLeaveHolidays({
   refresh,
   setError,
 }: UseAdminLeaveHolidaysArgs) {
-const notifyAction = useActionFeedback();
+  const notifyAction = useActionFeedback();
 
   const [calendarModal, setCalendarModal] = useState(false);
   const [holidayModal, setHolidayModal] = useState(false);
   const [calendarForm, setCalendarForm] = useState(createCalendarForm(currentYear));
   const [holidayForm, setHolidayForm] = useState(createHolidayForm());
-  const [selectedCalendarId, setSelectedCalendarId] = useState<string | null>(null);
-  const [holidayDays, setHolidayDays] = useState<HolidaysInCalendarQuery['holidaysInCalendar']>([]);
-  const [holidayLoading, setHolidayLoading] = useState(false);
-
-  const reloadHolidays = useCallback(
-    async (calendarId: string) => {
-      const result = await client.request<HolidaysInCalendarQuery>(HolidaysInCalendarDocument, {
-        calendarId,
-        limit: HOLIDAY_LIMIT,
-      });
-      setHolidayDays(result.holidaysInCalendar);
-    },
-    [client]
-  );
-
-  useEffect(() => {
-    if (!selectedCalendarId) {
-      setHolidayDays([]);
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      try {
-        setHolidayLoading(true);
-        const result = await client.request<HolidaysInCalendarQuery>(HolidaysInCalendarDocument, {
-          calendarId: selectedCalendarId,
-          limit: HOLIDAY_LIMIT,
-        });
-        if (!cancelled) {
-          setError(null);
-          setHolidayDays(result.holidaysInCalendar);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setHolidayDays([]);
-          setError(graphQlUserMessage(err));
-        }
-      } finally {
-        if (!cancelled) setHolidayLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [client, selectedCalendarId, setError]);
-
+  const { selectedCalendarId, setSelectedCalendarId, holidayDays, holidayLoading, reloadHolidays } =
+    useAdminLeaveHolidayDays({ client, setError });
   const saveCalendar = async (event: FormEvent) => {
     event.preventDefault();
     try {
@@ -99,7 +55,7 @@ const notifyAction = useActionFeedback();
           locationId: nullableText(calendarForm.locationId),
         },
       });
-notifyAction('saved');
+      notifyAction('saved');
       setCalendarModal(false);
       setCalendarForm(createCalendarForm(currentYear));
       await refresh();
@@ -114,7 +70,7 @@ notifyAction('saved');
     try {
       setError(null);
       await client.request(DeleteHolidayCalendarAdminDocument, { calendarId: id });
-notifyAction('removed');
+      notifyAction('removed');
       if (selectedCalendarId === id) setSelectedCalendarId(null);
       await refresh();
     } catch (err) {
@@ -136,7 +92,7 @@ notifyAction('removed');
           holidayType: nullableText(holidayForm.holidayType),
         },
       });
-notifyAction('saved');
+      notifyAction('saved');
       setHolidayModal(false);
       setHolidayForm(createHolidayForm());
       await reloadHolidays(selectedCalendarId);
@@ -151,7 +107,7 @@ notifyAction('saved');
     try {
       setError(null);
       await client.request(DeleteHolidayDayAdminDocument, { holidayId });
-notifyAction('removed');
+      notifyAction('removed');
       if (selectedCalendarId) await reloadHolidays(selectedCalendarId);
     } catch (err) {
       setError(graphQlUserMessage(err));

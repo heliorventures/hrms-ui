@@ -9,6 +9,13 @@ export interface VideoGuide {
   poster?: string;
   disclosure: 'demo' | 'sample-payroll' | 'simulated-gps';
   updatedAt: string;
+  captionSrc?: string;
+  transcript?: string[];
+  contentVersion?: string;
+  taskId?: string;
+  language?: 'en';
+  sourceRun?: string;
+  recordedAt?: string;
 }
 
 export interface VideoGuideCatalog {

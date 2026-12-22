@@ -84,9 +84,23 @@ const MonthlyInputForm = ({
         </label>
       )}
       {!state.locked && (
-        <Button disabled={state.busy} onClick={() => void state.save()}>
-          Validate and save
-        </Button>
+        <>
+          <label className="block text-sm">
+            Correction reason
+            <textarea
+              className="mt-1 block w-full rounded border p-2"
+              maxLength={2000}
+              value={draft.correction_reason ?? ''}
+              disabled={state.busy}
+              onChange={(event) =>
+                state.setDraft({ ...draft, correction_reason: event.target.value })
+              }
+            />
+          </label>
+          <Button disabled={state.busy} onClick={() => void state.save()}>
+            Validate and save
+          </Button>
+        </>
       )}
     </fieldset>
   );

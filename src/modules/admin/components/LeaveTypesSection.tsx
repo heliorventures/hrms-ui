@@ -81,13 +81,9 @@ const LeaveTypeModal = ({ model }: LeaveTypesSectionProps) => {
           fullWidth
           required
         />
-        <Input
-          label="Code"
-          value={form.code}
-          onChange={(event) => model.setTypeForm({ ...form, code: event.target.value })}
-          fullWidth
-          required
-        />
+        {model.editTypeId ? (
+          <p className="text-xs text-gray-500">System code: {form.code}</p>
+        ) : null}
         <LeaveTypeCheckboxes model={model} />
         <Input
           label="Max Carry-Forward Days"

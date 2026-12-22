@@ -16,6 +16,24 @@ const clientWith = (request: unknown) => {
 };
 type SaveVariables = { expectedRevision: number | null; input: PeriodInput };
 describe('monthly payroll review', () => {
+  it('requires an audit reason before a manual monthly correction is saved', async () => {
+    const request = vi.fn((document: unknown) =>
+      Promise.resolve(
+        document === periodInputQuery
+          ? { payrollPeriodInput: null }
+          : { payrollApprovedLwpReview: { hash: null, days: '0', source_days: [] } }
+      )
+    );
+    render(
+      <PeriodEditor client={clientWith(request)} employeeId="fictional" year={2026} month={10} />
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Create monthly draft' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Validate and save' }));
+    expect(request.mock.calls.some(([document]) => document === savePeriodInputMutation)).toBe(
+      false
+    );
+    expect((await screen.findByRole('alert')).textContent).toContain('Enter a correction reason');
+  });
   it('creates a draft with unknown amounts and preserves a multiword deduction reason', async () => {
     const request = vi.fn((document: unknown, _variables?: SaveVariables) => {
       if (document === periodInputQuery) return Promise.resolve({ payrollPeriodInput: null });
@@ -47,12 +65,16 @@ describe('monthly payroll review', () => {
       target: { value: 'Loan repayment ' },
     });
     expect(screen.getByLabelText('RECOVERY reason').getAttribute('value')).toBe('Loan repayment ');
+    fireEvent.change(screen.getByLabelText('Correction reason'), {
+      target: { value: 'Reviewed recovery source' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Validate and save' }));
     await screen.findByText(/Saved as a draft/);
     const save = request.mock.calls.find(([document]) => document === savePeriodInputMutation);
     expect(save).toBeTruthy();
     expect(save?.[1]?.expectedRevision).toBeNull();
     expect(save?.[1]?.input.fixed_gross).toBeNull();
+    expect(save?.[1]?.input.correction_reason).toBe('Reviewed recovery source');
     expect(save?.[1]?.input.additional_deductions).toEqual([
       {
         code: 'RECOVERY',
@@ -89,6 +111,9 @@ describe('monthly payroll review', () => {
         'These approved dates are included in the monthly LWP total above.'
       )
     );
+    fireEvent.change(screen.getByLabelText('Correction reason'), {
+      target: { value: 'Reviewed approved leave dates' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Validate and save' }));
     await waitFor(() => {
       const save = request.mock.calls.find(([document]) => document === savePeriodInputMutation);

@@ -16,6 +16,11 @@ const savedNotice = (record: PeriodRecord) =>
     ? 'Monthly input is ready for payroll generation.'
     : `Saved as a draft. ${record.validationError ?? 'Review unresolved amounts, component totals and deduction reasons.'}`;
 
+const validCorrectionReason = (input: PeriodInput) => {
+  const { length } = Array.from(input.correction_reason?.trim() ?? '');
+  return length >= 5 && length <= 2000;
+};
+
 export const usePeriodInputEditor = (
   client: GraphQLClient,
   employeeId: string,
@@ -52,7 +57,11 @@ export const usePeriodInputEditor = (
         if (lifetime.current === generation) {
           setRecord(result.payrollPeriodInput);
           setLocked(result.payrollPeriodLocked === true);
-          setDraft(result.payrollPeriodInput?.input ?? null);
+          setDraft(
+            result.payrollPeriodInput
+              ? { ...result.payrollPeriodInput.input, correction_reason: null }
+              : null
+          );
           setNotice(
             result.payrollPeriodInput?.validationError ??
               (result.payrollPeriodInput?.derived
@@ -74,6 +83,10 @@ export const usePeriodInputEditor = (
   }, [client, employeeId, year, month, setError, setNotice]);
   const save = async () => {
     if (!draft || locked) return;
+    if (!validCorrectionReason(draft)) {
+      setError('Enter a correction reason between 5 and 2000 characters.');
+      return;
+    }
     const generation = lifetime.current;
     setBusy(true);
     setError(null);
@@ -90,7 +103,7 @@ export const usePeriodInputEditor = (
       );
       if (lifetime.current !== generation) return;
       setRecord(result.savePayrollPeriodInput);
-      setDraft(result.savePayrollPeriodInput.input);
+      setDraft({ ...result.savePayrollPeriodInput.input, correction_reason: null });
       setNotice(savedNotice(result.savePayrollPeriodInput));
     } catch (reason) {
       if (lifetime.current === generation) setError(graphQlUserMessage(reason));

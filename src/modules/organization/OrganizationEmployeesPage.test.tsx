@@ -5,7 +5,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import OrganizationEmployeesPage from './OrganizationEmployeesPage';
 
-const state = vi.hoisted(() => ({ owner: 'tenant-a', client: { request: vi.fn() } }));
+type DirectoryRequest = { variables: { limit: number; after?: string; sort?: string } };
+const state = vi.hoisted(() => ({
+  owner: 'tenant-a',
+  client: { request: vi.fn<(options: DirectoryRequest) => Promise<unknown>>() },
+}));
 vi.mock('../../hooks/useGraphClient', () => ({ useGraphClient: () => state.client }));
 vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ clientSession: {} }) }));
 vi.mock('../../auth/permissionService', () => ({ authorizationStateKey: () => state.owner }));
@@ -35,6 +39,23 @@ beforeEach(() => {
   state.client.request.mockReset();
 });
 afterEach(cleanup);
+
+it('restarts server pagination when DOJ direction changes', async () => {
+  state.client.request.mockResolvedValue(response([employee('a', 'First Employee')]));
+  render(<View />);
+  await screen.findByRole('combobox', { name: 'Date of joining order' });
+  expect(state.client.request.mock.calls[0][0].variables.sort).toBe('DOJ_ASC');
+  fireEvent.change(screen.getByRole('combobox', { name: 'Date of joining order' }), {
+    target: { value: 'DOJ_DESC' },
+  });
+  await waitFor(() =>
+    expect(state.client.request.mock.lastCall?.[0].variables).toEqual({
+      limit: 100,
+      after: undefined,
+      sort: 'DOJ_DESC',
+    })
+  );
+});
 
 it('loads every directory page and keeps search when selecting an employee', async () => {
   state.client.request
@@ -73,6 +94,7 @@ it('clears previous directory and selection immediately when authorization chang
   await waitFor(() => expect(finish).toBeDefined());
   await act(async () => {
     finish?.(response([employee('arjun', 'Arjun Rao')]));
+    await Promise.resolve();
   });
   expect(await screen.findByRole('region', { name: 'Work details for Arjun Rao' })).toBeTruthy();
 });

@@ -9,7 +9,9 @@
  */
 
 const LEGACY_CLIENT_REFRESH_KEY = 'kabipay.client.refresh';
-const CLIENT_REFRESH_PREFIX = 'kabipay.client.refresh.';
+const LEGACY_CLIENT_REFRESH_PREFIX = 'kabipay.client.refresh.';
+// Older clients remove every key under the legacy prefix on logout.
+const CLIENT_REFRESH_PREFIX = 'kabipay.session-v2.';
 const OPS_REFRESH_KEY = 'kabipay.ops.refresh';
 
 let clientAccessToken: string | null = null;
@@ -39,20 +41,62 @@ function tryStorage(): Storage | null {
   }
 }
 
-function clientRefreshKey(tenantId: string): string {
+export function clientRefreshKey(tenantId: string): string {
   return `${CLIENT_REFRESH_PREFIX}${tenantId.toLowerCase()}`;
 }
 
-export function setClientRefreshToken(tenantId: string, token: string | null) {
+export function setClientRefreshToken(
+  tenantId: string,
+  token: string | null,
+  sessionExpiresAt?: number
+) {
   const s = tryStorage();
   if (!s) return;
-  const key = clientRefreshKey(tenantId);
-  if (token) s.setItem(key, token);
-  else s.removeItem(key);
+  s.setItem(
+    clientRefreshKey(tenantId),
+    JSON.stringify({ version: 2, refresh: token, sessionExpiresAt })
+  );
 }
 
 export function getClientRefreshToken(tenantId: string): string | null {
-  return tryStorage()?.getItem(clientRefreshKey(tenantId)) ?? null;
+  const stored = readClientRefresh(tenantId);
+  return stored?.refresh ?? null;
+}
+
+interface StoredClientRefresh {
+  refresh: string;
+  sessionExpiresAt?: number;
+}
+
+function parseClientRefresh(raw: string): StoredClientRefresh | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const item = parsed as Record<string, unknown>;
+    if (item.version !== 2 || typeof item.refresh !== 'string' || !item.refresh) return null;
+    return {
+      refresh: item.refresh,
+      sessionExpiresAt:
+        typeof item.sessionExpiresAt === 'number' && Number.isFinite(item.sessionExpiresAt)
+          ? item.sessionExpiresAt
+          : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function readClientRefresh(tenantId: string): StoredClientRefresh | null {
+  const storage = tryStorage();
+  if (!storage) return null;
+  const current = storage.getItem(clientRefreshKey(tenantId));
+  // Legacy-only sessions require a new login, which creates a separate server family.
+  return current === null ? null : parseClientRefresh(current);
+}
+
+export function getClientSessionExpiresAtMs(tenantId: string): number | null {
+  const expiry = readClientRefresh(tenantId)?.sessionExpiresAt;
+  return expiry === undefined ? null : expiry * 1000;
 }
 
 export function clearLegacyClientRefreshToken(): void {
@@ -79,9 +123,16 @@ export function clearAllTokens() {
     const keys: string[] = [];
     for (let i = 0; i < s.length; i += 1) {
       const key = s.key(i);
-      if (key?.startsWith(CLIENT_REFRESH_PREFIX)) keys.push(key);
+      if (key?.startsWith(CLIENT_REFRESH_PREFIX) || key?.startsWith(LEGACY_CLIENT_REFRESH_PREFIX))
+        keys.push(key);
     }
-    keys.forEach((key) => s.removeItem(key));
+    keys.forEach((key) => {
+      const tenant = key.startsWith(CLIENT_REFRESH_PREFIX)
+        ? key.slice(CLIENT_REFRESH_PREFIX.length)
+        : key.slice(LEGACY_CLIENT_REFRESH_PREFIX.length);
+      setClientRefreshToken(tenant, null);
+      if (key.startsWith(LEGACY_CLIENT_REFRESH_PREFIX)) s.removeItem(key);
+    });
   }
   setOperatorRefreshToken(null);
 }

@@ -1,0 +1,6 @@
+query ProbationReviewTasks($after: ID) {
+  probationReviewTasks(after: $after) {
+    tasks { employeeId employeeName employeeCode employeeRevision state eligibleFrom }
+    nextCursor
+  }
+}

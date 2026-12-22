@@ -7,6 +7,7 @@ import FeedbackToast from '../../components/common/FeedbackToast';
 import PageHeader from '../../components/common/PageHeader';
 import PageTabs, { PageTabPanel } from '../../components/common/PageTabs';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTenant } from '../../contexts/TenantContext';
 import { usePageTabs } from '../../hooks/usePageTabs';
 
 import AssignedSalaryPreview from './components/AssignedSalaryPreview';
@@ -23,6 +24,32 @@ import {
   SalaryComponentsSection,
   SalaryStructureSection,
 } from './PayrollCompensationSections';
+
+const PayrollCompensationFeedback = ({
+  error,
+  actionError,
+  ok,
+}: Pick<ReturnType<typeof useCompensationState>, 'error' | 'actionError' | 'ok'>) => (
+  <>
+    {error ? (
+      <FeedbackToast variant={'error'} messageKey={error}>
+        {error}
+      </FeedbackToast>
+    ) : null}
+    {actionError ? (
+      <FeedbackToast variant={'error'} messageKey={actionError}>
+        {actionError}
+      </FeedbackToast>
+    ) : null}
+    {ok ? (
+      <Card>
+        <FeedbackToast variant={'success'} messageKey={ok}>
+          {ok}
+        </FeedbackToast>
+      </Card>
+    ) : null}
+  </>
+);
 
 const PayrollCompensationPageContent = ({ canManagePayroll }: { canManagePayroll: boolean }) => {
   const state = useCompensationState();
@@ -68,27 +95,7 @@ const PayrollCompensationPageContent = ({ canManagePayroll }: { canManagePayroll
       </div>
       <div></div>
 
-      {error ? (
-        <>
-          <FeedbackToast variant={'error'} messageKey={error}>
-            {error}
-          </FeedbackToast>
-        </>
-      ) : null}
-      {actionError ? (
-        <>
-          <FeedbackToast variant={'error'} messageKey={actionError}>
-            {actionError}
-          </FeedbackToast>
-        </>
-      ) : null}
-      {ok ? (
-        <Card>
-          <FeedbackToast variant={'success'} messageKey={ok}>
-            {ok}
-          </FeedbackToast>
-        </Card>
-      ) : null}
+      <PayrollCompensationFeedback error={error} actionError={actionError} ok={ok} />
 
       <PageTabPanel id="components" activeTab={tab}>
         <CompanyPayslipComponents client={client} />
@@ -105,6 +112,7 @@ const PayrollCompensationPageContent = ({ canManagePayroll }: { canManagePayroll
             componentForm={componentForm}
             onComponentFormChange={setComponentForm}
             onSubmit={(event) => void addComponent(event)}
+            onRefresh={state.load}
           />
         </div>
       </PageTabPanel>
@@ -150,13 +158,14 @@ const PayrollCompensationPageContent = ({ canManagePayroll }: { canManagePayroll
 
 const PayrollCompensationPage = () => {
   const { clientSession } = useAuth();
+  const { currentTenant } = useTenant();
   const permissions = useMemo(() => createPermissionService(clientSession), [clientSession]);
   const canManagePayroll = permissions.canCapability('action.payroll.manage');
   if (!canManagePayroll) return null;
 
   return (
     <PayrollCompensationPageContent
-      key={authorizationStateKey(clientSession)}
+      key={`${currentTenant.id}|${authorizationStateKey(clientSession)}`}
       canManagePayroll={canManagePayroll}
     />
   );

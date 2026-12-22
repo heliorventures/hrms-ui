@@ -43,9 +43,13 @@ type TimesheetWeekBatch {
   workflowInstanceId: ID
   submittedAt: DateTime
   rejectionReason: String
-  """Configured workflow step title when status is PENDING and a workflow is in progress."""
+  """
+  Configured workflow step title when status is PENDING and a workflow is in progress.
+  """
   pendingApprovalStage: String
-  """True when this user may approve/reject now (parity with expense/travel inbox fields)."""
+  """
+  True when this user may approve/reject now (parity with expense/travel inbox fields).
+  """
   viewerMayApprove: Boolean!
 }
 
@@ -59,6 +63,11 @@ type TimesheetLockPolicy {
 }
 
 type TimesheetProjectOption {
+  code: String!
+  name: String!
+}
+
+type TimesheetTaskOption {
   code: String!
   name: String!
 }
@@ -118,10 +127,24 @@ input UpsertTimesheetLockPolicyInput {
 }
 
 extend type Query {
+  timesheetProjectCatalogue(offset: Int = 0, limit: Int = 100): [TimesheetProjectOption!]!
+  timesheetTaskCatalogue(
+    projectCode: String!
+    offset: Int = 0
+    limit: Int = 100
+  ): [TimesheetTaskOption!]!
   timesheetProjects(limit: Int): [TimesheetProjectOption!]!
-  """Projects the employee may log against (JWT employee when employeeId omitted)."""
-  timesheetProjectsForEmployee(employeeId: ID, limit: Int): [TimesheetProjectOption!]!
-  """Whitelist only; empty means full catalog is allowed for that employee."""
+  """
+  Projects the employee may log against (JWT employee when employeeId omitted).
+  """
+  timesheetProjectsForEmployee(
+    employeeId: ID
+    offset: Int = 0
+    limit: Int
+  ): [TimesheetProjectOption!]!
+  """
+  Whitelist only; empty means full catalog is allowed for that employee.
+  """
   employeeTimesheetProjectCodes(employeeId: ID!): [String!]!
   timesheetTaskTypes(projectCode: String!): [String!]!
   attendanceAdjustmentPolicy: AttendanceAdjustmentPolicy!
@@ -148,8 +171,13 @@ extend type Mutation {
   updateTimesheetEntry(input: UpdateTimesheetEntryInput!): TimesheetEntry!
   approveTimesheetWeekBatch(id: ID!): TimesheetWeekBatch!
   rejectTimesheetWeekBatch(id: ID!, rejectionReason: String): Boolean!
-  upsertAttendanceAdjustmentPolicy(input: UpsertAttendanceAdjustmentPolicyInput!): AttendanceAdjustmentPolicy!
+  upsertAttendanceAdjustmentPolicy(
+    input: UpsertAttendanceAdjustmentPolicyInput!
+  ): AttendanceAdjustmentPolicy!
   upsertTimesheetLockPolicy(input: UpsertTimesheetLockPolicyInput!): TimesheetLockPolicy!
+  createTimesheetProject(name: String!): TimesheetProjectOption!
+  renameTimesheetProject(code: String!, name: String!): TimesheetProjectOption!
+  saveTimesheetTask(projectCode: String!, code: String, name: String!): TimesheetTaskOption!
   upsertTimesheetProject(code: String!, name: String!, displayOrder: Int): Boolean!
   upsertTimesheetTaskTypes(projectCode: String!, taskCodes: [String!]!): Boolean!
   setEmployeeTimesheetProjects(employeeId: ID!, projectCodes: [String!]!): Boolean!

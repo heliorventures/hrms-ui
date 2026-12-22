@@ -58,6 +58,36 @@ mutation UpdateTimesheetEntry($input: UpdateTimesheetEntryInput!) {
   }
 }
 
+query TimesheetProjectCatalogue($offset: Int! = 0, $limit: Int! = 100) {
+  timesheetProjectCatalogue(offset: $offset, limit: $limit) {
+    code
+    name
+  }
+}
+query TimesheetTaskCatalogue($projectCode: String!, $offset: Int! = 0, $limit: Int! = 100) {
+  timesheetTaskCatalogue(projectCode: $projectCode, offset: $offset, limit: $limit) {
+    code
+    name
+  }
+}
+mutation CreateTimesheetProject($name: String!) {
+  createTimesheetProject(name: $name) {
+    code
+    name
+  }
+}
+mutation RenameTimesheetProject($code: String!, $name: String!) {
+  renameTimesheetProject(code: $code, name: $name) {
+    code
+    name
+  }
+}
+mutation SaveTimesheetTask($projectCode: String!, $code: String, $name: String!) {
+  saveTimesheetTask(projectCode: $projectCode, code: $code, name: $name) {
+    code
+    name
+  }
+}
 query TimesheetProjects($limit: Int! = 100) {
   timesheetProjects(limit: $limit) {
     code
@@ -65,8 +95,8 @@ query TimesheetProjects($limit: Int! = 100) {
   }
 }
 
-query TimesheetProjectsForEmployee($limit: Int! = 100, $employeeId: ID) {
-  timesheetProjectsForEmployee(limit: $limit, employeeId: $employeeId) {
+query TimesheetProjectsForEmployee($limit: Int! = 100, $employeeId: ID, $offset: Int! = 0) {
+  timesheetProjectsForEmployee(limit: $limit, employeeId: $employeeId, offset: $offset) {
     code
     name
   }
@@ -94,6 +124,7 @@ query TimesheetLockPolicy {
   timesheetLockPolicy {
     editableWeekSpan
     lockApprovedEntries
+    projectAssignmentMode
   }
 }
 
@@ -143,6 +174,7 @@ mutation UpsertTimesheetLockPolicyHr($input: UpsertTimesheetLockPolicyInput!) {
   upsertTimesheetLockPolicy(input: $input) {
     editableWeekSpan
     lockApprovedEntries
+    projectAssignmentMode
   }
 }
 
@@ -555,11 +587,13 @@ mutation MarkExpensePaymentStatus(
   $expenseId: ID!
   $paymentStatus: String!
   $paymentReference: String
+  $paymentEvidence: JSON
 ) {
   markExpensePaymentStatus(
     expenseId: $expenseId
     paymentStatus: $paymentStatus
     paymentReference: $paymentReference
+    paymentEvidence: $paymentEvidence
   ) {
     id
     status
@@ -1291,6 +1325,7 @@ query AdminWorkflowsStepsData($wl: Int! = 30) {
       sequenceOrder
       stepName
       approverType
+      approverPermission
       canSkip
       slaHours
     }
@@ -1638,6 +1673,7 @@ query LeaveBoard(
     pendingDays
     balanceDays
     carriedForwardDays
+    releaseBlockedReason
   }
 }
 
@@ -1699,11 +1735,6 @@ query LeaveWorkflowTrailQuery($leaveRequestId: ID!) {
 }
 
 query AdminLeaveConsole($limit: Int! = 80, $policyLimit: Int! = 150, $calendarYear: Int!) {
-  employees(limit: 100) {
-    id
-    employeeCode
-    fullName
-  }
   leaveTypes(limit: $limit) {
     id
     tenantId

@@ -64,3 +64,10 @@ mutation AssignEmployeeSalaryStructure($input: AssignEmployeeSalaryStructureInpu
     effectiveFrom
   }
 }
+
+mutation RenameSalaryComponent($id: ID!, $name: String!) {
+  renameSalaryComponent(id: $id, name: $name)
+}
+mutation InitializeStandardSalaryComponents {
+  initializeStandardSalaryComponents
+}

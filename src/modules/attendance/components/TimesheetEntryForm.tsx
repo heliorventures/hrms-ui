@@ -3,7 +3,6 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   CreateTimesheetEntryDocument,
   TimesheetProjectsForEmployeeDocument,
-  TimesheetTaskTypesDocument,
   UpdateTimesheetEntryDocument,
 } from '../../../api/graphql/graphql';
 import Button from '../../../components/common/Button';
@@ -28,6 +27,36 @@ import {
   validateTimesheetWeekHours,
   weekMondayOfWorkDateIso,
 } from '../../timesheet/timesheetRules';
+
+import { useTimesheetTaskCatalogue } from './useTimesheetTaskCatalogue';
+
+const TimesheetEntryFormActions = ({
+  editing,
+  submitting,
+  loadingTasks,
+  onClose,
+}: {
+  editing: boolean;
+  submitting: boolean;
+  loadingTasks: boolean;
+  onClose: () => void;
+}) => (
+  <div className="flex gap-3">
+    <Button type="submit" variant="primary" disabled={submitting || loadingTasks}>
+      {submitting ? 'Saving...' : editing ? 'Save Changes' : 'Submit Entry'}
+    </Button>
+    <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
+      Cancel
+    </Button>
+  </div>
+);
+
+function validateTimesheetTaskSelection(project: string, task: string, loading: boolean) {
+  if (!project.trim()) return 'Project is required.';
+  if (loading) return 'Wait for the project task types to finish loading.';
+  if (!task.trim()) return 'Task Type is required.';
+  return null;
+}
 
 export interface TimesheetEntryFormProps {
   onClose: () => void;
@@ -86,7 +115,7 @@ const TimesheetEntryForm = ({
   const [taskCode, setTaskCode] = useState(decoded.task);
   const [notes, setNotes] = useState(decoded.notes);
   const [projects, setProjects] = useState<{ code: string; name: string }[]>([]);
-  const [tasks, setTasks] = useState<string[]>([]);
+  const { tasks, loading: loadingTasks } = useTimesheetTaskCatalogue(projectCode);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useFeedbackState<string | null>(null, 'error');
@@ -100,8 +129,15 @@ const TimesheetEntryForm = ({
     (async () => {
       try {
         setLoadingCatalog(true);
-        const r = await client.request(TimesheetProjectsForEmployeeDocument, { limit: 100 });
-        const rows = r.timesheetProjectsForEmployee ?? [];
+        const rows: { code: string; name: string }[] = [];
+        for (let offset = 0; ; offset += 100) {
+          const r = await client.request(TimesheetProjectsForEmployeeDocument, {
+            limit: 100,
+            offset,
+          });
+          rows.push(...r.timesheetProjectsForEmployee);
+          if (r.timesheetProjectsForEmployee.length < 100) break;
+        }
         if (!cancelled) setProjects(rows);
       } catch {
         if (!cancelled) setProjects([]);
@@ -114,26 +150,6 @@ const TimesheetEntryForm = ({
     };
   }, [client]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const pc = projectCode.trim();
-    if (!pc) {
-      setTasks([]);
-      return;
-    }
-    (async () => {
-      try {
-        const r = await client.request(TimesheetTaskTypesDocument, { projectCode: pc });
-        if (!cancelled) setTasks(r.timesheetTaskTypes ?? []);
-      } catch {
-        if (!cancelled) setTasks([]);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [client, projectCode]);
-
   const projectOptions = useMemo(() => {
     const opts = projects.map((p) => ({ value: p.code, label: `${p.code} — ${p.name}` }));
     return [
@@ -143,12 +159,14 @@ const TimesheetEntryForm = ({
   }, [projects, loadingCatalog]);
 
   const taskOptions = useMemo(() => {
-    const opts = tasks.map((t) => ({ value: t, label: t }));
-    return [
-      { value: '', label: tasks.length ? 'Select Task Type' : 'No Tasks (Configure In Admin)' },
-      ...opts,
-    ];
-  }, [tasks]);
+    const opts = tasks.map((t) => ({ value: t.code, label: t.name }));
+    if (taskCode && !tasks.some((t) => t.code === taskCode))
+      opts.push({ value: taskCode, label: taskCode });
+    let placeholder = 'No Tasks (Configure In Admin)';
+    if (tasks.length) placeholder = 'Select Task Type';
+    if (loadingTasks) placeholder = 'Loading Tasks...';
+    return [{ value: '', label: placeholder }, ...opts];
+  }, [tasks, taskCode, loadingTasks]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -159,12 +177,9 @@ const TimesheetEntryForm = ({
       setFormError(hoursError);
       return;
     }
-    if (!projectCode.trim()) {
-      setFormError('Project is required.');
-      return;
-    }
-    if (!taskCode.trim()) {
-      setFormError('Task Type is required.');
+    const selectionError = validateTimesheetTaskSelection(projectCode, taskCode, loadingTasks);
+    if (selectionError) {
+      setFormError(selectionError);
       return;
     }
     const enteredHours = parseTimesheetHours(hoursWorked);
@@ -267,7 +282,7 @@ const TimesheetEntryForm = ({
           onChange={(e) => setTaskCode(e.target.value)}
           options={taskOptions}
           fullWidth
-          disabled={!projectCode.trim()}
+          disabled={!projectCode.trim() || loadingTasks}
           required
         />
 
@@ -284,14 +299,12 @@ const TimesheetEntryForm = ({
           />
         </div>
 
-        <div className="flex gap-3">
-          <Button type="submit" variant="primary" disabled={submitting}>
-            {submitting ? 'Saving...' : editing ? 'Save Changes' : 'Submit Entry'}
-          </Button>
-          <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
-            Cancel
-          </Button>
-        </div>
+        <TimesheetEntryFormActions
+          editing={Boolean(editing)}
+          submitting={submitting}
+          loadingTasks={loadingTasks}
+          onClose={onClose}
+        />
       </form>
     </Card>
   );

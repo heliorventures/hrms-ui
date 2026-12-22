@@ -139,7 +139,7 @@ it('explains required fields and outcomes without opening live form content', ()
   expect(leave?.body).toMatch(/leave type, date range, and reason/i);
   expect(leave?.body).toMatch(/supporting document/i);
   expect(leave?.body).toMatch(/does not create/i);
-  expect(compOff?.body).toMatch(/date worked, units, and a reason/i);
+  expect(compOff?.body).toMatch(/date worked, days, and a reason/i);
   expect(compOff?.body).toMatch(/does not send/i);
 
   expect(leave?.anchor).toBe('leave.apply-trigger');

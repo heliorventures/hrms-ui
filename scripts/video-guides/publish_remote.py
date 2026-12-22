@@ -15,7 +15,7 @@ import tarfile
 import tempfile
 import uuid
 
-ASSET = re.compile(r"assets/[a-f0-9]{64}\.(mp4|png|jpg|webp)\Z")
+ASSET = re.compile(r"assets/[a-f0-9]{64}\.(mp4|png|jpg|webp|vtt)\Z")
 VIDEO_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,79}\Z")
 MAX_FILE = 100 * 1024 * 1024
 MAX_TOTAL = 2 * 1024 * 1024 * 1024
@@ -83,21 +83,27 @@ def validate_catalog(catalog, asset_names):
         require(isinstance(keywords, list) and len(keywords) <= 20 and all(valid_text(word, 80) for word in keywords), "Invalid search keywords.")
         require(video.get("disclosure") in ("demo", "sample-payroll", "simulated-gps"), "Missing recording disclosure.")
         require(valid_date(video.get("updatedAt")), "Invalid guide date.")
-        for field in ("src", "poster"):
+        require(video.get('contentVersion') == Path(video.get('src', '')).stem,
+                'Content version differs from video identity.')
+        require(valid_text(video.get('taskId'), 160) and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,159}', video['taskId']), 'Invalid training task.')
+        require(video.get('language') == 'en' and valid_date(video.get('recordedAt')) and valid_text(video.get('sourceRun'), 80), 'Missing recording evidence.')
+        require(isinstance(video.get('transcript'), list) and 0 < len(video['transcript']) <= 100 and all(valid_text(line, 4000) for line in video['transcript']), 'Invalid transcript.')
+        for field in ("src", "poster", "captionSrc"):
             if field == "poster" and field not in video:
                 continue
             url = video.get(field)
             require(isinstance(url, str) and url.startswith("/video-guides/"), "Invalid media URL.")
             name = url.removeprefix("/video-guides/")
             require(ASSET.fullmatch(name) and name in asset_names, "A guide refers to missing media.")
-            require(name.endswith(".mp4") == (field == "src"), "Invalid media type.")
+            extension = Path(name).suffix
+            require((field == 'src' and extension == '.mp4') or (field == 'captionSrc' and extension == '.vtt') or (field == 'poster' and extension in ('.png', '.jpg', '.webp')), 'Invalid media type.')
     return ids
 
 
 def unpack(archive, stage):
     with tarfile.open(archive, "r:gz") as source:
         members = source.getmembers()
-        require(len(members) <= 2003 and sum(member.size for member in members) <= MAX_TOTAL, "Upload bundle is too large.")
+        require(len(members) <= 3003 and sum(member.size for member in members) <= MAX_TOTAL, "Upload bundle is too large.")
         names = set()
         for member in members:
             if member.isdir() and member.name.rstrip("/") == "assets":
@@ -121,7 +127,33 @@ def unpack(archive, stage):
     for name, checksum in assets_by_name.items():
         require(ASSET.fullmatch(name) and checksum == Path(name).stem and digest(stage / name) == checksum, "Media integrity failed.")
     catalog = json.loads((stage / "catalog.json").read_text())
-    return catalog, validate_catalog(catalog, assets_by_name), assets_by_name
+    ids = validate_catalog(catalog, assets_by_name)
+    for video in catalog['videos']:
+        caption = stage / video['captionSrc'].removeprefix('/video-guides/')
+        require(caption.stat().st_size <= 1024 * 1024, 'Caption file is too large.')
+        verify_captions(caption.read_text(encoding='utf-8'), video)
+    return catalog, ids, assets_by_name
+
+
+def verify_captions(source, video):
+    require(source.startswith('WEBVTT\n\n') and not re.search(r'[\x00-\x08\x0b-\x1f\x7f]', source), 'Invalid caption file.')
+    blocks = re.split(r'\n\s*\n', source.strip())[1:]
+    require(len(blocks) == len(video['transcript']), 'Caption and transcript counts differ.')
+    end = 0
+    def timestamp(value):
+        match = re.fullmatch(r'(\d{2}):(\d{2}):(\d{2})\.(\d{3})', value)
+        require(match is not None and int(match[2]) < 60 and int(match[3]) < 60, 'Invalid caption timestamp.')
+        return int(match[1]) * 3600 + int(match[2]) * 60 + int(match[3]) + int(match[4]) / 1000
+    for index, block in enumerate(blocks):
+        lines = block.split('\n')
+        require(len(lines) >= 3 and lines[0] == str(index + 1), 'Invalid caption sequence.')
+        bounds = lines[1].split(' --> ')
+        require(len(bounds) == 2, 'Invalid caption bounds.')
+        start, next_end = map(timestamp, bounds)
+        text = '\n'.join(lines[2:]).replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&')
+        require(abs(start - end) <= .002 and start < next_end <= video['durationSeconds'] + .002 and text == video['transcript'][index], 'Caption timing or transcript differs.')
+        end = next_end
+    require(abs(end - video['durationSeconds']) <= .002, 'Caption file does not cover the full video.')
 
 
 def publish(app, archive, expected, container):

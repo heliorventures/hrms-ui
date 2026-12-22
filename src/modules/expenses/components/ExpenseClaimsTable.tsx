@@ -32,6 +32,7 @@ function canShowPaidAction(row: ExpenseRow, canMarkPayment: boolean): boolean {
   return (
     canMarkPayment &&
     paymentStatus !== EXPENSE_STATUS.paid &&
+    !row.settlementSummary?.transferred_minor &&
     (status === EXPENSE_STATUS.approved || status === EXPENSE_STATUS.partialApproved)
   );
 }
@@ -57,6 +58,7 @@ const ExpenseClaimsTable = ({
         emptyMessage="No Expense Claims Found."
         keyExtractor={(expense) => expense.id}
         columns={[
+          { key: 'settlementSummary', label: 'Settlement', render: (expense) => expense.settlementSummary?.transferred_minor ? <span>Transferred to {expense.settlementSummary.generated_payables?.map((item)=>item.kind).join(', ')}. Track cash against the generated payable.</span> : expense.settlementSummary?.registered ? <span>Outstanding {formatCurrency(((expense.settlementSummary.outstanding_minor ?? 0)/100).toFixed(2),expense.currency)}</span> : <span>Tax review and source allocation required</span> },
           {
             key: 'employeeId',
             label: 'Employee',

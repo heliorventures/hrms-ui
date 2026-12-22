@@ -1,0 +1,228 @@
+query TrainingAdministration($offset: Int!) {
+  trainingContentTasks {
+    id
+    title
+    moduleCode
+    route
+    accessReviewRequired
+    requiredPermissions
+    versions {
+      version
+      src
+      captionSrc
+      transcript
+      durationSeconds
+      language
+      disclosure
+      recordedAt
+    }
+  }
+  trainingProgrammes(limit: 20, offset: $offset) {
+    id
+    programmeId
+    code
+    version
+    title
+    mode
+    publishedAt
+    steps {
+      id
+      ordinal
+      taskId
+      title
+      contentVersion
+      required
+      unavailableReason
+      media {
+        version
+        src
+        captionSrc
+        transcript
+        durationSeconds
+        language
+        disclosure
+        recordedAt
+      }
+    }
+  }
+}
+query TrainingReport($offset: Int!) {
+  trainingAssignments(limit: 20, offset: $offset) {
+    id
+    employeeId
+    employeeLabel
+    revision
+    status
+    dueDate
+    plannedStartAt
+    plannedEndAt
+    facilitatorUserId
+    facilitatorLabel
+    assignedAt
+    requiredCount
+    completedRequiredCount
+    programme {
+      id
+      programmeId
+      code
+      version
+      title
+      mode
+      publishedAt
+      steps {
+        id
+        ordinal
+        taskId
+        title
+        contentVersion
+        required
+        unavailableReason
+        media {
+          version
+          src
+          captionSrc
+          transcript
+          durationSeconds
+          language
+          disclosure
+          recordedAt
+        }
+      }
+    }
+    progress {
+      id
+      stepId
+      kind
+      actorUserId
+      evidence
+      completedAt
+    }
+  }
+}
+query MyTraining($offset: Int!) {
+  myTrainingAssignments(limit: 20, offset: $offset) {
+    id
+    employeeId
+    employeeLabel
+    revision
+    status
+    dueDate
+    plannedStartAt
+    plannedEndAt
+    facilitatorUserId
+    facilitatorLabel
+    assignedAt
+    requiredCount
+    completedRequiredCount
+    programme {
+      id
+      programmeId
+      code
+      version
+      title
+      mode
+      publishedAt
+      steps {
+        id
+        ordinal
+        taskId
+        title
+        contentVersion
+        required
+        unavailableReason
+        media {
+          version
+          src
+          captionSrc
+          transcript
+          durationSeconds
+          language
+          disclosure
+          recordedAt
+        }
+      }
+    }
+    progress {
+      id
+      stepId
+      kind
+      actorUserId
+      evidence
+      completedAt
+    }
+  }
+}
+query TrainingPeople($search: String!, $offset: Int!, $facilitators: Boolean!) {
+  trainingPeople(search: $search, offset: $offset, facilitators: $facilitators) {
+    employeeId
+    userId
+    employeeCode
+    fullName
+  }
+}
+mutation PublishTrainingProgramme($input: PublishTrainingProgrammeInput!) {
+  publishTrainingProgramme(input: $input) {
+    requestId
+    replayed
+    programmeId
+    programmeVersionId
+    assignmentIds
+    progressId
+    acceptedRevision
+  }
+}
+mutation AssignTrainingProgramme($input: AssignTrainingProgrammeInput!) {
+  assignTrainingProgramme(input: $input) {
+    requestId
+    replayed
+    programmeId
+    programmeVersionId
+    assignmentIds
+    progressId
+    acceptedRevision
+  }
+}
+mutation ArrangeTrainingAssignment($input: ArrangeTrainingAssignmentInput!) {
+  arrangeTrainingAssignment(input: $input) {
+    requestId
+    replayed
+    programmeId
+    programmeVersionId
+    assignmentIds
+    progressId
+    acceptedRevision
+  }
+}
+mutation CancelTrainingAssignment($input: CancelTrainingAssignmentInput!) {
+  cancelTrainingAssignment(input: $input) {
+    requestId
+    replayed
+    programmeId
+    programmeVersionId
+    assignmentIds
+    progressId
+    acceptedRevision
+  }
+}
+mutation AcknowledgeTrainingStep($input: CompleteTrainingStepInput!) {
+  acknowledgeTrainingStep(input: $input) {
+    requestId
+    replayed
+    programmeId
+    programmeVersionId
+    assignmentIds
+    progressId
+    acceptedRevision
+  }
+}
+mutation VerifyTrainingStep($input: CompleteTrainingStepInput!) {
+  verifyTrainingStep(input: $input) {
+    requestId
+    replayed
+    programmeId
+    programmeVersionId
+    assignmentIds
+    progressId
+    acceptedRevision
+  }
+}

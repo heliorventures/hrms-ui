@@ -1,4 +1,7 @@
 export {
+  AutoCompOffReviewDocument,
+  DecideAutomaticCompOffEarningDocument,
+  RetainReviewedCompOffCreditDocument,
   CancellableCompOffLeaveDocument as ApprovedCompOffLeavesDocument,
   CancelApprovedCompOffDocument as CancelApprovedCompOffLeaveDocument,
   MyCompOffSummaryDocument as MyCompOffDocument,
@@ -9,12 +12,14 @@ export {
   CompanyCompOffPoliciesDocument as CompOffSettingsDocument,
   SaveCompanyCompOffPolicyDocument as SaveCompOffPolicyDocument,
 } from '../../api/graphql/graphql';
+export type CompOffEarningMode = 'AUTO_CREDIT' | 'DISCOVER_THEN_HR_APPROVE';
 export interface CompOffPolicy {
   id: string;
   designationId: string | null;
   employeeId: string | null;
   leaveTypeId: string;
   enabled: boolean;
+  earningApprovalMode?: CompOffEarningMode;
   validityDays: number;
   claimDeadlineDays: number;
   monthlyEarningLimit: string | null;
@@ -36,6 +41,7 @@ export interface CompOffClaim {
 export interface CompOffSummary {
   compOffPolicy: CompOffPolicy | null;
   compOffBalance: {
+    pendingEarningUnits?: string;
     earnedUnits: string;
     reservedUnits: string;
     usedUnits: string;

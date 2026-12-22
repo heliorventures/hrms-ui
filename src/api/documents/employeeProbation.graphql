@@ -1,0 +1,26 @@
+query EmployeeProbation($employeeId: ID!) {
+  employeeProbation(employeeId: $employeeId) {
+    plannedEnd
+    confirmationDate
+    provenance
+    classification
+    revision
+    auditId
+  }
+}
+mutation ChangeEmployeeProbation($input: ChangeEmployeeProbationInput!) {
+  changeEmployeeProbation(input: $input) {
+    plannedEnd
+    confirmationDate
+    provenance
+    classification
+    revision
+    auditId
+  }
+}
+query LatestProbationPolicy {
+  latestProbationPolicy { id version durationMonths topology workflowId effectiveFrom }
+}
+mutation ConfigureProbationPolicy($input: ConfigureProbationPolicyInput!) {
+  configureProbationPolicy(input: $input) { id version durationMonths topology workflowId effectiveFrom }
+}

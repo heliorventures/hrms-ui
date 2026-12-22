@@ -20,7 +20,6 @@ export default function AssetCategoryModal({
 }: AssetCategoryModalProps) {
   const [values, setValues] = useState<AssetCategoryFormValues>({
     name: editing?.name ?? '',
-    code: editing?.code ?? '',
   });
   const [errors, setErrors] = useState<FieldErrors<AssetCategoryFormValues>>({});
   const submit = async (event: FormEvent) => {
@@ -56,17 +55,6 @@ export default function AssetCategoryModal({
           required
           fullWidth
           onChange={(event) => setValues((current) => ({ ...current, name: event.target.value }))}
-        />
-        <Input
-          label="Code"
-          value={values.code}
-          error={errors.code}
-          required
-          fullWidth
-          maxLength={30}
-          onChange={(event) =>
-            setValues((current) => ({ ...current, code: event.target.value.toUpperCase() }))
-          }
         />
       </form>
     </Modal>

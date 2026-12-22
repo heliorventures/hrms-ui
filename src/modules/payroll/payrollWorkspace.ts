@@ -12,7 +12,8 @@ export const PAYROLL_WORKSPACES = [
 ] as const;
 export function payrollWorkspaceTasks(
   readAllPayslips: boolean,
-  exportPayroll: boolean
+  exportPayroll: boolean,
+  bankPayments = false
 ): PayrollWorkspaceTask[] {
   return [
     { id: 'runs', label: 'Payroll Runs', workspace: 'runs' },
@@ -28,6 +29,9 @@ export function payrollWorkspaceTasks(
       : []),
     ...(exportPayroll
       ? [{ id: 'exports', label: 'Payroll Exports', workspace: 'documents' as const }]
+      : []),
+    ...(bankPayments
+      ? [{ id: 'bank-payments', label: 'Bank CSV & Payments', workspace: 'documents' as const }]
       : []),
   ];
 }

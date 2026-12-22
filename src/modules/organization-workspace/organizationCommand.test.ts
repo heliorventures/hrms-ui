@@ -8,6 +8,10 @@ import {
 } from './organizationCommand';
 
 describe('source company commands', () => {
+  it('requires operation-specific payroll write capabilities', () => {
+    expect(commandCapability('payroll_draft')).toBe('payroll:prepare');
+    expect(commandCapability('payroll_finalize')).toBe('payroll:generate');
+  });
   it('keeps login provisioning under explicit account administration authority', () => {
     expect(commandCapability('employee_login_provision')).toBe('role:manage');
     expect(commandCapability('employee_create')).toBe('employee:manage');

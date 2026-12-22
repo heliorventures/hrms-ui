@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { print } from 'graphql';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -43,6 +44,9 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('useAdminLeaveSettings', () => {
+  it('loads the leave console without an employee directory query', () => {
+    expect(print(AdminLeaveConsoleDocument)).not.toMatch(/\bemployees\s*\(/);
+  });
   it('submits entitlement adjustment without the obsolete balance-credit flag', async () => {
     const { result } = renderHook(() => useAdminLeaveSettings(), { wrapper: MemoryRouter });
     await waitFor(() => expect(result.current.loading).toBe(false));

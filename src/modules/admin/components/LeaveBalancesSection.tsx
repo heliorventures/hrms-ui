@@ -1,37 +1,20 @@
 import Button from '../../../components/common/Button';
 import Card from '../../../components/common/Card';
-import EmployeeSearchSelect from '../../../components/common/EmployeeSearchSelect';
 import Input from '../../../components/common/Input';
 import Select from '../../../components/common/Select';
-import type { SearchableSelectAvailability } from '../../../components/common/SearchableSelect';
 import type { AdminLeaveSettingsModel } from '../hooks/useAdminLeaveSettings';
+
+import LeaveAccrualReview from './LeaveAccrualReview';
+import LeaveAdminEmployeePicker from './LeaveAdminEmployeePicker';
 
 interface LeaveBalancesSectionProps {
   model: AdminLeaveSettingsModel;
 }
 
-interface EmployeePickerState {
-  availability: SearchableSelectAvailability;
-  stateMessage?: string;
-}
-
-const employeePickerStateFor = (model: AdminLeaveSettingsModel): EmployeePickerState => {
-  if (model.data) return { availability: 'ready' };
-  if (model.loading) {
-    return { availability: 'loading', stateMessage: 'Loading employee options.' };
-  }
-  if (model.error) {
-    return {
-      availability: 'unavailable',
-      stateMessage: 'Employee options could not be loaded. Refresh leave settings to try again.',
-    };
-  }
-  return { availability: 'unavailable', stateMessage: 'Employee options are unavailable.' };
-};
-
 const LeaveBalancesSection = ({ model }: LeaveBalancesSectionProps) => (
   <div className="space-y-6">
     <ProvisionBalancesCard model={model} />
+    <LeaveAccrualReview client={model.client} leaveTypes={model.data?.leaveTypes ?? []} />
     <div className="grid gap-6 lg:grid-cols-2">
       <BalanceFormCard model={model} />
       <AdjustmentFormCard model={model} />
@@ -42,8 +25,8 @@ const LeaveBalancesSection = ({ model }: LeaveBalancesSectionProps) => (
 const ProvisionBalancesCard = ({ model }: LeaveBalancesSectionProps) => (
   <Card title="Provision From Policies (Company-Wide)">
     <p className="mb-3 text-xs text-gray-500 dark:text-gray-400">
-      Creates or updates leave balance rows for every active employee using each leave type policy.
-      Existing used, pending, and carried-forward values are kept.
+      Credits eligible periods and reports employees whose probation, opening balance, or policy
+      needs review.
     </p>
     <div className="flex flex-wrap items-end gap-3">
       <label className="text-sm">
@@ -69,19 +52,17 @@ const ProvisionBalancesCard = ({ model }: LeaveBalancesSectionProps) => (
 
 const BalanceFormCard = ({ model }: LeaveBalancesSectionProps) => {
   const form = model.balanceForm;
-  const employeePickerState = employeePickerStateFor(model);
   return (
     <Card title="Upsert Balance Row">
       <p className="mb-3 text-xs text-gray-500">
         Sets entitled, used, pending, and carried-forward days. Server recomputes available balance.
       </p>
       <form className="space-y-3" onSubmit={(event) => void model.saveBalance(event)}>
-        <EmployeeSearchSelect
-          employees={model.data?.employees ?? []}
-          valueId={form.employeeId}
-          onChangeId={(employeeId) => model.setBalanceForm({ ...form, employeeId })}
+        <LeaveAdminEmployeePicker
+          client={model.client}
+          value={form.employeeId}
+          onChange={(employeeId) => model.setBalanceForm({ ...form, employeeId })}
           required
-          {...employeePickerState}
         />
         <LeaveTypeSelect
           value={form.leaveTypeId}
@@ -133,7 +114,6 @@ const BalanceFormCard = ({ model }: LeaveBalancesSectionProps) => {
 
 const AdjustmentFormCard = ({ model }: LeaveBalancesSectionProps) => {
   const form = model.adjustmentForm;
-  const employeePickerState = employeePickerStateFor(model);
   return (
     <Card title="Adjust Entitlement">
       <p className="mb-3 text-xs text-gray-500">
@@ -141,12 +121,11 @@ const AdjustmentFormCard = ({ model }: LeaveBalancesSectionProps) => {
         forward, used, and pending days.
       </p>
       <form className="space-y-3" onSubmit={(event) => void model.adjustBalance(event)}>
-        <EmployeeSearchSelect
-          employees={model.data?.employees ?? []}
-          valueId={form.employeeId}
-          onChangeId={(employeeId) => model.setAdjustmentForm({ ...form, employeeId })}
+        <LeaveAdminEmployeePicker
+          client={model.client}
+          value={form.employeeId}
+          onChange={(employeeId) => model.setAdjustmentForm({ ...form, employeeId })}
           required
-          {...employeePickerState}
         />
         <LeaveTypeSelect
           value={form.leaveTypeId}

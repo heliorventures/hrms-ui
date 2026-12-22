@@ -1,0 +1,3 @@
+query ProbationDelegateOptions($caseId: ID!) {
+  probationDelegateOptions(caseId: $caseId) { userId name scope }
+}

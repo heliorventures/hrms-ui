@@ -40,8 +40,7 @@ function editor(
     if (document === RoleAccessConfigurationDocument) {
       if (failLoad) return Promise.reject(new Error('load failed'));
       return Promise.resolve({
-        permissionIdsForRole: existing,
-        permissionScopesForRole: oldScopes,
+        tenantRoleAccessConfiguration: { revision: 7, permissionIds: existing, scopes: oldScopes },
       });
     }
     return Promise.resolve({ setRoleAccess: true });
@@ -52,6 +51,7 @@ function editor(
   const hook = renderHook(() => useRbacRoleAccess(client, board, setError, setInfo));
   act(() => {
     hook.result.current.selectRole('hr');
+    hook.result.current.setReason('Reviewed permission configuration');
   });
   return { ...hook, request, setError };
 }
@@ -85,7 +85,16 @@ describe('Access configuration save', () => {
     });
     const writes = request.mock.calls.filter(([document]) => document === SetRoleAccessDocument);
     expect(writes).toEqual([
-      [SetRoleAccessDocument, { roleId: 'hr', permissionIds: ['loan-read'], scopes: [] }],
+      [
+        SetRoleAccessDocument,
+        {
+          roleId: 'hr',
+          permissionIds: ['loan-read'],
+          scopes: [],
+          expectedRevision: 7,
+          reason: 'Reviewed permission configuration',
+        },
+      ],
     ]);
   });
   it('requires a deliberate scope for a new grant then submits one coherent mutation', async () => {
@@ -114,6 +123,8 @@ describe('Access configuration save', () => {
         SetRoleAccessDocument,
         {
           roleId: 'hr',
+          expectedRevision: 7,
+          reason: 'Reviewed permission configuration',
           permissionIds: ['loan-read'],
           scopes: [{ resource: 'loan', action: 'read', scopeType: 'SELF' }],
         },

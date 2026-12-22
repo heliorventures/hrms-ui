@@ -3,6 +3,7 @@ import { renameSync } from 'node:fs';
 import ffmpeg from 'ffmpeg-static';
 
 import { DemoError, parseSceneWindows, requireDemo, scenesForExport } from './contracts.mjs';
+import { captionTimeline } from './captions.mjs';
 
 function execute(args, acceptProbeExit = false) {
   return new Promise((resolve, reject) => {
@@ -44,8 +45,9 @@ export async function exportVideo(raw, output, scenes, config) {
   await execute(['-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-filter_complex', filters.join(';'), '-map', '[out]', '-an', '-c:v', 'libx264', '-preset', 'faster', '-crf', '20', '-movflags', '+faststart', partial]);
   const result = await probeVideo(partial);
   requireDemo(result.duration <= config.maxSeconds && result.duration > 0 && result.width === config.viewport.width && result.height === config.viewport.height, 'VIDEO_CONTRACT_FAILED', 'Exported video duration or dimensions do not meet the recording contract.');
+  const captionCues = captionTimeline(scenes, timeline.windows, result.duration);
   renameSync(partial, output);
-  return result;
+  return { ...result, captionCues };
 }
 
 export async function extractFrame(file, output, seconds) {

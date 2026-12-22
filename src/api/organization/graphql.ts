@@ -1,50 +1,9 @@
 /* eslint-disable */
-import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
-export type Maybe<T> = T | null;
-export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
-/** All built-in and custom scalars, mapped to their actual values */
-export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  /**
-   * Implement the DateTime<Utc> scalar
-   *
-   * The input/output is a string in RFC3339 format.
-   */
-  DateTime: { input: string; output: string; }
-  /** A scalar that can represent any JSON value. */
-  JSON: { input: unknown; output: unknown; }
-  /**
-   * ISO 8601 calendar date without timezone.
-   * Format: %Y-%m-%d
-   *
-   * # Examples
-   *
-   * * `1994-11-13`
-   * * `2000-02-24`
-   */
-  NaiveDate: { input: string; output: string; }
-  /**
-   * A UUID is a unique 128-bit number, stored as 16 octets. UUIDs are parsed as
-   * Strings within GraphQL. UUIDs are used to assign unique identifiers to
-   * entities without requiring a central allocating authority.
-   *
-   * # References
-   *
-   * * [Wikipedia: Universally Unique Identifier](http://en.wikipedia.org/wiki/Universally_unique_identifier)
-   * * [RFC4122: A Universally Unique Identifier (UUID) URN Namespace](http://tools.ietf.org/html/rfc4122)
-   */
-  UUID: { input: string; output: string; }
-};
-
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export enum EmployeeScope {
   All = 'ALL',
   Department = 'DEPARTMENT',
@@ -53,11 +12,11 @@ export enum EmployeeScope {
 }
 
 export type OrganizationCommandInput = {
-  commandId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
+  commandId: string;
+  expectedVersion: number;
   operation: OrganizationOperation;
-  payload: Scalars['JSON']['input'];
-  resourceId: Scalars['UUID']['input'];
+  payload: unknown;
+  resourceId: string;
 };
 
 export enum OrganizationConfigurationKind {
@@ -112,379 +71,379 @@ export enum OrganizationOperation {
 }
 
 export type RoleCapability = {
-  code: Scalars['String']['input'];
+  code: string;
   employeeScope: EmployeeScope;
 };
 
-export type OrganizationPageFieldsFragment = { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number };
+export type OrganizationPageFieldsFragment = { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number };
 
-export type OrganizationOutcomeFieldsFragment = { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown };
+export type OrganizationOutcomeFieldsFragment = { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown };
 
 export type CancelPendingOrganizationCommandMutationVariables = Exact<{
-  commandId: Scalars['UUID']['input'];
+  commandId: string;
 }>;
 
 
-export type CancelPendingOrganizationCommandMutation = { __typename?: 'MutationRoot', cancelPendingOrganizationCommand: { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
+export type CancelPendingOrganizationCommandMutation = { cancelPendingOrganizationCommand: { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
 
-export type OrganizationChangeFieldsFragment = { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number };
+export type OrganizationChangeFieldsFragment = { id: string, status: string, version: number, organizationVersion: number };
 
 export type OrganizationWorkspacesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OrganizationWorkspacesQuery = { __typename?: 'QueryRoot', organizationWorkspaces: Array<{ __typename?: 'OrganizationWorkspace', id: string, name: string, version: number, canManage: boolean, canDelegate: boolean, canApprove: boolean, canReview: boolean, canReport: boolean, canHistory: boolean, canPayroll: boolean }> };
+export type OrganizationWorkspacesQuery = { organizationWorkspaces: Array<{ id: string, name: string, version: number, canManage: boolean, canDelegate: boolean, canApprove: boolean, canReview: boolean, canReport: boolean, canHistory: boolean, canPayroll: boolean }> };
 
 export type OrganizationIdentityQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OrganizationIdentityQuery = { __typename?: 'QueryRoot', myOrganizationIdentity: { __typename?: 'OrganizationIdentity', principalId: string, loginLinkId: string, loginLinkVersion: number } };
+export type OrganizationIdentityQuery = { myOrganizationIdentity: { principalId: string, loginLinkId: string, loginLinkVersion: number } };
 
 export type OrganizationAuditHistoryQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  from: Scalars['DateTime']['input'];
-  to: Scalars['DateTime']['input'];
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  from: string;
+  to: string;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationAuditHistoryQuery = { __typename?: 'QueryRoot', organizationAuditHistory: unknown };
+export type OrganizationAuditHistoryQuery = { organizationAuditHistory: unknown };
 
 export type OrganizationCompaniesQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
+  organizationId: string;
 }>;
 
 
-export type OrganizationCompaniesQuery = { __typename?: 'QueryRoot', organizationCompanies: Array<{ __typename?: 'OrganizationCompany', membershipId: string, tenantId: string, name: string, status: string, version: number, capabilities: Array<string>, runtimeStatus: string, installedVersion?: number | null, directorySyncStatus: string }> };
+export type OrganizationCompaniesQuery = { organizationCompanies: Array<{ membershipId: string, tenantId: string, name: string, status: string, version: number, capabilities: Array<string>, runtimeStatus: string, installedVersion: number | null, directorySyncStatus: string }> };
 
 export type OrganizationInvitationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OrganizationInvitationsQuery = { __typename?: 'QueryRoot', organizationInvitations: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type OrganizationInvitationsQuery = { organizationInvitations: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export type OrganizationConfigurationQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
+  organizationId: string;
   kind: OrganizationConfigurationKind;
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationConfigurationQuery = { __typename?: 'QueryRoot', organizationConfiguration: { __typename?: 'OrganizationConfigurationPage', schemaVersion: number, items: unknown, nextCursor?: string | null, organizationVersion: number } };
+export type OrganizationConfigurationQuery = { organizationConfiguration: { schemaVersion: number, items: unknown, nextCursor: string | null, organizationVersion: number } };
 
 export type OrganizationCapabilityCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OrganizationCapabilityCatalogQuery = { __typename?: 'QueryRoot', organizationCapabilityCatalog: Array<string> };
+export type OrganizationCapabilityCatalogQuery = { organizationCapabilityCatalog: Array<string> };
 
 export type OrganizationDirectoryQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  membershipId: string;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationDirectoryQuery = { __typename?: 'QueryRoot', organizationDirectory: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type OrganizationDirectoryQuery = { organizationDirectory: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export type OrganizationRelationshipsQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationRelationshipsQuery = { __typename?: 'QueryRoot', organizationRelationships: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type OrganizationRelationshipsQuery = { organizationRelationships: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export type OrganizationApprovalsQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId?: InputMaybe<Scalars['UUID']['input']>;
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  membershipId?: string | null | undefined;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationApprovalsQuery = { __typename?: 'QueryRoot', organizationApprovals: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type OrganizationApprovalsQuery = { organizationApprovals: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export type OrganizationTeamQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId?: InputMaybe<Scalars['UUID']['input']>;
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  membershipId?: string | null | undefined;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationTeamQuery = { __typename?: 'QueryRoot', organizationTeam: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type OrganizationTeamQuery = { organizationTeam: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export type OrganizationResourceQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
+  organizationId: string;
+  membershipId: string;
   operation: OrganizationOperation;
-  resourceId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  payload?: InputMaybe<Scalars['JSON']['input']>;
+  resourceId: string;
+  expectedVersion: number;
+  payload?: unknown;
 }>;
 
 
-export type OrganizationResourceQuery = { __typename?: 'QueryRoot', organizationResource: { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
+export type OrganizationResourceQuery = { organizationResource: { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
 
 export type OrganizationCommandStatusQueryVariables = Exact<{
-  commandId: Scalars['UUID']['input'];
+  commandId: string;
 }>;
 
 
-export type OrganizationCommandStatusQuery = { __typename?: 'QueryRoot', organizationCommandStatus: { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
+export type OrganizationCommandStatusQuery = { organizationCommandStatus: { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
 
 export type OrganizationProgressQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipIds?: InputMaybe<Array<Scalars['UUID']['input']> | Scalars['UUID']['input']>;
-  from: Scalars['NaiveDate']['input'];
-  to: Scalars['NaiveDate']['input'];
+  organizationId: string;
+  membershipIds?: Array<string> | string | null | undefined;
+  from: string;
+  to: string;
 }>;
 
 
-export type OrganizationProgressQuery = { __typename?: 'QueryRoot', organizationProgress: unknown };
+export type OrganizationProgressQuery = { organizationProgress: unknown };
 
 export type OrganizationOperationalProgressQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipIds?: InputMaybe<Array<Scalars['UUID']['input']> | Scalars['UUID']['input']>;
-  from: Scalars['NaiveDate']['input'];
-  to: Scalars['NaiveDate']['input'];
+  organizationId: string;
+  membershipIds?: Array<string> | string | null | undefined;
+  from: string;
+  to: string;
 }>;
 
 
-export type OrganizationOperationalProgressQuery = { __typename?: 'QueryRoot', organizationOperationalProgress: unknown };
+export type OrganizationOperationalProgressQuery = { organizationOperationalProgress: unknown };
 
 export type ExportOrganizationHistoryArchiveMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
-  archiveId: Scalars['UUID']['input'];
-  from: Scalars['DateTime']['input'];
-  through: Scalars['DateTime']['input'];
+  organizationId: string;
+  membershipId: string;
+  archiveId: string;
+  from: string;
+  through: string;
 }>;
 
 
-export type ExportOrganizationHistoryArchiveMutation = { __typename?: 'MutationRoot', exportOrganizationHistoryArchive: unknown };
+export type ExportOrganizationHistoryArchiveMutation = { exportOrganizationHistoryArchive: unknown };
 
 export type OrganizationHistoryArchiveQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
-  archiveId: Scalars['UUID']['input'];
+  organizationId: string;
+  membershipId: string;
+  archiveId: string;
 }>;
 
 
-export type OrganizationHistoryArchiveQuery = { __typename?: 'QueryRoot', organizationHistoryArchive: unknown };
+export type OrganizationHistoryArchiveQuery = { organizationHistoryArchive: unknown };
 
 export type OrganizationHistoryQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipIds?: InputMaybe<Array<Scalars['UUID']['input']> | Scalars['UUID']['input']>;
-  from: Scalars['DateTime']['input'];
-  to: Scalars['DateTime']['input'];
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  membershipIds?: Array<string> | string | null | undefined;
+  from: string;
+  to: string;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationHistoryQuery = { __typename?: 'QueryRoot', organizationHistory: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type OrganizationHistoryQuery = { organizationHistory: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export type ExecuteOrganizationCommandMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
+  organizationId: string;
+  membershipId: string;
   command: OrganizationCommandInput;
 }>;
 
 
-export type ExecuteOrganizationCommandMutation = { __typename?: 'MutationRoot', executeOrganizationCommand: { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
+export type ExecuteOrganizationCommandMutation = { executeOrganizationCommand: { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
 
 export type RegisterOrganizationIdentityMutationVariables = Exact<{ [key: string]: never; }>;
 
 
-export type RegisterOrganizationIdentityMutation = { __typename?: 'MutationRoot', registerOrganizationIdentity: string };
+export type RegisterOrganizationIdentityMutation = { registerOrganizationIdentity: string };
 
 export type RevokeOrganizationIdentityMutationVariables = Exact<{
-  expectedLinkVersion: Scalars['Int']['input'];
+  expectedLinkVersion: number;
 }>;
 
 
-export type RevokeOrganizationIdentityMutation = { __typename?: 'MutationRoot', revokeMyOrganizationIdentity: string };
+export type RevokeOrganizationIdentityMutation = { revokeMyOrganizationIdentity: string };
 
 export type InviteOrganizationCompanyMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  tenantId: Scalars['UUID']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  tenantId: string;
 }>;
 
 
-export type InviteOrganizationCompanyMutation = { __typename?: 'MutationRoot', inviteOrganizationCompany: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type InviteOrganizationCompanyMutation = { inviteOrganizationCompany: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type AcceptOrganizationCompanyMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  membershipId: Scalars['UUID']['input'];
-  expectedMembershipVersion: Scalars['Int']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  membershipId: string;
+  expectedMembershipVersion: number;
 }>;
 
 
-export type AcceptOrganizationCompanyMutation = { __typename?: 'MutationRoot', acceptOrganizationCompany: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type AcceptOrganizationCompanyMutation = { acceptOrganizationCompany: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type SuspendOrganizationCompanyMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  membershipId: Scalars['UUID']['input'];
-  expectedMembershipVersion: Scalars['Int']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  membershipId: string;
+  expectedMembershipVersion: number;
 }>;
 
 
-export type SuspendOrganizationCompanyMutation = { __typename?: 'MutationRoot', suspendOrganizationCompany: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type SuspendOrganizationCompanyMutation = { suspendOrganizationCompany: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type ResumeOrganizationCompanyMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  membershipId: Scalars['UUID']['input'];
-  expectedMembershipVersion: Scalars['Int']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  membershipId: string;
+  expectedMembershipVersion: number;
 }>;
 
 
-export type ResumeOrganizationCompanyMutation = { __typename?: 'MutationRoot', resumeOrganizationCompany: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type ResumeOrganizationCompanyMutation = { resumeOrganizationCompany: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type BeginOrganizationCompanyDetachMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  membershipId: Scalars['UUID']['input'];
-  expectedMembershipVersion: Scalars['Int']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  membershipId: string;
+  expectedMembershipVersion: number;
 }>;
 
 
-export type BeginOrganizationCompanyDetachMutation = { __typename?: 'MutationRoot', beginOrganizationCompanyDetach: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type BeginOrganizationCompanyDetachMutation = { beginOrganizationCompanyDetach: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type InstallOrganizationMembershipMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  commandId: Scalars['UUID']['input'];
+  organizationId: string;
+  membershipId: string;
+  expectedVersion: number;
+  commandId: string;
 }>;
 
 
-export type InstallOrganizationMembershipMutation = { __typename?: 'MutationRoot', installOrganizationMembership: { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
+export type InstallOrganizationMembershipMutation = { installOrganizationMembership: { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
 
 export type CreateOrganizationRoleMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  name: Scalars['String']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  name: string;
   capabilities: Array<RoleCapability> | RoleCapability;
 }>;
 
 
-export type CreateOrganizationRoleMutation = { __typename?: 'MutationRoot', createOrganizationRole: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type CreateOrganizationRoleMutation = { createOrganizationRole: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type ReplaceOrganizationRoleMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  roleId: Scalars['UUID']['input'];
-  expectedRoleVersion: Scalars['Int']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  roleId: string;
+  expectedRoleVersion: number;
   capabilities: Array<RoleCapability> | RoleCapability;
 }>;
 
 
-export type ReplaceOrganizationRoleMutation = { __typename?: 'MutationRoot', replaceOrganizationRoleCapabilities: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type ReplaceOrganizationRoleMutation = { replaceOrganizationRoleCapabilities: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type GrantOrganizationRoleMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  principalId: Scalars['UUID']['input'];
-  roleId: Scalars['UUID']['input'];
-  companyMembershipIds: Array<Scalars['UUID']['input']> | Scalars['UUID']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  principalId: string;
+  roleId: string;
+  companyMembershipIds: Array<string> | string;
 }>;
 
 
-export type GrantOrganizationRoleMutation = { __typename?: 'MutationRoot', grantOrganizationRole: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type GrantOrganizationRoleMutation = { grantOrganizationRole: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type RevokeOrganizationRoleMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  bindingId: Scalars['UUID']['input'];
-  expectedBindingVersion: Scalars['Int']['input'];
+  organizationId: string;
+  expectedVersion: number;
+  bindingId: string;
+  expectedBindingVersion: number;
 }>;
 
 
-export type RevokeOrganizationRoleMutation = { __typename?: 'MutationRoot', revokeOrganizationRoleBinding: { __typename?: 'ChangeResult', id: string, status: string, version: number, organizationVersion: number } };
+export type RevokeOrganizationRoleMutation = { revokeOrganizationRoleBinding: { id: string, status: string, version: number, organizationVersion: number } };
 
 export type InstallOrganizationGrantMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
-  bindingId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  commandId: Scalars['UUID']['input'];
+  organizationId: string;
+  membershipId: string;
+  bindingId: string;
+  expectedVersion: number;
+  commandId: string;
 }>;
 
 
-export type InstallOrganizationGrantMutation = { __typename?: 'MutationRoot', installOrganizationGrant: { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
+export type InstallOrganizationGrantMutation = { installOrganizationGrant: { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
 
 export type SyncOrganizationDirectoryMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  membershipId: string;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type SyncOrganizationDirectoryMutation = { __typename?: 'MutationRoot', syncOrganizationDirectory: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type SyncOrganizationDirectoryMutation = { syncOrganizationDirectory: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export type ProposeOrganizationRelationshipMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  expectedGraphVersion: Scalars['Int']['input'];
-  subjectEmploymentRefId: Scalars['UUID']['input'];
-  managerEmploymentRefId: Scalars['UUID']['input'];
-  relationshipType: Scalars['String']['input'];
-  effectiveFrom: Scalars['DateTime']['input'];
-  effectiveTo?: InputMaybe<Scalars['DateTime']['input']>;
-  capabilities: Array<Scalars['String']['input']> | Scalars['String']['input'];
+  organizationId: string;
+  expectedGraphVersion: number;
+  subjectEmploymentRefId: string;
+  managerEmploymentRefId: string;
+  relationshipType: string;
+  effectiveFrom: string;
+  effectiveTo?: string | null | undefined;
+  capabilities: Array<string> | string;
 }>;
 
 
-export type ProposeOrganizationRelationshipMutation = { __typename?: 'MutationRoot', proposeOrganizationRelationship: unknown };
+export type ProposeOrganizationRelationshipMutation = { proposeOrganizationRelationship: unknown };
 
 export type EndOrganizationRelationshipMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  assignmentId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  expectedGraphVersion: Scalars['Int']['input'];
+  organizationId: string;
+  assignmentId: string;
+  expectedVersion: number;
+  expectedGraphVersion: number;
 }>;
 
 
-export type EndOrganizationRelationshipMutation = { __typename?: 'MutationRoot', endOrganizationRelationship: unknown };
+export type EndOrganizationRelationshipMutation = { endOrganizationRelationship: unknown };
 
 export type ChangeOrganizationRelationshipManagerMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  assignmentId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  expectedGraphVersion: Scalars['Int']['input'];
-  managerEmploymentRefId: Scalars['UUID']['input'];
+  organizationId: string;
+  assignmentId: string;
+  expectedVersion: number;
+  expectedGraphVersion: number;
+  managerEmploymentRefId: string;
 }>;
 
 
-export type ChangeOrganizationRelationshipManagerMutation = { __typename?: 'MutationRoot', changeOrganizationRelationshipManager: unknown };
+export type ChangeOrganizationRelationshipManagerMutation = { changeOrganizationRelationshipManager: unknown };
 
 export type InstallOrganizationRelationshipMutationVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId: Scalars['UUID']['input'];
-  assignmentId: Scalars['UUID']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  commandId: Scalars['UUID']['input'];
+  organizationId: string;
+  membershipId: string;
+  assignmentId: string;
+  expectedVersion: number;
+  commandId: string;
 }>;
 
 
-export type InstallOrganizationRelationshipMutation = { __typename?: 'MutationRoot', installOrganizationRelationship: { __typename?: 'CommandOutcome', commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
+export type InstallOrganizationRelationshipMutation = { installOrganizationRelationship: { commandId: string, resourceId: string, status: string, resourceVersion: number, result: unknown } };
 
 export type OrganizationPendingCommandsQueryVariables = Exact<{
-  organizationId: Scalars['UUID']['input'];
-  membershipId?: InputMaybe<Scalars['UUID']['input']>;
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  organizationId: string;
+  membershipId?: string | null | undefined;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type OrganizationPendingCommandsQuery = { __typename?: 'QueryRoot', organizationPendingCommands: { __typename?: 'OrganizationDocumentPage', schemaVersion: number, items: unknown, endCursor?: string | null, hasNextPage: boolean, graphVersion: number } };
+export type OrganizationPendingCommandsQuery = { organizationPendingCommands: { schemaVersion: number, items: unknown, endCursor: string | null, hasNextPage: boolean, graphVersion: number } };
 
 export const OrganizationPageFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"OrganizationPageFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"OrganizationDocumentPage"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"schemaVersion"}},{"kind":"Field","name":{"kind":"Name","value":"items"}},{"kind":"Field","name":{"kind":"Name","value":"endCursor"}},{"kind":"Field","name":{"kind":"Name","value":"hasNextPage"}},{"kind":"Field","name":{"kind":"Name","value":"graphVersion"}}]}}]} as unknown as DocumentNode<OrganizationPageFieldsFragment, unknown>;
 export const OrganizationOutcomeFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"OrganizationOutcomeFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"CommandOutcome"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"commandId"}},{"kind":"Field","name":{"kind":"Name","value":"resourceId"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"resourceVersion"}},{"kind":"Field","name":{"kind":"Name","value":"result"}}]}}]} as unknown as DocumentNode<OrganizationOutcomeFieldsFragment, unknown>;

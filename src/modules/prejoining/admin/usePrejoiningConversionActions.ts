@@ -98,7 +98,7 @@ export function usePrejoiningConversionActions(context: PrejoiningActionContext)
       const input = {
         candidateId: selected.id,
         revision: selected.revision,
-        employeeCode: confirmDraft.employeeCode.trim(),
+        employeeCode: '',
         dateOfJoining: confirmDraft.dateOfJoining,
         departmentId: confirmDraft.departmentId || null,
         designationId: confirmDraft.designationId || null,

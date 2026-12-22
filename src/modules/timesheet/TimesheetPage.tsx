@@ -45,7 +45,9 @@ import {
   validateTimesheetWeekHours,
   weekMondayOfWorkDateIso,
 } from './timesheetRules';
+import { resolveTimesheetTaskName } from './timesheetTaskNames';
 import type { EntryRow, PeriodMode } from './timesheetTypes';
+import { useTimesheetTaskNames } from './useTimesheetTaskNames';
 
 const TIMESHEET_ROW_LIMIT = 500;
 const DEFAULT_LOCK_WEEKS = 4;
@@ -357,6 +359,8 @@ const TimesheetPage = () => {
     }
   };
 
+  const taskNames = useTimesheetTaskNames(entries);
+
   const exportCsv = () => {
     const lines = [
       ['Work Date', 'Hours Worked', 'Project Code', 'Task', 'Notes', 'Status', 'Batch Id'].join(
@@ -370,7 +374,7 @@ const TimesheetPage = () => {
           row.workDate,
           row.hoursWorked,
           row.projectCode ?? '',
-          decoded.task,
+          resolveTimesheetTaskName(taskNames, row.projectCode, decoded.task),
           decoded.notes,
           row.status,
           row.batchId ?? '',
@@ -450,6 +454,7 @@ const TimesheetPage = () => {
       />
 
       <TimesheetCalendarCard
+        taskNames={taskNames}
         calendarWeeks={calendarWeeks}
         deleteBusyId={deleteBusyId}
         entriesByDate={entriesByDate}

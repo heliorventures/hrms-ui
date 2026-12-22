@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import {
   OrganizationEmployeeDirectoryDocument as ClientOpsEmployeesDirectoryDocument,
   type OrganizationEmployeeDirectoryQuery as ClientOpsEmployeesDirectoryQuery,
+  type EmployeeDirectorySort,
 } from '../../../api/organization-employee/graphql';
 import { useRetainedQuery } from '../../../hooks/useRetainedQuery';
 import { graphQlUserMessage } from '../../../utils/graphqlUserMessage';
@@ -27,7 +28,13 @@ function partialDirectory(
   };
 }
 
-async function loadDirectory(client: GraphQLClient, signal: AbortSignal): Promise<DirectoryData> {
+export type DirectorySort = 'DOJ_ASC' | 'DOJ_DESC';
+
+async function loadDirectory(
+  client: GraphQLClient,
+  signal: AbortSignal,
+  sort: DirectorySort
+): Promise<DirectoryData> {
   const rows = new Map<string, DirectoryEmployee>();
   const cursors = new Set<string>();
   let after: string | undefined;
@@ -37,7 +44,7 @@ async function loadDirectory(client: GraphQLClient, signal: AbortSignal): Promis
       if (signal.aborted) throw new Error('Directory request superseded');
       result = await client.request({
         document: ClientOpsEmployeesDirectoryDocument,
-        variables: { limit: 100, after },
+        variables: { limit: 100, after, sort: sort as EmployeeDirectorySort },
         signal,
       });
     } catch (cause) {
@@ -59,23 +66,27 @@ async function loadDirectory(client: GraphQLClient, signal: AbortSignal): Promis
   return { rows: [...rows.values()], warning: null };
 }
 
-export const useEmployeeDirectory = (client: GraphQLClient, ownerKey: string) => {
+export const useEmployeeDirectory = (
+  client: GraphQLClient,
+  ownerKey: string,
+  sort: DirectorySort = 'DOJ_ASC'
+) => {
   const activeRequest = useRef<AbortController | null>(null);
   const retained = useRef<DirectoryData | null>(null);
   useLayoutEffect(() => {
     retained.current = null;
     return () => activeRequest.current?.abort();
-  }, [client, ownerKey]);
+  }, [client, ownerKey, sort]);
   const load = useCallback(async () => {
     void ownerKey;
     activeRequest.current?.abort();
     const controller = new AbortController();
     activeRequest.current = controller;
-    const result = await loadDirectory(client, controller.signal);
+    const result = await loadDirectory(client, controller.signal, sort);
     if (controller.signal.aborted) throw new Error('Directory request superseded');
     if (result.warning && retained.current) throw new Error(result.warning);
     retained.current = result;
     return result;
-  }, [client, ownerKey]);
+  }, [client, ownerKey, sort]);
   return useRetainedQuery(load);
 };

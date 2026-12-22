@@ -1,0 +1,17 @@
+mutation CorrectLeaveHistory(
+  $employeeId: ID!
+  $leaveTypeId: ID!
+  $policyCorrectionIds: [ID!]!
+  $requestId: ID!
+  $reason: String!
+  $reviewed: JSON!
+) {
+  correctLeaveHistory(
+    employeeId: $employeeId
+    leaveTypeId: $leaveTypeId
+    policyCorrectionIds: $policyCorrectionIds
+    requestId: $requestId
+    reason: $reason
+    reviewed: $reviewed
+  )
+}

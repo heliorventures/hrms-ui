@@ -21,10 +21,12 @@ query MyCompOffSummary($offset: Int!) {
   compOffPolicy {
     id
     enabled
+    earningApprovalMode
     validityDays
     claimDeadlineDays
   }
   compOffBalance {
+    pendingEarningUnits
     earnedUnits
     reservedUnits
     usedUnits
@@ -94,6 +96,7 @@ query CompanyCompOffPolicies {
     employeeId
     leaveTypeId
     enabled
+    earningApprovalMode
     validityDays
     claimDeadlineDays
     monthlyEarningLimit
@@ -112,4 +115,38 @@ mutation SaveCompanyCompOffPolicy($input: UpsertCompOffPolicyInput!) {
 
 query LeaveImportHistory($employeeId: ID, $year: Int!) {
   leaveImportHistory(employeeId: $employeeId, year: $year)
+}
+
+query AutoCompOffReview($offset: Int!) {
+  compOffAutoReviews(offset: $offset)
+}
+
+mutation RetainReviewedCompOffCredit(
+  $sourceId: ID!
+  $expectedVersion: Int!
+  $expectedSnapshot: JSON!
+  $reason: String!
+) {
+  retainReviewedCompOffCredit(
+    sourceId: $sourceId
+    expectedVersion: $expectedVersion
+    expectedSnapshot: $expectedSnapshot
+    reason: $reason
+  )
+}
+
+mutation DecideAutomaticCompOffEarning(
+  $sourceId: ID!
+  $expectedVersion: Int!
+  $expectedSnapshot: JSON!
+  $approve: Boolean!
+  $reason: String!
+) {
+  decideAutomaticCompOffEarning(
+    sourceId: $sourceId
+    expectedVersion: $expectedVersion
+    expectedSnapshot: $expectedSnapshot
+    approve: $approve
+    reason: $reason
+  )
 }

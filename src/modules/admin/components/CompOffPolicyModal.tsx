@@ -12,6 +12,8 @@ import {
   type CompOffSettings,
 } from '../compOffPolicyForm';
 
+import CompOffEarningModeControl from './CompOffEarningModeControl';
+
 type FormChange = (values: Partial<CompOffPolicyForm>) => void;
 const PolicyScope = ({
   form,
@@ -141,7 +143,7 @@ const CompOffPolicyModal = ({
           <Button variant="outline" disabled={busy} onClick={close}>
             Cancel
           </Button>
-          <Button type="submit" form={formId} busy={busy} busyLabel="Saving…">
+          <Button type="submit" form={formId} busy={busy} busyLabel="Savingâ€¦">
             Save policy
           </Button>
         </>
@@ -158,9 +160,15 @@ const CompOffPolicyModal = ({
         }}
       >
         <PolicyScope form={form} targets={targets} busy={busy} change={change} />
+        <CompOffEarningModeControl
+          value={form.earningApprovalMode}
+          disabled={busy}
+          onChange={(earningApprovalMode) => change({ earningApprovalMode })}
+        />
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
-            label="Credit validity (days after approval)"
+            label="Credit validity (days)"
+            description="Attendance earnings expire from the date worked; manual claim credits expire from approval."
             type="number"
             min="1"
             max="2147483647"
@@ -204,6 +212,11 @@ const CompOffPolicyModal = ({
             Allow HR to cancel approved future comp-off leave
           </label>
         </div>
+        <p className="text-sm text-content-secondary">
+          Eligible holiday and scheduled off-day work is discovered after attendance closes. Earning
+          follows the selected approval mode, starting on the business date this policy is enabled.
+          Earlier work is not backfilled. Corrections may require HR review.
+        </p>
         {error && (
           <FeedbackToast variant={'error'} messageKey={error}>
             {error}

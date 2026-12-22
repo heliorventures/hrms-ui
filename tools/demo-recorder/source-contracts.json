@@ -1247,6 +1247,565 @@
       "file": "src/api/documents/taxProjection.graphql",
       "sha256": "5f26b96c6a2102ec6de1849a09af5060a0abb57cc2e4fd2f20872985a8b879d3",
       "contract": "GraphQL operation definitions"
+    },
+    {
+      "file": "src/api/client.ts",
+      "sha256": "736dbfa041ddffc78cefbfdb802e68c53f5b14ec7ea0503a511e613f3f97c066",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/hooks/useGraphClient.ts",
+      "sha256": "8f93fb9b2091878ac04efbbb18a2dd323946746768559958b97204ae9c0cb79c",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/admin/AdminHrTimesheetSettingsPage.tsx",
+      "sha256": "20ac940dc5f863b7ca6387e4b2c77ab05c1db8e3d87c99d0fd76c1f1fd16c82a",
+      "attributes": [
+        {
+          "attribute": "data-tour-anchor",
+          "value": "timesheet-settings.tabs",
+          "line": 117
+        },
+        {
+          "attribute": "title",
+          "value": "Timesheet & attendance rules",
+          "line": 120
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": [
+        {
+          "value": "action.timesheet.manage",
+          "line": 30
+        },
+        {
+          "value": "route.admin.timesheetSettings",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "file": "src/modules/admin/timesheetCatalog/TimesheetCatalogue.tsx",
+      "sha256": "5a4c37f27febeb28829891e10a937aedf6101af1c632cfe267667dc7b96f96ee",
+      "attributes": [
+        {
+          "attribute": "label",
+          "value": "Project",
+          "line": 28
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/admin/timesheetCatalog/TimesheetCatalogueContent.tsx",
+      "sha256": "b3577716b87a045bc991c14957115cce2fb85ec6d8de0b8f6d2b746f208a2dc1",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/admin/timesheetCatalog/useTimesheetCatalogue.ts",
+      "sha256": "c4247a76a0286ce5ce51b584a5abc31ba217e7639097a231a9c12dbfc90b6ab9",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/hr/HrTimesheetProjectAssignmentsPage.tsx",
+      "sha256": "d143aa5cea18b33cd232aa4526e50119a077c31ef87eafcd01486db4e5ae39e7",
+      "attributes": [
+        {
+          "attribute": "title",
+          "value": "Timesheets — Project access",
+          "line": 191
+        },
+        {
+          "attribute": "title",
+          "value": "Project access",
+          "line": 193
+        },
+        {
+          "attribute": "title",
+          "value": "Employee visibility",
+          "line": 200
+        },
+        {
+          "attribute": "title",
+          "value": "Employee visibility",
+          "line": 210
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "hr-timesheet-assignments.editor",
+          "line": 223
+        },
+        {
+          "attribute": "label",
+          "value": "Employee",
+          "line": 237
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": [
+        {
+          "value": "action.timesheet.manage",
+          "line": 33
+        },
+        {
+          "value": "route.hr.people",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "file": "src/modules/attendance/components/TimesheetEntryForm.tsx",
+      "sha256": "c91c668635b76786253dbc7c4452aad898324e310df78b7fa873161dabcc0d8f",
+      "attributes": [
+        {
+          "attribute": "label",
+          "value": "Work Date",
+          "line": 249
+        },
+        {
+          "attribute": "label",
+          "value": "Hours",
+          "line": 259
+        },
+        {
+          "attribute": "label",
+          "value": "Project",
+          "line": 268
+        },
+        {
+          "attribute": "label",
+          "value": "Task Type",
+          "line": 280
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/attendance/components/useTimesheetTaskCatalogue.ts",
+      "sha256": "b6dd2fb0415d44ecd6a7c4ff0254239f9f4b4b50ce4b52130ce42f7abce268c2",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/timesheet/TimesheetPage.tsx",
+      "sha256": "297e46de0a32a2602a6eb4bd1941e64ad517cd8c2396625532ed3fbddbe98126",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": [
+        {
+          "value": "route.timesheet",
+          "line": 61
+        },
+        {
+          "value": "action.timesheet.write",
+          "line": 62
+        }
+      ]
+    },
+    {
+      "file": "src/modules/timesheet/components/TimesheetControlsCard.tsx",
+      "sha256": "d882b98930d5b61e80a5303a2f75a29d4fa68b0153d02f5bb24dba165509444d",
+      "attributes": [
+        {
+          "attribute": "title",
+          "value": "Timesheet",
+          "line": 68
+        },
+        {
+          "attribute": "title",
+          "value": "Timesheet",
+          "line": 69
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "timesheet.period-view",
+          "line": 94
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "timesheet.add-entry",
+          "line": 145
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "timesheet.export",
+          "line": 159
+        },
+        {
+          "attribute": "title",
+          "value": "Entry policy",
+          "line": 175
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "timesheet.submit-week",
+          "line": 185
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/timesheet/components/TimesheetCalendarCard.tsx",
+      "sha256": "aadb82da92affaa21aea3c31f7e169934cf341f1e9d893dd48813beeab77ae61",
+      "attributes": [
+        {
+          "attribute": "data-tour-anchor",
+          "value": "timesheet.entries",
+          "line": 59
+        },
+        {
+          "attribute": "aria-label",
+          "value": "Timesheet agenda",
+          "line": 73
+        },
+        {
+          "attribute": "aria-label",
+          "value": "Delete Entry",
+          "line": 261
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/timesheet/timesheetRules.ts",
+      "sha256": "e47e776f7003446ae50bc4bf55cfe5b7add404acb9d90efdb096907ea3bae5dd",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/utils/timesheetDescription.ts",
+      "sha256": "9cc24a80d55ca2e9a2addaab82e582992a5420d0e9347b0ed21d2346a8c784bd",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/hr/HrTimesheetsPage.tsx",
+      "sha256": "ab7043f08b55f4449e483355adb3210697dd552a37e3725dd2d1f7ae13995383",
+      "attributes": [
+        {
+          "attribute": "title",
+          "value": "Timesheet Approvals",
+          "line": 195
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "hr-timesheets.filters",
+          "line": 201
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "hr-timesheets.preview-trigger",
+          "line": 289
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "hr-timesheets.preview-trigger",
+          "line": 304
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "hr-timesheets.approve-trigger",
+          "line": 314
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "hr-timesheets.reject-trigger",
+          "line": 324
+        },
+        {
+          "attribute": "title",
+          "value": "Reject Timesheet Week",
+          "line": 360
+        },
+        {
+          "attribute": "label",
+          "value": "Reason (Optional)",
+          "line": 364
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "hr-timesheets.reject-trigger",
+          "line": 373
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/api/documents/hrWorkspace.graphql",
+      "sha256": "4448bdb4b8be75c80f793f5fc364c691950f643a7d7cea0616a548be55993086",
+      "contract": "GraphQL operation definitions"
+    },
+    {
+      "file": "src/modules/workplace/AssetsPage.tsx",
+      "sha256": "51046a58d26777b52d57cbcb22e0f659a02c59aa62ea7867d79f2125ec537113",
+      "attributes": [
+        {
+          "attribute": "title",
+          "value": "Asset Management",
+          "line": 160
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/useAssetsWorkspace.ts",
+      "sha256": "fddbd9f8f333d4e83a41069942f56d9bc03dbe66a0cab5a8fcc6884e621770d6",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/assetTypes.ts",
+      "sha256": "dbbde909c441765508b1b2980791aaf35a5d072067c3d4d2c08e7fb7c1c2fdd2",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/assetValidation.ts",
+      "sha256": "1ed15756eec7af20b643f430ac5fe53a7c226efa439fa7a2a2ddb02ff829bcf7",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetsWorkspaceSections.tsx",
+      "sha256": "23d04a214dfa4957c8e9659327b1a7a768784cdd0c25eb84803ec002e507c25b",
+      "attributes": [
+        {
+          "attribute": "aria-label",
+          "value": "inventory",
+          "line": 38
+        },
+        {
+          "attribute": "aria-label",
+          "value": "categories",
+          "line": 64
+        },
+        {
+          "attribute": "aria-label",
+          "value": "Assignment view",
+          "line": 91
+        },
+        {
+          "attribute": "data-tour-anchor",
+          "value": "assets.sections",
+          "line": 129
+        },
+        {
+          "attribute": "aria-label",
+          "value": "Asset section",
+          "line": 132
+        },
+        {
+          "attribute": "aria-label",
+          "value": "assignments",
+          "line": 145
+        },
+        {
+          "attribute": "aria-label",
+          "value": "history",
+          "line": 172
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetModal.tsx",
+      "sha256": "2aaaaba51fe5af26656021495dc1f7f007260cdf5c5b32389d076208633b6012",
+      "attributes": [
+        {
+          "attribute": "label",
+          "value": "Category",
+          "line": 87
+        },
+        {
+          "attribute": "label",
+          "value": "Asset Name",
+          "line": 108
+        },
+        {
+          "attribute": "label",
+          "value": "Asset Tag",
+          "line": 116
+        },
+        {
+          "attribute": "label",
+          "value": "Serial Number",
+          "line": 124
+        },
+        {
+          "attribute": "label",
+          "value": "Purchase Value",
+          "line": 132
+        },
+        {
+          "attribute": "label",
+          "value": "Purchase Date",
+          "line": 142
+        },
+        {
+          "attribute": "label",
+          "value": "Location",
+          "line": 164
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetInventorySection.tsx",
+      "sha256": "0df5bd18cdcc4e69f81b611b1f3a476496d4603ee654ef620796e33328031213",
+      "attributes": [
+        {
+          "attribute": "aria-label",
+          "value": "Filter inventory by status",
+          "line": 50
+        },
+        {
+          "attribute": "label",
+          "value": "Category",
+          "line": 145
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetAssignmentModal.tsx",
+      "sha256": "8b3be3e2137fa9f9f20ef260c2e170b0d1b72d57813e32aa35366dfeb8fbda57",
+      "attributes": [
+        {
+          "attribute": "title",
+          "value": "Assign Asset",
+          "line": 65
+        },
+        {
+          "attribute": "label",
+          "value": "Find Available Asset",
+          "line": 89
+        },
+        {
+          "attribute": "label",
+          "value": "Available Asset",
+          "line": 109
+        },
+        {
+          "attribute": "label",
+          "value": "Employee",
+          "line": 129
+        },
+        {
+          "attribute": "label",
+          "value": "Allocated On",
+          "line": 146
+        },
+        {
+          "attribute": "label",
+          "value": "Expected Return On",
+          "line": 157
+        },
+        {
+          "attribute": "label",
+          "value": "Condition at Allocation",
+          "line": 169
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetAllocationsSection.tsx",
+      "sha256": "89b0e37b11fdd30b1a5bed99838039ab2b512da47af487fc7ec98378305f7a76",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetOptionPicker.tsx",
+      "sha256": "f82413e34ed6e2c106e6fa7941e6d9eb0be7e19957bece0beccd1203436403b5",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetSectionToolbar.tsx",
+      "sha256": "8d599dca8581a5914705276efe110a3df5d8f1f01abb5017694b2b8687840bb6",
+      "attributes": [
+        {
+          "attribute": "aria-label",
+          "value": "Search",
+          "line": 39
+        }
+      ],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/modules/workplace/assets/AssetPager.tsx",
+      "sha256": "51f6c95888afa89c6c64b2b4e7c54f97294db570157b949667cd4ceee3efdd25",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/hooks/usePageTabs.ts",
+      "sha256": "5891378bcb6d739295efdacc8b73eaf6132ff495e441489b600c674781bb0bc2",
+      "attributes": [],
+      "routes": [],
+      "guidance": [],
+      "capabilities": []
+    },
+    {
+      "file": "src/api/documents/assets.graphql",
+      "sha256": "f8fd10dbbc345b7f163808e4fdc00f7287ebee8a2fae50b5eefe7b7a25729c52",
+      "contract": "GraphQL operation definitions"
     }
   ]
 }

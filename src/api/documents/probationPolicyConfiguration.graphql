@@ -1,0 +1,17 @@
+query ProbationPolicyConfiguration {
+  latestProbationPolicy {
+    id
+    version
+    durationMonths
+    topology
+    workflowId
+    effectiveFrom
+    applicabilityMode
+    employmentTypes
+  }
+  probationWorkflowOptions {
+    id
+    name
+    topology
+  }
+}

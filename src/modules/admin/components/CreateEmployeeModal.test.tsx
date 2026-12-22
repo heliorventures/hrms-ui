@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,20 +9,26 @@ import { graphqlDocumentSource } from '../../../testUtils/graphqlDocumentSource'
 import CreateEmployeeModal from './CreateEmployeeModal';
 
 const graphClient = vi.hoisted(() => ({ request: vi.fn() }));
+const graphState = vi.hoisted(() => ({ client: graphClient }));
 
 vi.mock('../../../hooks/useGraphClient', () => ({
-  useGraphClient: () => graphClient,
+  useGraphClient: () => graphState.client,
 }));
 
 vi.mock('../../../contexts/AuthContext', () => ({
   useAuth: () => ({
     can: (permission: string) => permission === 'role:manage',
+    clientSession: {
+      permissions: new Set(['role:manage']),
+      permissionScopes: { 'role:manage': 'ALL' },
+    },
   }),
 }));
 
 function directoryResponse() {
   return {
     departments: [],
+    employeeDepartmentReferences: { nodes: [], hasMore: false, totalCount: 0 },
     designations: [],
     employees: [],
     tenantDirectoryRoles: [{ id: 'role-1', name: 'EMPLOYEE', isSystemRole: true }],
@@ -42,13 +48,17 @@ const Harness = () => {
 };
 
 beforeEach(() => {
-  graphClient.request.mockImplementation(async (document: unknown) => {
-    if (graphqlDocumentSource(document).includes('EmployeeModal')) {
-      return directoryResponse();
+  graphState.client = graphClient;
+  graphClient.request.mockImplementation((document: unknown) => {
+    const source = graphqlDocumentSource(document);
+    if (source.includes('EmployeeModal') || source.includes('query EmployeeDepartmentReferences')) {
+      return Promise.resolve(directoryResponse());
     }
-    throw Object.assign(new Error('email is already in use in this tenant'), {
-      code: 'USER_EMAIL_CONFLICT',
-    });
+    return Promise.reject(
+      Object.assign(new Error('email is already in use in this tenant'), {
+        code: 'USER_EMAIL_CONFLICT',
+      })
+    );
   });
 });
 
@@ -57,7 +67,75 @@ afterEach(() => {
   graphClient.request.mockReset();
 });
 
-describe('CreateEmployeeModal', () => {
+describe('CreateEmployeeModal command ownership', () => {
+  it('does not close the new company form after a former company create finishes', async () => {
+    let finish: ((value: unknown) => void) | undefined;
+    graphClient.request.mockImplementation((document: unknown) =>
+      graphqlDocumentSource(document).includes('mutation CreateEmployee')
+        ? new Promise((resolve) => {
+            finish = resolve;
+          })
+        : Promise.resolve(directoryResponse())
+    );
+    const created = vi.fn();
+    const closed = vi.fn();
+    const view = render(<CreateEmployeeModal isOpen onCreated={created} onClose={closed} />);
+    const code = await screen.findByLabelText(/employee code/i);
+    fireEvent.click(screen.getByLabelText(/create login/i));
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Former' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'Employee' } });
+    const form = code.closest('form');
+    if (!form) throw new Error('Employee form missing');
+    fireEvent.submit(form);
+    await waitFor(() => expect(finish).toBeTypeOf('function'));
+    graphState.client = { request: vi.fn().mockResolvedValue(directoryResponse()) };
+    view.rerender(<CreateEmployeeModal isOpen onCreated={created} onClose={closed} />);
+    await act(async () => {
+      await Promise.resolve();
+      finish?.({ createEmployee: { id: 'former-company' } });
+    });
+    expect(created).not.toHaveBeenCalled();
+    expect(closed).not.toHaveBeenCalled();
+    expect(screen.getByLabelText<HTMLInputElement>(/first name/i).value).toBe('');
+  });
+  it('allocates automatically and keeps the same request key after an API failure', async () => {
+    render(<Harness />);
+    const code = await screen.findByLabelText<HTMLInputElement>(/employee code/i);
+    expect(code.readOnly).toBe(true);
+    expect(code.required).toBe(false);
+    fireEvent.click(screen.getByLabelText(/create login/i));
+    fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'Next' } });
+    fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'Employee' } });
+    const form = code.closest('form');
+    if (!form) throw new Error('Employee form missing');
+    fireEvent.submit(form);
+    await waitFor(() =>
+      expect(
+        graphClient.request.mock.calls.filter(([doc]) =>
+          graphqlDocumentSource(doc).includes('mutation CreateEmployee')
+        )
+      ).toHaveLength(1)
+    );
+    fireEvent.submit(form);
+    await waitFor(() =>
+      expect(
+        graphClient.request.mock.calls.filter(([doc]) =>
+          graphqlDocumentSource(doc).includes('mutation CreateEmployee')
+        )
+      ).toHaveLength(2)
+    );
+    const writes = graphClient.request.mock.calls.filter(([doc]) =>
+      graphqlDocumentSource(doc).includes('mutation CreateEmployee')
+    );
+    const first = writes[0][1] as { input: { requestId: string; employeeCode?: string } };
+    const second = writes[1][1] as { input: { requestId: string } };
+    expect(first.input.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(first.input.employeeCode).toBeUndefined();
+    expect(second.input.requestId).toBe(first.input.requestId);
+  });
+});
+
+describe('CreateEmployeeModal field lifecycle', () => {
   it('prevents browser history suggestions in employee identity fields', async () => {
     render(<Harness />);
 
@@ -111,7 +189,27 @@ describe('CreateEmployeeModal', () => {
         )
       ).toBeNull()
     );
-    expect((screen.getByLabelText(/employee code/i) as HTMLInputElement).value).toBe('');
-    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>(/employee code/i).value).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>('Email').value).toBe('');
+  });
+});
+
+it('submits the employment type needed to evaluate a selective probation policy', async () => {
+  render(<Harness />);
+  const employmentType = await screen.findByLabelText('Employment type');
+  expect(screen.queryByLabelText('Status')).toBeNull();
+  expect(screen.getByText(/status is set automatically from the company policy/i)).toBeTruthy();
+  fireEvent.change(employmentType, { target: { value: ' Permanent ' } });
+  fireEvent.click(screen.getByLabelText(/create login/i));
+  fireEvent.change(screen.getByLabelText(/first name/i), { target: { value: 'New' } });
+  fireEvent.change(screen.getByLabelText(/last name/i), { target: { value: 'Employee' } });
+  const form = employmentType.closest('form');
+  if (!form) throw new Error('Employee form missing');
+  fireEvent.submit(form);
+  await waitFor(() => {
+    const call = graphClient.request.mock.calls.find(([document]) =>
+      graphqlDocumentSource(document).includes('mutation CreateEmployee')
+    );
+    expect(call?.[1]).toMatchObject({ input: { employmentType: 'Permanent' } });
   });
 });

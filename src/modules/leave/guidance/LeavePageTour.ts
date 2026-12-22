@@ -40,7 +40,7 @@ export const leavePageTour: TourDefinition = {
       id: 'leave-comp-off-request',
       anchor: 'leave.comp-off-trigger',
       title: 'Understand a comp-off request',
-      body: 'A credit request records the date worked, units, and a reason. Approved credits follow the expiry policy shown on this page; pending requests may offer a cancel action. The tour does not send a request.',
+      body: 'A credit request records the date worked, days, and a reason. Approved credits follow the expiry policy shown on this page; pending requests may offer a cancel action. The tour does not send a request.',
       isVisible: ({ canCapability }) => canCapability?.('action.leave.submit') ?? false,
     },
     {

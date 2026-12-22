@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  AcceptAssetAllocationDocument,
   AssetAllocationsPageDocument,
   AssetCategoriesPageDocument,
   AssetEmployeeOptionsPageDocument,
@@ -57,6 +58,8 @@ export function useAssetsWorkspace({
   const [categories, setCategories] = useState<AssetCategoryRow[]>([]);
   const [inventory, setInventory] = useState<AssetRow[]>([]);
   const [activeAssignments, setActiveAssignments] = useState<AssetAssignmentRow[]>([]);
+  const [selfOnly, setSelfOnly] = useState(!canReadInventory);
+  const selfOnlyRef = useRef(!canReadInventory);
   const [history, setHistory] = useState<AssetAssignmentRow[]>([]);
   const [categoryOptions, setCategoryOptions] = useState<AssetCategoryRow[]>([]);
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
@@ -149,9 +152,10 @@ export function useAssetsWorkspace({
       search: allocationFilter.search.trim() || null,
       employeeId: null,
       status: 'ACTIVE',
+      selfOnly,
     });
     return result.assetAllocationsPage;
-  }, [allocationFilter, client]);
+  }, [allocationFilter, client, selfOnly]);
 
   const loadHistory = useCallback(async () => {
     const result = await client.request<AssetAllocationsPageQuery>(AssetAllocationsPageDocument, {
@@ -307,9 +311,10 @@ export function useAssetsWorkspace({
   }, [loadCategoryOptions]);
   const refreshAllocations = useCallback(async () => {
     const result = await loadAllocations();
+    if (selfOnlyRef.current !== selfOnly) return;
     setActiveAssignments(result.rows);
     setAllocationPageInfo(result.pageInfo);
-  }, [loadAllocations]);
+  }, [loadAllocations, selfOnly]);
   const refreshHistory = useCallback(async () => {
     const result = await loadHistory();
     setHistory(result.rows);
@@ -431,6 +436,16 @@ export function useAssetsWorkspace({
       ),
     [client, refreshAllocations, refreshHistory, refreshInventory, runAction]
   );
+  const acceptAsset = useCallback(
+    (allocationId: string) =>
+      runAction(
+        `accept-${allocationId}`,
+        'Asset accepted.',
+        () => client.request(AcceptAssetAllocationDocument, { allocationId }),
+        () => Promise.all([refreshAllocations(), refreshHistory()])
+      ),
+    [client, refreshAllocations, refreshHistory, runAction]
+  );
 
   const availableAssets = useMemo(
     () => assignmentAssets.filter((asset) => asset.status === 'AVAILABLE' && !asset.retiredAt),
@@ -444,6 +459,14 @@ export function useAssetsWorkspace({
     assignmentAssetsLoading,
     assignmentAssetsError,
     activeAssignments,
+    selfOnly,
+    setSelfOnly: (value: boolean) => {
+      selfOnlyRef.current = value;
+      setActiveAssignments([]);
+      setAllocationPageInfo(emptyPageInfo(PAGE_SIZE));
+      setAllocationFilter((current) => ({ ...current, page: 1 }));
+      setSelfOnly(value);
+    },
     history,
     employees,
     locations,
@@ -471,6 +494,7 @@ export function useAssetsWorkspace({
     setAllocationFilter,
     setHistoryFilter,
     saveCategory,
+    acceptAsset,
     retireCategory,
     saveAsset,
     retireAsset,

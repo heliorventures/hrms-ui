@@ -1,0 +1,8 @@
+query EmployeeCoreDataCsv {
+  employeeCoreDataCsv {
+    fileName
+    csv
+    rowCount
+    generatedAt
+  }
+}

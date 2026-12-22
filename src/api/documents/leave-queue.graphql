@@ -37,6 +37,7 @@ query HrLeaveApprovalBoard(
     pendingDays
     balanceDays
     carriedForwardDays
+    releaseBlockedReason
   }
   leaveApprovalQueue(
     limit: $limit

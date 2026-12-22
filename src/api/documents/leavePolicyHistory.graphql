@@ -1,0 +1,3 @@
+query LeavePolicyHistory($leaveTypeId: ID!) {
+  leavePolicyHistory(leaveTypeId: $leaveTypeId) { id effectiveFrom mode rate expiryMode reason }
+}

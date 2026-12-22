@@ -1,0 +1,5 @@
+query LegacyProbationPreview($employeeId: ID!) {
+  legacyProbationPreview(employeeId: $employeeId) {
+    status classification joiningDate confirmationDate provenance revision eligible
+  }
+}

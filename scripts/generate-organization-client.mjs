@@ -75,6 +75,8 @@ await generate(
         preset,
         presetConfig: { fragmentMasking: false, gqlTagName: 'organizationGraphql' },
         config: {
+          // Consumers use these enums at runtime; preserve the existing contract.
+          enumType: 'native',
           onlyOperationTypes: true,
           useTypeImports: true,
           scalars: { JSON: 'unknown', UUID: 'string', DateTime: 'string', NaiveDate: 'string' },

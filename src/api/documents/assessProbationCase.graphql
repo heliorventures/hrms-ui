@@ -1,0 +1,3 @@
+mutation AssessProbationCase($input: AssessProbationCaseInput!) {
+  assessProbationCase(input: $input)
+}

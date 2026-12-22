@@ -31,6 +31,8 @@ const generateCaptcha = () => {
   return result;
 };
 
+const getPasswordInputType = (visible: boolean) => (visible ? 'text' : 'password');
+
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,6 +40,7 @@ const LoginPage = () => {
   const { currentTenant, resolutionStatus, resolutionError } = useTenant();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [captchaInput, setCaptchaInput] = useState('');
   const [captchaCode, setCaptchaCode] = useState(() => generateCaptcha());
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -160,6 +163,18 @@ const LoginPage = () => {
                 >
                   Password
                 </label>
+                <button
+                  type="button"
+                  aria-controls="login-password"
+                  aria-pressed={passwordVisible}
+                  className="text-xs font-medium text-indigo-600 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-indigo-400"
+                  onClick={() => {
+                    setPasswordVisible((visible) => !visible);
+                    passwordRef.current?.focus();
+                  }}
+                >
+                  {passwordVisible ? 'Hide password' : 'Show password'}
+                </button>
                 <Link
                   to="/forgot-password"
                   className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
@@ -172,7 +187,7 @@ const LoginPage = () => {
                 id="login-password"
                 aria-label="Password"
                 name="password"
-                type="password"
+                type={getPasswordInputType(passwordVisible)}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);

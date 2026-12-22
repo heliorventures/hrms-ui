@@ -28,6 +28,7 @@ query AssetInventoryPage($page: PageInput, $search: String, $categoryId: ID, $st
       categoryCode
       name
       serialNumber
+      configurationDetails
       assetTag
       purchaseValue
       purchaseDate
@@ -47,8 +48,20 @@ query AssetInventoryPage($page: PageInput, $search: String, $categoryId: ID, $st
   }
 }
 
-query AssetAllocationsPage($page: PageInput, $search: String, $employeeId: ID, $status: String) {
-  assetAllocationsPage(page: $page, search: $search, employeeId: $employeeId, status: $status) {
+query AssetAllocationsPage(
+  $page: PageInput
+  $search: String
+  $employeeId: ID
+  $status: String
+  $selfOnly: Boolean = false
+) {
+  assetAllocationsPage(
+    page: $page
+    search: $search
+    employeeId: $employeeId
+    status: $status
+    selfOnly: $selfOnly
+  ) {
     rows {
       id
       assetId
@@ -62,6 +75,8 @@ query AssetAllocationsPage($page: PageInput, $search: String, $employeeId: ID, $
       allocatedOn
       expectedReturnOn
       conditionAtAllocation
+      acceptedAt
+      acceptedByEmployeeId
       returnedOn
       conditionAtReturn
       returnRemarks
@@ -132,6 +147,7 @@ mutation UpsertAsset($input: UpsertAssetInput!) {
     assetCategoryId
     name
     serialNumber
+    configurationDetails
     assetTag
     purchaseValue
     purchaseDate
@@ -166,5 +182,13 @@ mutation ReturnEmployeeAsset($input: ReturnAssetInput!) {
     employeeId
     assetName
     status
+  }
+}
+
+mutation AcceptAssetAllocation($allocationId: ID!) {
+  acceptAssetAllocation(allocationId: $allocationId) {
+    id
+    acceptedAt
+    acceptedByEmployeeId
   }
 }

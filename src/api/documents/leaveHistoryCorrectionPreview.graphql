@@ -1,0 +1,11 @@
+query LeaveHistoryCorrectionPreview(
+  $employeeId: ID!
+  $leaveTypeId: ID!
+  $policyCorrectionIds: [ID!]!
+) {
+  leaveHistoryCorrectionPreview(
+    employeeId: $employeeId
+    leaveTypeId: $leaveTypeId
+    policyCorrectionIds: $policyCorrectionIds
+  )
+}

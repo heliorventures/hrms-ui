@@ -22,7 +22,7 @@ try {
     if (values.list) {
       console.log(JSON.stringify(stories.map(({ id, title, requires }) => ({ id, title, requires }))));
     } else {
-      const selected = values.only?.split(',').map(value => value.trim()) ?? stories.map(story => story.id);
+      const selected = values.only?.split(',').map(value => value.trim()) ?? stories.filter(story => story.enabledByDefault !== false).map(story => story.id);
       requireDemo(selected.every(id => stories.some(story => story.id === id)), 'UNKNOWN_STORY', 'One of the selected recording IDs is unknown. Use record --list.');
       const result = await runStories(loadConfig(values.config), stories.filter(story => selected.includes(story.id)), { resume: values.resume });
       if (result.status !== 'complete') process.exitCode = 1;

@@ -32,19 +32,7 @@ const ExpenseCategoryModal = ({
         fullWidth
         required
       />
-      <Input
-        label="Code"
-        value={form.code}
-        onChange={(event) => onChange({ ...form, code: event.target.value })}
-        fullWidth
-        required
-        disabled={!!editId}
-      />
-      {editId ? (
-        <p className="-mt-2 text-xs text-gray-500 dark:text-gray-400">
-          Codes are fixed once created. Create a new row if you need a different code.
-        </p>
-      ) : null}
+      {editId ? <p className="text-xs text-gray-500">System code: {form.code}</p> : null}
       <Input
         label="Max Amount Per Claim (Optional)"
         value={form.maxAmountPerClaim}

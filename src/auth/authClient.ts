@@ -18,6 +18,8 @@ export interface TokenPair {
   email: string;
   userId: string;
   mustChangePassword: boolean;
+  /** Absolute persisted client-session cutoff, in Unix seconds. Operator sessions omit it. */
+  sessionExpiresAt?: number;
 }
 
 export interface ResolvedTenant {
@@ -133,6 +135,14 @@ export async function loginClient(
 
 export async function refreshClient(refresh: string): Promise<TokenPair> {
   return postJson<TokenPair>('/auth/client/refresh', { refresh });
+}
+
+export async function recordClientActivity(
+  tenantId: string,
+  refresh: string,
+  observedRefresh: string
+): Promise<void> {
+  await postJson<void>('/auth/client/activity', { tenantId, refresh, observedRefresh });
 }
 
 export async function logoutClient(refresh: string): Promise<void> {

@@ -1,0 +1,3 @@
+mutation ReviewLeaveYearClose($employeeId: ID!, $leaveTypeId: ID!, $year: Int!, $policyVersionId: ID!, $openingCarry: String!, $used: String!, $reserved: String!, $encashed: String!, $reason: String!) {
+  reviewLeaveYearClose(employeeId: $employeeId, leaveTypeId: $leaveTypeId, year: $year, policyVersionId: $policyVersionId, openingCarry: $openingCarry, used: $used, reserved: $reserved, encashed: $encashed, reason: $reason)
+}

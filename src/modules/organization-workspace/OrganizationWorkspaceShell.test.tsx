@@ -128,7 +128,7 @@ it('does not read payroll until the user selects an explicit authorized business
             runtimeStatus: 'ACTIVE',
             installedVersion: 7,
             directorySyncStatus: 'COMPLETE',
-            capabilities: ['leave:approve', 'payroll:manage'],
+            capabilities: ['leave:approve', 'payroll:read'],
           },
         ],
       });

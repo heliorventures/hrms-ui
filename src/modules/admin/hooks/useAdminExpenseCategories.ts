@@ -309,8 +309,8 @@ export function useAdminExpenseCategories() {
 
   const saveCategory = async (event: FormEvent) => {
     event.preventDefault();
-    if (!form.name.trim() || !form.code.trim()) {
-      setError('Name and code are required');
+    if (!form.name.trim()) {
+      setError('Name is required');
       return;
     }
     try {
@@ -320,7 +320,6 @@ export function useAdminExpenseCategories() {
         input: {
           id: editId ?? undefined,
           name: form.name.trim(),
-          code: form.code.trim(),
           maxAmountPerClaim:
             form.maxAmountPerClaim.trim() === '' ? null : form.maxAmountPerClaim.trim(),
         },

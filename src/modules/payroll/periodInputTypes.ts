@@ -50,6 +50,7 @@ export interface PeriodInput {
   status: string | null;
   historical_lwp_included: boolean;
   approved_lwp_review_hash?: string | null;
+  correction_reason?: string | null;
 }
 export interface PeriodRecord {
   id: string | null;

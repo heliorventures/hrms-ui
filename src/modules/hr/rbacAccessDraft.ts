@@ -2,6 +2,35 @@ import type { ConfirmOptions } from '../../contexts/DialogContext';
 
 import type { RbacPermissionRow, RbacScopeRow } from './rbacTypes';
 
+export function roleAccessSaveTarget(input: {
+  selected: string | null;
+  loaded: string | null;
+  saving: boolean;
+  revision: number | null;
+  roles: { id: string; name: string }[];
+}) {
+  if (!input.selected || input.loaded !== input.selected || input.saving || input.revision === null)
+    return null;
+  return {
+    id: input.selected,
+    revision: input.revision,
+    name: input.roles.find((role) => role.id === input.selected)?.name ?? input.selected,
+  };
+}
+
+export function reviewedRoleAccessDraft(input: {
+  catalog: RbacPermissionRow[];
+  ids: Set<string>;
+  scopes: RbacScopeRow[];
+  inactive: Set<string>;
+  reason: string;
+}) {
+  const draft = roleAccessDraft(input.catalog, input.ids, input.scopes, input.inactive);
+  if ('error' in draft) return draft;
+  if (!input.reason.trim()) return { error: 'Enter an access change reason.' };
+  return draft;
+}
+
 export function roleAccessConfirmation(roleLabel: string, scopes: RbacScopeRow[]): ConfirmOptions {
   const includesAll = scopes.some((row) => row.scopeType === 'ALL');
   return {

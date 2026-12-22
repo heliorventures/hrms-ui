@@ -1,0 +1,3 @@
+mutation RetryProbationRelease($input: RetryProbationReleaseInput!) {
+  retryProbationRelease(input: $input)
+}

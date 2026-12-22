@@ -103,8 +103,8 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
         canReadRoleDirectory ? EmployeeModalAdminDirectoryDocument : EmployeeModalDirectoryDocument,
         { dlim: 1, glim: 100, elim: 100, rlim: 80 }
       );
-      setDesigOptions(buildDesignationOptions(res.designations ?? []));
-      setManagerOptions(buildManagerOptions(res.employees ?? [], employee?.id));
+      setDesigOptions(buildDesignationOptions(res.designations));
+      setManagerOptions(buildManagerOptions(res.employees, employee?.id));
       setRoleOptions([
         { value: '', label: 'No role assigned' },
         ...(res.tenantDirectoryRoles ?? []).map((role) => ({
@@ -125,8 +125,8 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
     if (!employee || !isOpen) return;
     setEmployeeCode(employee.employeeCode);
     setDateOfJoining(employee.dateOfJoining.slice(0, 10));
-    setFirstName(employee.firstName ?? '');
-    setLastName(employee.lastName ?? '');
+    setFirstName(employee.firstName);
+    setLastName(employee.lastName);
     setStatus(parseEmployeeStatus(employee.status) ?? '');
     setEmploymentType(employee.employmentType ?? '');
     setDepartmentId(employee.departmentId ?? '');
@@ -216,15 +216,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
     e.preventDefault();
     if (!employee) return;
     setFormError(null);
-    const trimmedCode = employeeCode.trim();
-    if (!trimmedCode) {
-      setFormError('Employee code is required.');
-      return;
-    }
-    if ([...trimmedCode].length > 50) {
-      setFormError('Employee code must be at most 50 characters.');
-      return;
-    }
     if (!dateOfJoining) {
       setFormError('Date of joining is required.');
       return;
@@ -238,7 +229,6 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
     try {
       const input: UpdateEmployeeInput = {
         id: employee.id,
-        employeeCode: trimmedCode,
         dateOfJoining,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
@@ -299,7 +289,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
             name="edit-employee-code"
             autoComplete="off"
             value={employeeCode}
-            onChange={(e) => setEmployeeCode(e.target.value)}
+            readOnly
             maxLength={50}
             fullWidth
             required
@@ -466,7 +456,7 @@ const EditEmployeeModal = ({ isOpen, onClose, employee, onUpdated }: EditEmploye
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <EmployeeDepartmentPicker
             value={departmentId}
-            currentLabel={departmentId === employee?.departmentId ? employee.departmentName : null}
+            currentLabel={departmentId === employee.departmentId ? employee.departmentName : null}
             onChange={setDepartmentId}
           />
           <Select

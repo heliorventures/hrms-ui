@@ -4,6 +4,24 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import PayrollDraftReview from './PayrollDraftReview';
 
+const approvedReview = {
+  status: 'APPROVED_LOCKED' as const,
+  revision: 1,
+  fingerprint: 'review',
+  prepared_by: 'maker',
+  approved_by: 'checker',
+  policy_revision: 0,
+  single_operator: false,
+  reason: 'approved exact revision',
+};
+const generationPermissions = {
+  prepare: false,
+  submit: false,
+  approve: false,
+  generate: true,
+  export: false,
+};
+
 afterEach(cleanup);
 it('shows the payment-date restriction while retaining the previewed salary figures', () => {
   render(
@@ -42,7 +60,10 @@ it('shows the payment-date restriction while retaining the previewed salary figu
   expect(screen.getByText(/Payroll can be finalized on or after 2026-10-10/)).toBeTruthy();
   expect(screen.getByText('1 ready')).toBeTruthy();
   expect(screen.getAllByText('9500')).toHaveLength(2);
-  expect(screen.getByRole('button', { name: 'Finalize & Lock' })).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: 'Generate payslips' })).toHaveProperty(
+    'disabled',
+    true
+  );
   expect(screen.queryByText(/Resolve all review items and recalculate/)).toBeNull();
 });
 it('lets HR select a payment date for a draft and requires a new calculation', () => {
@@ -95,7 +116,10 @@ it('summarizes blocked calculations and keeps the missing configuration visible'
   expect(screen.getByText('1 needs review')).toBeTruthy();
   expect(screen.getByText('Confirm employee PF/ESI eligibility')).toBeTruthy();
   expect(screen.getByText('Calculation blocked')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Finalize & Lock' })).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: 'Generate payslips' })).toHaveProperty(
+    'disabled',
+    true
+  );
 });
 it('requires provisional tax acknowledgement before finalization', () => {
   const finalize = vi.fn();
@@ -106,6 +130,7 @@ it('requires provisional tax acknowledgement before finalization', () => {
         revision: 1,
         fingerprint: 'review',
         can_finalize: true,
+        review: approvedReview,
         employees: [
           {
             employee_id: 'employee',
@@ -128,13 +153,17 @@ it('requires provisional tax acknowledgement before finalization', () => {
       }}
       busy={false}
       onFinalize={finalize}
+      permissions={generationPermissions}
       onRecalculate={vi.fn()}
     />
   );
-  expect(screen.getByRole('button', { name: 'Finalize & Lock' })).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: 'Generate payslips' })).toHaveProperty(
+    'disabled',
+    true
+  );
   fireEvent.click(screen.getByText('Review included arrears'));
   expect(screen.getByText('ARREAR ₹20.00 — Prior salary correction')).toBeTruthy();
   fireEvent.click(screen.getByRole('checkbox'));
-  fireEvent.click(screen.getByRole('button', { name: 'Finalize & Lock' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Generate payslips' }));
   expect(finalize).toHaveBeenCalledWith(['employee']);
 });

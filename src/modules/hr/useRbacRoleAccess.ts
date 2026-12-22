@@ -1,21 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 
-import {
-  RoleAccessConfigurationDocument,
-  SetRoleAccessDocument,
-  type RbacAccessBoardQuery,
-} from '../../api/rbac/graphql';
+import { SetRoleAccessDocument, type RbacAccessBoardQuery } from '../../api/rbac/graphql';
 import { useDialogs } from '../../contexts/DialogContext';
+import { useAsyncScope } from '../../hooks/useAsyncScope';
 import type { useGraphClient } from '../../hooks/useGraphClient';
 import { graphQlUserMessage } from '../../utils/graphqlUserMessage';
 
 import {
-  grantedScopes,
   roleAccessConfirmation,
-  roleAccessDraft,
+  reviewedRoleAccessDraft,
+  roleAccessSaveTarget,
   toggleRbacId,
 } from './rbacAccessDraft';
-import type { RbacPermissionRow, RbacScopeRow } from './rbacTypes';
+import type { RbacPermissionRow } from './rbacTypes';
+import { useRoleAccessSnapshot } from './useRoleAccessSnapshot';
 
 export function useRbacRoleAccess(
   client: ReturnType<typeof useGraphClient>,
@@ -25,53 +23,28 @@ export function useRbacRoleAccess(
 ) {
   const { confirm } = useDialogs();
   const [selectedRoleId, selectRole] = useState<string | null>(null);
-  const [permissionIds, setPermissionIds] = useState<Set<string>>(new Set());
-  const [scopeRows, setScopeRows] = useState<RbacScopeRow[]>([]);
-  const [inactiveIds, setInactiveIds] = useState<Set<string>>(new Set());
-  const [loadedRoleId, setLoadedRoleId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    setLoadedRoleId(null);
-    setPermissionIds(new Set());
-    setScopeRows([]);
-    setInactiveIds(new Set());
-    if (!selectedRoleId) return;
-    let cancelled = false;
-    void client
-      .request(RoleAccessConfigurationDocument, { roleId: selectedRoleId })
-      .then((data) => {
-        if (cancelled) return;
-        const scopes = grantedScopes(
-          board?.tenantCatalogPermissions ?? [],
-          new Set(data.permissionIdsForRole),
-          data.permissionScopesForRole
-        );
-        setPermissionIds(new Set(data.permissionIdsForRole));
-        setScopeRows(scopes);
-        setInactiveIds(
-          new Set(
-            data.permissionIdsForRole.filter((id) => {
-              const permission = board?.tenantCatalogPermissions.find((row) => row.id === id);
-              return (
-                permission &&
-                !scopes.some(
-                  (scope) =>
-                    scope.resource === permission.resource && scope.action === permission.action
-                )
-              );
-            })
-          )
-        );
-        setLoadedRoleId(selectedRoleId);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(graphQlUserMessage(err));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [client, selectedRoleId, board, revision, setError]);
+  const [reason, setReason] = useState('');
+  const owner = useMemo(() => ({ client, selectedRoleId }), [client, selectedRoleId]);
+  const scope = useAsyncScope(owner);
+  useLayoutEffect(() => {
+    selectRole(null);
+    setReason('');
+  }, [client]);
+  useLayoutEffect(() => {
+    setSaving(false);
+  }, [scope]);
+  const snapshot = useRoleAccessSnapshot(client, board, selectedRoleId, revision, setError);
+  const {
+    permissionIds,
+    setPermissionIds,
+    scopeRows,
+    setScopeRows,
+    inactiveIds,
+    loadedRoleId,
+    serverRevision,
+  } = snapshot;
   const permissionsByResource = useMemo(() => {
     const result = new Map<string, RbacPermissionRow[]>();
     for (const permission of board?.tenantCatalogPermissions ?? []) {
@@ -90,38 +63,56 @@ export function useRbacRoleAccess(
         ? [{ resource: permission.resource, action: permission.action, scopeType }]
         : []),
     ]);
+  const target = roleAccessSaveTarget({
+    selected: selectedRoleId,
+    loaded: loadedRoleId,
+    saving,
+    revision: serverRevision,
+    roles: board?.tenantDirectoryRoles ?? [],
+  });
+  const draft = () =>
+    reviewedRoleAccessDraft({
+      catalog: board?.tenantCatalogPermissions ?? [],
+      ids: permissionIds,
+      scopes: scopeRows,
+      inactive: inactiveIds,
+      reason,
+    });
   const save = async () => {
-    if (!selectedRoleId || loadedRoleId !== selectedRoleId || saving) return;
+    if (!target) return;
+    const request = scope.begin();
+    if (!request) return;
     setSaving(true);
     try {
-      const draft = roleAccessDraft(
-        board?.tenantCatalogPermissions ?? [],
-        permissionIds,
-        scopeRows,
-        inactiveIds
-      );
-      if ('error' in draft) {
-        setError(draft.error);
+      const changes = draft();
+      if ('error' in changes) {
+        setError(changes.error);
         return;
       }
-      const role = board?.tenantDirectoryRoles.find((row) => row.id === selectedRoleId);
-      const confirmed = await confirm(
-        roleAccessConfirmation(role?.name ?? selectedRoleId, draft.scopes)
-      );
-      if (!confirmed) return;
+      const confirmed = await confirm(roleAccessConfirmation(target.name, changes.scopes));
+      if (!confirmed || !request.isCurrent()) return;
       setInfo(null);
       setError(null);
-      await client.request(SetRoleAccessDocument, { roleId: selectedRoleId, ...draft });
+      await client.request(SetRoleAccessDocument, {
+        roleId: target.id,
+        ...changes,
+        expectedRevision: target.revision,
+        reason: reason.trim(),
+      });
+      if (!request.isCurrent()) return;
       setInfo('Permissions and scopes saved together. Assigned users must sign in again.');
       setRevision((value) => value + 1);
     } catch (err) {
-      setError(graphQlUserMessage(err));
+      if (request.isCurrent()) setError(graphQlUserMessage(err));
     } finally {
-      setSaving(false);
+      if (request.isCurrent()) setSaving(false);
+      request.release();
     }
   };
   return {
     selectedRoleId,
+    reason,
+    setReason,
     selectRole,
     permissionIds,
     scopeRows,

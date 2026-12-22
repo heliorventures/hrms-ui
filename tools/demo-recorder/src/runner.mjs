@@ -11,6 +11,7 @@ import { installPresentation, Presenter } from './presentation.mjs';
 import { exportVideo, extractFrame } from './video.mjs';
 import { prepareDemoAttachment } from './assets.mjs';
 import { demoGeolocation } from './gps.mjs';
+import { requireResources } from './workflow-capture.mjs';
 
 export async function runStories(config, stories, { resume } = {}) {
   verifySourceContract();
@@ -32,6 +33,7 @@ export async function runStories(config, stories, { resume } = {}) {
       const previous = JSON.parse(readFileSync(path.resolve(toolRoot, resume), 'utf8'));
       requireDemo(previous.schemaVersion === 1 && previous.baseUrl === config.baseUrl && previous.tenantId === runtime.tenantId, 'RESUME_MISMATCH', 'The supplied run manifest belongs to a different demo site or tenant.');
       state.resources = previous.resources;
+      state.writes = previous.writes ?? [];
       state.resumedFrom = path.relative(toolRoot, path.resolve(toolRoot, resume));
     }
     browser = await chromium.launch({ headless: config.headless !== false });
@@ -45,7 +47,7 @@ export async function runStories(config, stories, { resume } = {}) {
       let session;
       try {
         validateScenarioData(story.id, config);
-        for (const resource of story.requires ?? []) requireDemo(state.resources[resource]?.id, 'DEPENDENCY_REQUIRED', `This walkthrough needs its exact submitted ${resource} request from this run or a supplied manifest.`);
+        requireResources(state, story.requires);
         const role = story.role === 'approver' ? config.approvalRole : story.id === 'payroll' ? config.payroll?.role ?? 'employee' : story.role;
         if (role !== 'anonymous') {
           if (!sessions.has(role)) sessions.set(role, await createRoleSession(role, runtime, api));

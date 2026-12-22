@@ -28,6 +28,10 @@ input UpsertPayrollComplianceSettingInput {
 }
 
 extend type Query {
+  payrollReviewCycles: JSON!
+  payrollRegisterPage(cycleId: ID!, draftRevision: Int!, offset: Int!, limit: Int!): JSON!
+  payrollRegisterCsv(cycleId: ID!, draftRevision: Int!, fingerprint: String!): String!
+  payrollReviewPolicy: JSON!
   employeePayrollEligibility(employeeId: ID!, asOf: NaiveDate!): JSON
   payrollDraft(cycleId: ID!): JSON
   payrollPeriodLocked(year: Int!, month: Int!): Boolean!
@@ -44,6 +48,9 @@ extend type Query {
 }
 
 extend type Mutation {
+  reviewPayrollDraft(cycleId: ID!, draftRevision: Int!, fingerprint: String!, action: String!, reason: String!, acknowledgement: JSON!): JSON!
+  savePayrollReviewPolicy(allowSingleOperator: Boolean!, expectedRevision: Int!, reason: String!): JSON!
+  renameSalaryComponent(id: ID!, name: String!): Boolean!
   saveEmployeePayrollEligibility(employeeId: ID!, input: JSON!): JSON!
   calculatePayrollCycle(cycleId: ID!, expectedRevision: Int): JSON!
   finalizePayrollCycle(
@@ -56,4 +63,8 @@ extend type Mutation {
   upsertPayrollComplianceSetting(
     input: UpsertPayrollComplianceSettingInput!
   ): PayrollComplianceSetting!
+}
+# Interactive creates allocate a stable server code; updates retain stored codes.
+extend input UpsertSalaryComponentInput {
+  code: String
 }

@@ -17,8 +17,8 @@ export const saveComponent = (state: CompensationState, canManagePayroll: boolea
   return async (event: FormEvent) => {
     event.preventDefault();
     if (!canManagePayroll) return;
-    if (!componentForm.name.trim() || !componentForm.code.trim()) {
-      setActionError('Component name and code are required.');
+    if (!componentForm.name.trim()) {
+      setActionError('Component name is required.');
       return;
     }
     setBusy(true);
@@ -28,7 +28,6 @@ export const saveComponent = (state: CompensationState, canManagePayroll: boolea
       await client.request(UPSERT_SALARY_COMPONENT, {
         input: {
           name: componentForm.name.trim(),
-          code: componentForm.code.trim(),
           componentType: componentForm.componentType,
           isTaxable: componentForm.isTaxable,
           isFixed: componentForm.isFixed,

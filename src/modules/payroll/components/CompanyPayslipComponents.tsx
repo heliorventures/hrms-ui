@@ -10,7 +10,8 @@ const CompanyPayslipComponents = ({ client }: { client: GraphQLClient }) => {
     <Card>
       <p className="mb-3 text-sm text-slate-600">
         Choose the components shown on payslips for every employee in this company. Gross,
-        deductions and net earnings keep their calculated values.
+        deductions and net earnings keep their calculated values. Statutory Bonus, Performance Bonus
+        and Incentives remain visible, including zero amounts.
       </p>
       {loading && <p role="status">Loading components...</p>}
       {error && (
@@ -26,8 +27,15 @@ const CompanyPayslipComponents = ({ client }: { client: GraphQLClient }) => {
           >
             <input
               type="checkbox"
-              checked={row.showOnPayslip}
-              disabled={loading || busy !== null}
+              checked={
+                ['STATUTORY_BONUS', 'PERFORMANCE_BONUS', 'INCENTIVE'].includes(row.code) ||
+                row.showOnPayslip
+              }
+              disabled={
+                loading ||
+                busy !== null ||
+                ['STATUTORY_BONUS', 'PERFORMANCE_BONUS', 'INCENTIVE'].includes(row.code)
+              }
               onChange={(event) => void change(row, event.target.checked)}
             />
             <span>

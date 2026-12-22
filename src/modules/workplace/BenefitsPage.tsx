@@ -63,7 +63,7 @@ const BenefitsPage = () => {
       id: type?.id,
       mutation: SaveBenefitType,
       fields: benefitTypeFields,
-      values: { name: type?.name ?? '', code: type?.code ?? '', category: type?.category ?? '' },
+      values: { name: type?.name ?? '', category: type?.category ?? '' },
     });
   const editPlan = async (plan?: BenefitsHead['benefitPlans'][number]) => {
     setPreparingPlan(true);

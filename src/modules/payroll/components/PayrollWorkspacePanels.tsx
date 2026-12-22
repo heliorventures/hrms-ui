@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { PageTabPanel } from '../../../components/common/PageTabs';
+import { BankPaymentsWorkspace } from '../bank/BankPaymentsWorkspace';
 import type { usePayrollBoard } from '../hooks/usePayrollBoard';
 import type { usePayrollBoardActions } from '../hooks/usePayrollBoardActions';
 import type { usePayrollExports } from '../hooks/usePayrollExports';
@@ -16,6 +17,7 @@ import PayrollComplianceCard from './PayrollComplianceCard';
 import PayrollExportsSection from './PayrollExportsSection';
 import PayrollLwpRules from './PayrollLwpRules';
 import PayrollPeriodInputs from './PayrollPeriodInputs';
+import { PayrollReviewPolicy } from './PayrollReviewPolicy';
 import PayrollRunsSection from './PayrollRunsSection';
 import PayrollSalaryComponentsCard from './PayrollSalaryComponentsCard';
 
@@ -61,7 +63,12 @@ const PayrollWorkspacePanels = ({
     setVisited((prior) => (prior.includes(activeTask) ? prior : [...prior, activeTask]));
   }, [activeTask]);
   const panels = {
-    runs: <PayrollRunsSection board={board} actions={actions} />,
+    runs: (
+      <>
+        <PayrollReviewPolicy client={client} />
+        <PayrollRunsSection board={board} actions={actions} client={client} />
+      </>
+    ),
     'monthly-inputs': <PayrollPeriodInputs client={client} />,
     'employee-settings': <EmployeePayrollSettings client={client} />,
     'contribution-rules': <CompanyContributionRules client={client} />,
@@ -102,6 +109,7 @@ const PayrollWorkspacePanels = ({
     ),
     payslips: <ManagedPayslips client={client} ownerKey={ownerKey} />,
     exports: <ExportPanel exports={data} />,
+    'bank-payments': <BankPaymentsWorkspace client={client} />,
   };
   return (
     <div className="min-w-0 space-y-3">

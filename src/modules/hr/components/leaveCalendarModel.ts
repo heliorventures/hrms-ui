@@ -1,12 +1,9 @@
-import type { HolidayEntry, HrLeaveCalendarQuery } from '../../../api/graphql/graphql';
+import type { HrLeaveCalendarQuery, HrLeaveCalendarRangeQuery } from '../../../api/graphql/graphql';
 
 export { HrLeaveCalendarRangeDocument } from '../../../api/graphql/graphql';
 
 export type LeaveCalendarData = Omit<HrLeaveCalendarQuery, 'upcomingHolidays'> & {
-  upcomingHolidays: Pick<
-    HolidayEntry,
-    'id' | 'holidayDate' | 'name' | 'calendarName' | 'holidayType'
-  >[];
+  upcomingHolidays: HrLeaveCalendarRangeQuery['upcomingHolidays'];
 };
 export type LeaveCalendarResponse = Omit<LeaveCalendarData, 'orgChart' | 'upcomingHolidays'> &
   Partial<Pick<LeaveCalendarData, 'orgChart' | 'upcomingHolidays'>>;

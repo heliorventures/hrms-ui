@@ -27,6 +27,14 @@ export interface ExpenseRow {
   paymentStatus?: string | null;
   paidAt?: string | null;
   paymentReference?: string | null;
+  settlementSummary?: {
+    registered?: boolean;
+    outstanding_minor?: number;
+    available_minor?: number;
+    transferred_minor?: number;
+    direct_paid_minor?: number;
+    generated_payables?: { kind: string; allocated_minor: number }[];
+  } | null;
   receiptFileStorageId?: string | null;
 }
 

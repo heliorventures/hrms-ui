@@ -1,0 +1,17 @@
+extend type LeaveBalance {
+  releaseBlockedReason: String
+}
+extend type Query {
+  compOffAutoReviews(offset: Int! = 0): JSON!
+}
+extend type Mutation {
+  retainReviewedCompOffCredit(
+    sourceId: ID!
+    expectedVersion: Int!
+    expectedSnapshot: JSON!
+    reason: String!
+  ): Boolean!
+}
+extend input UpsertLeaveTypeInput {
+  code: String
+}

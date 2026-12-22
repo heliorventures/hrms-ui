@@ -69,6 +69,10 @@ function Get-EditArguments([string]$Operation) {
         description = 'Short description'
         keywords = 'Search keywords, separated by commas'
         poster = 'Optional poster file path (PNG, JPG or WebP; blank generates a poster)'
+        captions = 'Matching WebVTT captions file path (required for a new or replaced MP4)'
+        'task-id' = 'Stable training task ID (blank uses existing/video ID)'
+        'source-run' = 'Recording run or reviewed source reference'
+        'recorded-at' = 'Recording date/time with timezone (ISO 8601)'
     }
     foreach ($field in $questions.Keys) {
         $value = (Read-Host $questions[$field]).Trim()

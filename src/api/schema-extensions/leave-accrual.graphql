@@ -1,0 +1,38 @@
+type LeaveAccrualOutcome {
+  employeeId: ID!
+  balancesUpdated: Int!
+  review: String
+}
+extend type LeaveBalance {
+  releaseBlockedReason: String
+}
+extend type Mutation {
+  activateHalfDayLeaveSummary(
+    employeeId: ID!
+    leaveTypeId: ID!
+    year: Int!
+    requestId: ID!
+    reason: String!
+    reviewed: JSON!
+  ): Boolean!
+  provisionLeaveBalancesPage(year: Int!, after: ID): [LeaveAccrualOutcome!]!
+  enrollLeaveAccrualBaseline(
+    employeeId: ID!
+    leaveTypeId: ID!
+    year: Int!
+    through: NaiveDate
+    priorCarry: String!
+    reason: String!
+    reviewed: JSON!
+  ): Boolean!
+  reconcileLeaveAccrual(
+    employeeId: ID!
+    leaveTypeId: ID!
+    year: Int!
+    reason: String!
+    reviewed: JSON!
+  ): String!
+}
+extend type Query {
+  leaveAccrualPreview(employeeId: ID!, leaveTypeId: ID!, year: Int!): JSON!
+}

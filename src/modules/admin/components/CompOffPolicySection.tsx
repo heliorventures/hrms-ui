@@ -22,6 +22,7 @@ import {
 } from '../compOffPolicyForm';
 
 import ApprovedCompOffLeaveSection from './ApprovedCompOffLeaveSection';
+import AutoCompOffReviewSection from './AutoCompOffReviewSection';
 import CompOffPolicyModal from './CompOffPolicyModal';
 
 const PolicyTable = ({
@@ -39,6 +40,7 @@ const PolicyTable = ({
         <tr className="border-b border-line text-content-secondary">
           <th className="py-2">Applies to</th>
           <th>Status</th>
+          <th>Earning approval</th>
           <th>Validity</th>
           <th>Monthly / yearly / unused</th>
           <th className="text-right">Action</th>
@@ -54,6 +56,11 @@ const PolicyTable = ({
               <Badge size="sm" variant={policy.enabled ? 'success' : 'neutral'}>
                 {policy.enabled ? 'Enabled' : 'Disabled'}
               </Badge>
+            </td>
+            <td>
+              {policy.earningApprovalMode === 'DISCOVER_THEN_HR_APPROVE'
+                ? 'HR approval'
+                : 'Automatic credit'}
             </td>
             <td>{policy.validityDays} days</td>
             <td>
@@ -100,7 +107,7 @@ const PolicySettings = () => {
       </div>
       {board.loading && (
         <p role="status" className="text-sm text-content-secondary">
-          Loading policies…
+          Loading policiesâ€¦
         </p>
       )}
       {board.error && !form && (
@@ -108,11 +115,9 @@ const PolicySettings = () => {
           variant={'error'}
           messageKey={board.error}
           action={
-            <>
-              <Button size="sm" variant="outline" onClick={board.reload}>
-                Retry
-              </Button>
-            </>
+            <Button size="sm" variant="outline" onClick={board.reload}>
+              Retry
+            </Button>
           }
         >
           {board.error}
@@ -146,6 +151,7 @@ const CompOffPolicySection = () => {
   return (
     <div key={owner} className="space-y-4">
       <PolicySettings />
+      <AutoCompOffReviewSection />
       <ApprovedCompOffLeaveSection />
     </div>
   );

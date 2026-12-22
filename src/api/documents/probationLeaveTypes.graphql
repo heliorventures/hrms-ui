@@ -1,0 +1,1 @@
+query ProbationLeaveTypes { leaveTypes(limit: 200) { id name } }

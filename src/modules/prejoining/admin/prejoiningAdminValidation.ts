@@ -34,7 +34,6 @@ export function validateConfig(config: PrejoiningConfig): string | null {
 }
 
 export function validateConfirmJoined(draft: ConfirmJoinedDraft): string | null {
-  if (!draft.employeeCode.trim()) return 'Employee code is required.';
   if (!draft.dateOfJoining) return 'Date of joining is required.';
   if (!draft.username.trim()) return 'Username is required.';
   if (draft.initialPassword.length < 8) return 'Initial password must be at least 8 characters.';

@@ -15,7 +15,9 @@ import { graphQlUserMessage } from '../../utils/graphqlUserMessage';
 import { employeeManagerName } from '../organization/employeeManagerPresentation';
 
 import CreateEmployeeModal from './components/CreateEmployeeModal';
+import EmployeeCodePolicyPanel from './components/EmployeeCodePolicyPanel';
 import EditEmployeeModal, { type EditEmployeeRow } from './components/EditEmployeeModal';
+import EmployeeExportButton from './components/EmployeeExportButton';
 
 interface EmployeeRow {
   id: string;
@@ -193,6 +195,7 @@ const AdminEmployeesPage = () => {
         title="Employee Management"
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <EmployeeExportButton />
             <Button data-tour-anchor="employees.add-trigger" onClick={() => setCreateOpen(true)}>
               Add Employee
             </Button>
@@ -208,6 +211,7 @@ const AdminEmployeesPage = () => {
         </>
       )}
 
+      <EmployeeCodePolicyPanel />
       <Card>
         {loading ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">Loading Employees...</p>
@@ -224,7 +228,7 @@ const AdminEmployeesPage = () => {
         <Card title="Admin Notes">
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Add and edit employees with their organization assignments and reporting manager.
-            Employee code and date of joining are fixed after creation.
+            Employee codes stay fixed after creation. Joining date corrections follow company lifecycle controls.
           </p>
         </Card>
       </PageInformation>

@@ -1,5 +1,5 @@
 import type { EmployeePickRow } from '../../components/common/EmployeeSearchSelect';
-import type { CompOffPolicy } from '../leave/compOffDocuments';
+import type { CompOffEarningMode, CompOffPolicy } from '../leave/compOffDocuments';
 
 export interface CompOffSettings {
   compOffPolicies: CompOffPolicy[];
@@ -13,6 +13,7 @@ export interface CompOffPolicyForm {
   scope: 'TENANT' | 'DESIGNATION' | 'EMPLOYEE';
   scopeId: string;
   enabled: boolean;
+  earningApprovalMode: CompOffEarningMode;
   validityDays: string;
   claimDeadlineDays: string;
   monthly: string;
@@ -25,6 +26,7 @@ export const emptyCompOffPolicy: CompOffPolicyForm = {
   scope: 'TENANT',
   scopeId: '',
   enabled: false,
+  earningApprovalMode: 'DISCOVER_THEN_HR_APPROVE',
   validityDays: '',
   claimDeadlineDays: '',
   monthly: '',
@@ -42,6 +44,7 @@ export const formFromCompOffPolicy = (policy: CompOffPolicy): CompOffPolicyForm 
   scope: scopeForPolicy(policy),
   scopeId: policy.employeeId ?? policy.designationId ?? '',
   enabled: policy.enabled,
+  earningApprovalMode: policy.earningApprovalMode ?? 'AUTO_CREDIT',
   validityDays: String(policy.validityDays),
   claimDeadlineDays: String(policy.claimDeadlineDays),
   monthly: policy.monthlyEarningLimit ?? '',
@@ -54,6 +57,7 @@ export const compOffPolicyInput = (form: CompOffPolicyForm) => ({
   employeeId: form.scope === 'EMPLOYEE' ? form.scopeId : null,
   designationId: form.scope === 'DESIGNATION' ? form.scopeId : null,
   enabled: form.enabled,
+  earningApprovalMode: form.earningApprovalMode,
   validityDays: Number(form.validityDays),
   claimDeadlineDays: Number(form.claimDeadlineDays),
   monthlyEarningLimit: form.monthly || null,

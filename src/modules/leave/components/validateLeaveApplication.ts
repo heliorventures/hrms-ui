@@ -108,17 +108,27 @@ function validateLeaveRange(
   }
   return null;
 }
-function validateLeaveBalance(
-  { consumesLeaveBalance, balanceForType, policyForType }: LeaveValidationInput,
-  reqDays: number
-): LeaveFieldFailure {
-  if (consumesLeaveBalance && !balanceForType) {
+function validateLeaveProvisioning({
+  consumesLeaveBalance,
+  balanceForType,
+}: LeaveValidationInput): LeaveFieldFailure {
+  if (!consumesLeaveBalance) return null;
+  if (balanceForType?.releaseBlockedReason) {
+    return { field: 'leaveTypeId', message: balanceForType.releaseBlockedReason };
+  }
+  if (!balanceForType) {
     return {
       field: 'leaveTypeId',
       message:
         'This leave type is not provisioned for your employee record. Ask HR to provision balances first.',
     };
   }
+  return null;
+}
+function validateLeaveBalance(input: LeaveValidationInput, reqDays: number): LeaveFieldFailure {
+  const provisioningError = validateLeaveProvisioning(input);
+  if (provisioningError) return provisioningError;
+  const { consumesLeaveBalance, balanceForType, policyForType } = input;
   const availableDays = Number(balanceForType?.balanceDays ?? 0);
   if (consumesLeaveBalance && Number.isFinite(availableDays) && availableDays < reqDays) {
     return {

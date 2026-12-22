@@ -10,12 +10,14 @@ describe('workflow setup choices', () => {
       'Expenses',
       'Travel',
       'Timesheets',
+      'Probation',
     ]);
     expect(workflowType('LOAN_REQUEST')?.permission).toBe('loan:approve');
     expect(workflowType('EXPENSE')?.permission).toBe('expense:approve');
     expect(workflowType('TRAVEL_REQUEST')?.permission).toBe('travel:approve');
     expect(workflowType('LEAVE_REQUEST')?.permission).toBe('leave:approve');
     expect(workflowType('TIMESHEET_WEEK_BATCH')?.permission).toBe('timesheet:approve');
+    expect(workflowType('PROBATION_CONFIRMATION')?.permission).toBe('employee:probation_hr');
     expect(workflowType('typo')).toBeUndefined();
   });
   it('explains approvers without exposing runtime codes', () => {

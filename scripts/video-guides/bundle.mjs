@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { parseVideoGuideCatalog } from '../../src/modules/video-guides/catalog.mjs';
 
 import { ffmpegPath, hashFile, probeMp4 } from './media.mjs';
+import { verifyCaptionAsset } from './caption-assets.mjs';
 
 export async function buildBundle(root) {
   const catalogPath = path.join(root, 'public/video-guides/catalog.json');
@@ -13,6 +14,8 @@ export async function buildBundle(root) {
   if (!catalog.videos.length) throw new Error('Add at least one video before uploading.');
   const ffmpeg = ffmpegPath(root);
   for (const video of catalog.videos) {
+    if (!video.captionSrc || !video.contentVersion) throw new Error(`Captioned content version required: ${video.id}`);
+    verifyCaptionAsset(await readFile(path.join(root, 'public', video.captionSrc), 'utf8'), video.transcript, video.durationSeconds);
     const duration = probeMp4(path.join(root, 'public', video.src), ffmpeg);
     if (Math.abs(duration - video.durationSeconds) > 0.02) {
       throw new Error(
@@ -28,7 +31,7 @@ export async function buildBundle(root) {
   try {
     await copyFile(catalogPath, path.join(stage, 'catalog.json'));
     const files = [
-      ...new Set(catalog.videos.flatMap((video) => [video.src, video.poster].filter(Boolean))),
+      ...new Set(catalog.videos.flatMap((video) => [video.src, video.poster, video.captionSrc].filter(Boolean))),
     ];
     const assets = [];
     for (const url of files) {

@@ -1,4 +1,4 @@
-import { Calendar, Building2, User } from 'lucide-react';
+import { Calendar, Building2, Mail, User } from 'lucide-react';
 
 import type { EmployeeProfileModel } from '../types';
 import { EmploymentStatusBadge } from './StatusBadge';
@@ -38,6 +38,15 @@ export function SidebarProfile({ model }: SidebarProfileProps) {
       </div>
 
       <ul className="mt-6 space-y-3 border-t border-slate-100 pt-4 text-left text-sm dark:border-slate-800">
+        <li className="flex min-w-0 gap-2">
+          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Work email</p>
+            <p className="break-words text-slate-800 dark:text-slate-200">
+              {core.linkedUserEmail?.trim() || 'Not available'}
+            </p>
+          </div>
+        </li>
         <li className="flex gap-2">
           <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
           <div>
@@ -57,7 +66,9 @@ export function SidebarProfile({ model }: SidebarProfileProps) {
         <li className="flex gap-2">
           <User className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Employee code</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+              Employee code
+            </p>
             <p className="font-mono text-xs text-slate-800 dark:text-slate-200">
               {core.employeeCode}
             </p>

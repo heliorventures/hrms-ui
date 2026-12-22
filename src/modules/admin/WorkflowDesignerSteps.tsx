@@ -1,5 +1,3 @@
-import { approverLabel } from './workflowSetup';
-import { useEffect, useMemo, useState } from 'react';
 import type { DragEndEvent } from '@dnd-kit/core';
 import {
   DndContext,
@@ -17,7 +15,12 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useEffect, useMemo, useState } from 'react';
+
 import type { AdminWorkflowsStepsDataQuery } from '../../api/graphql/graphql';
+
+import { probationStageLabel } from './probationWorkflowSetup';
+import { approverLabel } from './workflowSetup';
 
 type WorkflowWithStepsRow = NonNullable<
   NonNullable<AdminWorkflowsStepsDataQuery['workflowsWithSteps']>[number]
@@ -32,6 +35,21 @@ type Props = {
   delStepBusy: string | null;
   onDeleteStep: (stepId: string) => void;
 };
+
+const StepMetadata = ({ step }: { step: WorkflowStepLite }) => (
+  <>
+    {step.approverType ? (
+      <span className="text-slate-500">
+        {' '}
+        · {probationStageLabel(step) ?? approverLabel(step.approverType)}
+      </span>
+    ) : null}
+    {typeof step.slaHours === 'number' ? (
+      <span className="text-slate-500"> · SLA {step.slaHours}h</span>
+    ) : null}
+    {step.canSkip ? <span className="text-amber-600"> · can skip</span> : null}
+  </>
+);
 
 const SortableRow = ({
   step,
@@ -78,13 +96,7 @@ const SortableRow = ({
       </button>
       <span className="min-w-0 flex-1 text-slate-700 dark:text-slate-200">
         <span className="font-medium">{step.sequenceOrder}.</span> {step.stepName}
-        {step.approverType ? (
-          <span className="text-slate-500"> · {approverLabel(step.approverType)}</span>
-        ) : null}
-        {step.slaHours != null ? (
-          <span className="text-slate-500"> · SLA {step.slaHours}h</span>
-        ) : null}
-        {step.canSkip ? <span className="text-amber-600"> · can skip</span> : null}
+        <StepMetadata step={step} />
       </span>
       <button
         type="button"
@@ -112,7 +124,7 @@ const WorkflowDesignerSteps = ({
   onDeleteStep,
 }: Props) => {
   const sortedSteps = useMemo(
-    () => [...steps].sort((a, b) => (a.sequenceOrder ?? 0) - (b.sequenceOrder ?? 0)),
+    () => [...steps].sort((a, b) => a.sequenceOrder - b.sequenceOrder),
     [steps]
   );
 

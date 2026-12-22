@@ -7,6 +7,7 @@ import FeedbackToast from '../../../components/common/FeedbackToast';
 import Modal from '../../../components/common/Modal';
 import Textarea from '../../../components/common/Textarea';
 import { useAuth } from '../../../contexts/AuthContext';
+import { formatDayQuantity } from '../../../utils/dayQuantity';
 import {
   CompOffApprovalDocument,
   DecideCompOffDocument,
@@ -59,7 +60,8 @@ const RejectCredit = ({
         }}
       >
         <p className="text-sm">
-          {claim.employeeName} · {claim.workedDate} · {claim.units} day
+          {claim.employeeName} · {claim.workedDate} · Credit (days):{' '}
+          {formatDayQuantity(claim.units)}
         </p>
         <Textarea
           label="Reason for rejection"
@@ -98,7 +100,7 @@ const QueueTable = ({
         <tr className="border-b border-line text-content-secondary">
           <th className="py-2">Employee</th>
           <th>Date worked</th>
-          <th>Credit</th>
+          <th>Credit (days)</th>
           <th>Work / reason</th>
           <th className="text-right">Review</th>
         </tr>
@@ -111,7 +113,7 @@ const QueueTable = ({
               <p className="text-xs text-content-secondary">{row.employeeCode}</p>
             </td>
             <td>{row.workedDate}</td>
-            <td>{row.units} day</td>
+            <td>{formatDayQuantity(row.units)}</td>
             <td className="max-w-xs whitespace-normal py-2 pr-3">
               {row.reason || 'No reason supplied'}
             </td>

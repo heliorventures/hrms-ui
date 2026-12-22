@@ -10,6 +10,7 @@ import { usePageTabs } from '../../hooks/usePageTabs';
 import ApproveExpenseModal from './components/ApproveExpenseModal';
 import ExpenseCategoryGrid from './components/ExpenseCategoryGrid';
 import ExpenseClaimsTable from './components/ExpenseClaimsTable';
+import { ExpenseTaxReview } from './components/ExpenseTaxReview';
 import ExpenseNotice from './components/ExpenseNotice';
 import ExpensesHeader from './components/ExpensesHeader';
 import PaymentReferenceModal from './components/PaymentReferenceModal';
@@ -39,6 +40,8 @@ const ExpensesPage = () => {
   const canApproveTravel = permissions.canCapability('action.travel.approve');
   const canManageExpense = permissions.canCapability('action.expense.manage');
   const canMarkPayment = permissions.canCapability('action.expense.pay');
+  const canTaxReview = permissions.canScopedPermission(PERMISSIONS.expenseTaxReview, ['ALL']);
+  const canTaxConfigure = permissions.canScopedPermission(PERMISSIONS.expenseTaxConfigure, ['ALL']);
   const canAccessExpenses =
     permissions.canScopedPermission(PERMISSIONS.expenseRead) ||
     canSubmitExpense ||
@@ -97,10 +100,11 @@ const ExpensesPage = () => {
   ];
   const { tab, setTab } = usePageTabs(tabs);
 
-  if (!canAccessExpenses && !canAccessTravel) return null;
+  if (!canAccessExpenses && !canAccessTravel && !canTaxReview && !canTaxConfigure) return null;
 
   return (
     <div className="space-y-4">
+      {(canTaxReview || canTaxConfigure) && <ExpenseTaxReview key={ownerKey} canReview={canTaxReview} canConfigure={canTaxConfigure} />}
       <div data-tour-anchor="expenses.sections">
         <PageTabs tabs={tabs} value={tab} onValueChange={setTab} />
       </div>
@@ -150,9 +154,9 @@ const ExpensesPage = () => {
             if (actions.busyKey) return;
             setPaymentTarget(null);
           }}
-          onConfirm={(paymentReference) => {
+          onConfirm={(paymentReference, evidence) => {
             if (!paymentTarget) return;
-            void actions.markExpensePaid(paymentTarget.id, paymentReference).then((saved) => {
+            void actions.markExpensePaid(paymentTarget.id, paymentReference, evidence).then((saved) => {
               if (saved) setPaymentTarget(null);
             });
           }}

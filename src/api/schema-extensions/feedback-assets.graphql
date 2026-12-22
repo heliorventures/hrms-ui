@@ -1,0 +1,25 @@
+extend type Asset {
+  configurationDetails: String
+}
+extend type AssetAssignment {
+  acceptedAt: DateTime
+  acceptedByEmployeeId: ID
+}
+extend input UpsertAssetInput {
+  configurationDetails: String
+}
+extend input UpsertAssetCategoryInput {
+  code: String
+}
+extend type Query {
+  assetAllocationsPage(
+    page: PageInput
+    search: String
+    employeeId: ID
+    status: String
+    selfOnly: Boolean! = false
+  ): AssetAllocationPage!
+}
+extend type Mutation {
+  acceptAssetAllocation(allocationId: ID!): AssetAssignment!
+}

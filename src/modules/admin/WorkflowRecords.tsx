@@ -4,6 +4,7 @@ import type {
 } from '../../api/graphql/graphql';
 import Card from '../../components/common/Card';
 
+import { probationSetupStatus } from './probationWorkflowSetup';
 import WorkflowDesignerSteps from './WorkflowDesignerSteps';
 import { workflowType } from './workflowSetup';
 
@@ -37,6 +38,9 @@ const Definitions = ({
               {workflowType(row.workflow.entityType)?.label ?? 'Needs setup review'} ·{' '}
               {row.workflow.isActive ? 'active' : 'inactive'}
             </p>
+            {row.workflow.entityType === 'PROBATION_CONFIRMATION' ? (
+              <p>{probationSetupStatus(row.steps)}</p>
+            ) : null}
             {row.steps.length > 0 ? (
               <WorkflowDesignerSteps
                 workflowId={row.workflow.id}

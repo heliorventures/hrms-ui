@@ -18,7 +18,12 @@ const WORKSPACES: Partial<Record<NavigationSectionKey, readonly WorkspaceDefinit
   people: [
     {
       label: 'Employees',
-      paths: ['/organization/employees', '/admin/employees', '/organization/profile-reviews'],
+      paths: [
+        '/organization/employees',
+        '/admin/employees',
+        '/organization/profile-reviews',
+        '/probation/reviews',
+      ],
     },
     { label: 'Organization', paths: ['/organization/org-chart', '/organization/documents'] },
     { label: 'Reports', paths: [reports('people')] },

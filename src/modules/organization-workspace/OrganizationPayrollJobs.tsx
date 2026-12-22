@@ -31,7 +31,7 @@ const PayrollJobDetails = ({
     () => readHrResource(scope, OrganizationOperation.PayrollJobDetail, id, sourceVersion(selected))
   );
   const cancel = async () => {
-    if (!scope.company || !query.data) return;
+    if (!scope.company?.capabilities.includes('payroll:manage') || !query.data) return;
     await scope.commands.submit(
       scope.organization.id,
       scope.company.name,
@@ -63,11 +63,12 @@ const PayrollJobDetails = ({
               { key: 'failure_code', label: 'Failure reason' },
             ]}
           />
-          {query.data.record.state === 'QUEUED' ? (
+          {query.data.record.state === 'QUEUED' &&
+          scope.company?.capabilities.includes('payroll:manage') ? (
             <ConfirmOrganizationAction
               label="Cancel queued payroll job"
               description="The source cancels this payroll job only before execution begins. Refresh to confirm its final processing state."
-              busy={scope.company ? resourcePending(scope, scope.company.membershipId, id) : true}
+              busy={resourcePending(scope, scope.company.membershipId, id)}
               onConfirm={() => {
                 void cancel();
               }}

@@ -49,6 +49,7 @@ beforeEach(() => {
       departments: [],
       designations: [],
       employees: [],
+      employeeDepartmentReferences: { nodes: [], hasMore: false, nextCursor: null },
     })
   );
 });
@@ -58,10 +59,11 @@ afterEach(() => {
 });
 
 describe('EditEmployeeModal identity corrections', () => {
-  it('edits and saves employee code and joining date against the same internal employee ID', async () => {
+  it('preserves the read-only employee code while saving a joining-date correction', async () => {
     render(<EditEmployeeModal {...props} />);
 
     expect(codeInput().disabled).toBe(false);
+    expect(codeInput().readOnly).toBe(true);
     expect(joiningInput().disabled).toBe(false);
     expect(codeInput().required).toBe(true);
     expect(joiningInput().required).toBe(true);
@@ -80,35 +82,32 @@ describe('EditEmployeeModal identity corrections', () => {
     expect(update?.[1]).toMatchObject({
       input: {
         id: employee.id,
-        employeeCode: 'EMP-002',
         dateOfJoining: '2026-02-15',
       },
     });
+    expect(
+      (update?.[1] as { input: { employeeCode?: string } }).input.employeeCode
+    ).toBeUndefined();
     expect(props.onClose).toHaveBeenCalledOnce();
   });
 
-  it.each([
-    { code: '   ', date: '2026-01-01', message: 'Employee code is required.' },
-    {
-      code: 'X'.repeat(51),
-      date: '2026-01-01',
-      message: 'Employee code must be at most 50 characters.',
-    },
-    { code: 'EMP-001', date: '', message: 'Date of joining is required.' },
-  ])('rejects empty identity fields before saving: $message', async ({ code, date, message }) => {
-    render(<EditEmployeeModal {...props} />);
-    fireEvent.change(codeInput(), { target: { value: code } });
-    fireEvent.change(joiningInput(), { target: { value: date } });
-    submit();
+  it.each([{ code: 'EMP-001', date: '', message: 'Date of joining is required.' }])(
+    'rejects empty identity fields before saving: $message',
+    async ({ code, date, message }) => {
+      render(<EditEmployeeModal {...props} />);
+      fireEvent.change(codeInput(), { target: { value: code } });
+      fireEvent.change(joiningInput(), { target: { value: date } });
+      submit();
 
-    expect(await screen.findByText(message)).toBeTruthy();
-    expect(
-      graphClient.request.mock.calls.some(([document]) =>
-        graphqlDocumentSource(document).includes('mutation UpdateEmployee(')
-      )
-    ).toBe(false);
-    expect(props.onClose).not.toHaveBeenCalled();
-  });
+      expect(await screen.findByText(message)).toBeTruthy();
+      expect(
+        graphClient.request.mock.calls.some(([document]) =>
+          graphqlDocumentSource(document).includes('mutation UpdateEmployee(')
+        )
+      ).toBe(false);
+      expect(props.onClose).not.toHaveBeenCalled();
+    }
+  );
 
   it('retains corrections after a duplicate code error and permits a successful retry', async () => {
     let updates = 0;
@@ -123,7 +122,12 @@ describe('EditEmployeeModal identity corrections', () => {
           );
         }
       }
-      return Promise.resolve({ departments: [], designations: [], employees: [] });
+      return Promise.resolve({
+        departments: [],
+        designations: [],
+        employees: [],
+        employeeDepartmentReferences: { nodes: [], hasMore: false, nextCursor: null },
+      });
     });
     render(<EditEmployeeModal {...props} />);
     fireEvent.change(codeInput(), { target: { value: 'EMP-002' } });
@@ -135,7 +139,7 @@ describe('EditEmployeeModal identity corrections', () => {
         'An employee already uses this employee code. Choose a different code.'
       )
     ).toBeTruthy();
-    expect(codeInput().value).toBe('EMP-002');
+    expect(codeInput().value).toBe(employee.employeeCode);
     expect(joiningInput().value).toBe('2026-02-15');
     expect(props.onClose).not.toHaveBeenCalled();
 

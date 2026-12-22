@@ -16,7 +16,6 @@ export function validMoney(value: string): boolean {
 
 export const defaultComponentForm: ComponentForm = {
   name: '',
-  code: '',
   componentType: 'EARNING',
   isTaxable: true,
   isFixed: true,

@@ -10,12 +10,12 @@ export type AssetCategoryRow = AssetCategoriesPageQuery['assetCategoriesPage']['
 export type AssetRow = AssetInventoryPageQuery['assetInventoryPage']['rows'][number];
 export type AssetAssignmentRow = AssetAllocationsPageQuery['assetAllocationsPage']['rows'][number];
 export type AssetPageInfo = AssetInventoryPageQuery['assetInventoryPage']['pageInfo'];
-export type EmployeeOption = AssetEmployeeOptionsPageQuery['assetEmployeeOptionsPage']['rows'][number];
+export type EmployeeOption =
+  AssetEmployeeOptionsPageQuery['assetEmployeeOptionsPage']['rows'][number];
 export type LocationOption = AssetLocationOptionsQuery['assetLocationOptions'][number];
 
 export interface AssetCategoryFormValues {
   name: string;
-  code: string;
 }
 
 export interface AssetFormValues {
@@ -26,6 +26,7 @@ export interface AssetFormValues {
   purchaseValue: string;
   purchaseDate: string;
   locationId: string;
+  configurationDetails: string;
 }
 
 export interface AssetAssignmentFormValues {

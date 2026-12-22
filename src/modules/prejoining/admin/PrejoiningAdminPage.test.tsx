@@ -8,9 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { graphqlDocumentSource } from '../../../testUtils/graphqlDocumentSource';
 
 import PrejoiningAdminPage from './PrejoiningAdminPage';
+import { candidate } from './prejoiningAdminTestFixture';
 
 const state = vi.hoisted(() => ({
-  request: vi.fn<[unknown, Record<string, unknown>?], Promise<unknown>>(),
+  request: vi.fn<(document: unknown, variables?: Record<string, unknown>) => Promise<unknown>>(),
   tenantId: 'tenant-a',
   permissions: new Set<string>([
     'prejoining:manage',
@@ -18,12 +19,12 @@ const state = vi.hoisted(() => ({
     'employee:write',
     'role:manage',
   ]),
-  scopes: {
-    'prejoining:manage': 'ALL',
-    'prejoining:review': 'ALL',
-    'employee:write': 'ALL',
-    'role:manage': 'ALL',
-  } as Record<string, string>,
+  scopes: Object.fromEntries<string>([
+    ['prejoining:manage', 'ALL'],
+    ['prejoining:review', 'ALL'],
+    ['employee:write', 'ALL'],
+    ['role:manage', 'ALL'],
+  ]),
 }));
 
 vi.mock('../../../hooks/useGraphClient', () => ({ useGraphClient: () => state }));
@@ -40,37 +41,6 @@ vi.mock('../../../contexts/AuthContext', () => ({
 vi.mock('../../../contexts/TenantContext', () => ({
   useTenant: () => ({ currentTenant: { id: state.tenantId } }),
 }));
-
-const candidate = {
-  id: 'candidate-1',
-  email: 'alex@example.com',
-  status: 'SUBMITTED',
-  revision: 2,
-  config: {
-    expiryHours: 48,
-    fields: [
-      { key: 'firstName', label: 'First name', required: true },
-      { key: 'lastName', label: 'Last name', required: true },
-      { key: 'email', label: 'Email', required: true },
-    ],
-    documents: [{ id: 'req-1', documentTypeId: 'type-1', label: 'Identity proof', required: true }],
-  },
-  answers: { firstName: 'Alex', lastName: 'Morgan', email: 'alex@example.com' },
-  feedback: null,
-  documents: [
-    {
-      id: 'doc-1',
-      requirementId: 'req-1',
-      filename: 'identity.pdf',
-      mimeType: 'application/pdf',
-      sizeBytes: 1200,
-    },
-  ],
-  expiresAt: '2026-09-10T00:00:00Z',
-  employeeId: null,
-  createdAt: '2026-09-08T00:00:00Z',
-  updatedAt: '2026-09-08T01:00:00Z',
-};
 
 function installResponses() {
   state.request.mockImplementation((document: unknown) => {
@@ -232,7 +202,7 @@ describe('PrejoiningAdminPage', () => {
       if (!savedConfig || typeof savedConfig !== 'object' || !('fields' in savedConfig)) {
         throw new Error('Saved configuration has no fields');
       }
-      const { fields } = savedConfig as { fields: unknown };
+      const { fields } = savedConfig;
       if (!Array.isArray(fields)) throw new Error('Saved fields are not an array');
       const typedFields: unknown[] = fields;
       expect(
@@ -312,7 +282,7 @@ describe('PrejoiningAdminPage loading ownership', () => {
   });
 });
 
-describe('PrejoiningAdminPage ownership and conversion', () => {
+describe('PrejoiningAdminPage conversion', () => {
   it('requires separate approval before showing conversion and validates employee login fields', async () => {
     render(<PrejoiningAdminPage />);
     const user = userEvent.setup();
@@ -323,19 +293,44 @@ describe('PrejoiningAdminPage ownership and conversion', () => {
     await user.click(await screen.findByRole('button', { name: 'Confirm joined' }));
     const dialog = await screen.findByRole('dialog', { name: 'Confirm joined' });
     expect(dialog.className).toContain('max-w-2xl');
-    const fieldsGrid = within(dialog).getByLabelText('Employee code').closest('.grid');
+    expect(within(dialog).queryByLabelText('Employee code')).toBeNull();
+    expect(within(dialog).getByText(/employee code will be allocated automatically/i)).toBeTruthy();
+    const fieldsGrid = within(dialog).getByLabelText('Date of joining').closest('.grid');
     expect(fieldsGrid?.className).toContain('min-w-0');
     expect(within(dialog).getByLabelText('Designation').className).toContain('w-full');
     expect(within(dialog).getByLabelText('Username').className).toContain('w-full');
     await user.click(within(dialog).getByRole('button', { name: 'Create employee and login' }));
-    expect(await within(dialog).findByText(/employee code is required/i)).toBeTruthy();
+    expect(await within(dialog).findByText(/date of joining is required/i)).toBeTruthy();
+    await user.type(within(dialog).getByLabelText('Date of joining'), '2026-12-19');
+    await user.type(within(dialog).getByLabelText('Initial password'), 'Secret123');
+    await user.type(within(dialog).getByLabelText('Confirm password'), 'Secret123');
+    await user.click(within(dialog).getByRole('button', { name: 'Create employee and login' }));
+    expect(await within(dialog).findByText(/select at least one existing role/i)).toBeTruthy();
     expect(
       state.request.mock.calls.some(([document]) =>
         graphqlDocumentSource(document).includes('PrejoiningConfirmJoinedAdmin')
       )
     ).toBe(false);
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Employee' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Create employee and login' }));
+    await waitFor(() => {
+      const call = state.request.mock.calls.find(([document]) =>
+        graphqlDocumentSource(document).includes('PrejoiningConfirmJoinedAdmin')
+      );
+      expect(call?.[1]).toMatchObject({
+        input: {
+          candidateId: 'candidate-1',
+          revision: 3,
+          employeeCode: '',
+          dateOfJoining: '2026-12-19',
+          roleIds: ['role-1'],
+        },
+      });
+    });
   });
+});
 
+describe('PrejoiningAdminPage ownership across candidates', () => {
   it('ignores a completed request after the tenant owner changes', async () => {
     let resolveList: ((value: unknown) => void) | undefined;
     state.request.mockImplementation((document: unknown) => {
@@ -394,20 +389,20 @@ describe('PrejoiningAdminPage ownership and conversion', () => {
     await user.click(await screen.findByRole('tab', { name: 'Candidates' }));
     await user.click(await screen.findByRole('button', { name: /review alex@example.com/i }));
     await user.click(await screen.findByRole('button', { name: 'Confirm joined' }));
-    await user.type(await screen.findByLabelText('Employee code'), 'EMP-001');
+    await user.type(await screen.findByLabelText('Date of joining'), '2026-12-19');
     await user.type(screen.getByLabelText('Initial password'), 'Secret123');
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await user.click(screen.getByLabelText('Close modal'));
     await user.click(screen.getByRole('button', { name: /review sam@example.com/i }));
     await user.click(await screen.findByRole('button', { name: 'Confirm joined' }));
-    const employeeCode = await screen.findByLabelText('Employee code');
+    const dateOfJoining = await screen.findByLabelText('Date of joining');
     const initialPassword = screen.getByLabelText('Initial password');
     const username = screen.getByLabelText('Username');
-    if (!(employeeCode instanceof HTMLInputElement))
-      throw new Error('Employee code is not an input');
+    if (!(dateOfJoining instanceof HTMLInputElement))
+      throw new Error('Joining date is not an input');
     if (!(initialPassword instanceof HTMLInputElement)) throw new Error('Password is not an input');
     if (!(username instanceof HTMLInputElement)) throw new Error('Username is not an input');
-    expect(employeeCode.value).toBe('');
+    expect(dateOfJoining.value).toBe('');
     expect(initialPassword.value).toBe('');
     expect(username.value).toBe('sam@example.com');
   });

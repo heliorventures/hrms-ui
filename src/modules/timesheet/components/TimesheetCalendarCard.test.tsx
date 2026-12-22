@@ -14,6 +14,7 @@ describe('TimesheetCalendarCard', () => {
     const onDelete = vi.fn();
     render(
       <TimesheetCalendarCard
+        taskNames={{ HRMS: { Planning: 'Sprint Planning' } }}
         calendarWeeks={[
           [
             { iso: '2026-09-07', inPrimaryRange: true },
@@ -63,7 +64,7 @@ describe('TimesheetCalendarCard', () => {
 
     const agenda = screen.getByRole('list', { name: 'Timesheet agenda' });
     const agendaEdit = within(agenda).getByRole('button', { name: /Edit.*HRMS.*Planning/ });
-    expect(agendaEdit.textContent).toContain('Planning');
+    expect(agendaEdit.textContent).toContain('Sprint Planning');
     expect(
       within(agenda).getByRole('button', { name: /Edit.*HRMS.*Development/ }).textContent
     ).toContain('Development');

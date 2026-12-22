@@ -8,7 +8,8 @@ import { parseArgs } from 'node:util';
 import { parseVideoGuideCatalog } from '../../src/modules/video-guides/catalog.mjs';
 
 import { buildBundle } from './bundle.mjs';
-import { ffmpegPath, makePoster, probeMp4, storeAsset } from './media.mjs';
+import { captionTranscript, verifyCaptionAsset } from './caption-assets.mjs';
+import { ffmpegPath, hashFile, makePoster, probeMp4, storeAsset } from './media.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const catalogPath = path.join(root, 'public/video-guides/catalog.json');
@@ -112,13 +113,17 @@ async function importRecorder(source, catalog) {
   if (!Array.isArray(recording.clips) || !recording.clips.length)
     throw new Error('The recorder catalog contains no clips.');
   for (const clip of recording.clips) {
-    if (!DETAILS[clip.id])
-      throw new Error(`Choose feature metadata manually for unknown recorder clip: ${clip.id}`);
-    for (const name of [clip.file, clip.poster]) {
+    const details = DETAILS[clip.id] ?? [clip.feature, clip.description, clip.keywords];
+    if (typeof details[0] !== 'string' || typeof details[1] !== 'string' || !Array.isArray(details[2]))
+      throw new Error(`Provide feature, description and keywords for recorder clip: ${clip.id}`);
+    for (const name of [clip.file, clip.poster, clip.captionFile]) {
       if (typeof name !== 'string' || path.basename(name) !== name || /[\\/]/.test(name))
         throw new Error('The recorder catalog contains an unsafe media path.');
     }
-    const [feature, description, keywords] = DETAILS[clip.id];
+    const [feature, description, keywords] = details;
+    const captions = await readFile(path.join(path.dirname(sourcePath), clip.captionFile), 'utf8');
+    const transcript = captionTranscript(captions);
+    verifyCaptionAsset(captions, transcript, clip.duration);
     const guide = {
       id: clip.id,
       title: clip.title,
@@ -136,6 +141,13 @@ async function importRecorder(source, catalog) {
             ? 'simulated-gps'
             : 'demo',
       updatedAt: now(),
+      captionSrc: await storeAsset(path.join(path.dirname(sourcePath), clip.captionFile), assetsPath, 'vtt'),
+      transcript,
+      contentVersion: (await hashFile(path.join(path.dirname(sourcePath), clip.file))),
+      taskId: clip.taskId || clip.id,
+      language: 'en',
+      sourceRun: clip.sourceRun,
+      recordedAt: clip.recordedAt,
     };
     const index = catalog.videos.findIndex((video) => video.id === guide.id);
     if (index === -1) catalog.videos.push(guide);
@@ -150,6 +162,7 @@ async function edit(command, options, catalog) {
   if (command === 'replace' && !existing)
     throw new Error('That video ID does not exist. Use add for a new guide.');
   if (!options.file && !existing) throw new Error('A video file is required.');
+  if (options.file && !options.captions) throw new Error('A matching --captions WebVTT file is required for new or replaced video content.');
   const guide = {
     ...existing,
     id: options.id,
@@ -167,6 +180,18 @@ async function edit(command, options, catalog) {
     ...(options.file ? await media(options.file, options.poster) : {}),
   };
   if (!options.file && options.poster) guide.poster = await posterAsset(options.poster);
+  if (options.captions) {
+    const captions = await readFile(path.resolve(options.captions), 'utf8');
+    const transcript = captionTranscript(captions);
+    verifyCaptionAsset(captions, transcript, guide.durationSeconds);
+    guide.captionSrc = await storeAsset(path.resolve(options.captions), assetsPath, 'vtt');
+    guide.transcript = transcript;
+    guide.contentVersion = path.basename(guide.src, '.mp4');
+    guide.taskId = options['task-id'] || existing?.taskId || options.id;
+    guide.language = 'en';
+    guide.sourceRun = options['source-run'] || existing?.sourceRun;
+    guide.recordedAt = options['recorded-at'] || existing?.recordedAt;
+  }
   parseVideoGuideCatalog({ schemaVersion: 1, updatedAt: now(), videos: [guide] });
   if (existing) catalog.videos[catalog.videos.indexOf(existing)] = guide;
   else catalog.videos.push(guide);
@@ -186,6 +211,10 @@ try {
         'description',
         'keywords',
         'disclosure',
+        'captions',
+        'task-id',
+        'source-run',
+        'recorded-at',
       ].map((key) => [key, { type: 'string' }])
     ),
   });

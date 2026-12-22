@@ -10,7 +10,6 @@ import {
   SubmitExpenseDocument,
   type ApproveExpenseMutation,
   type ApproveTravelRequestMutation,
-  type MarkExpensePaymentStatusMutation,
 } from '../../../api/graphql/graphql';
 import { useActionFeedback } from '../../../hooks/useActionFeedback';
 import { useFeedbackState } from '../../../hooks/useFeedbackState';
@@ -141,7 +140,7 @@ export function useExpenseActions({
   }, [approveTarget, canApproveExpense, client, refresh, setNotice, setApproveError]);
 
   const markExpensePaid = useCallback(
-    async (expenseId: string, paymentReference: string) => {
+    async (expenseId: string, paymentReference: string, paymentEvidence: { amount: string; value_date: string; evidence_reference: string }) => {
       if (!canMarkExpensePaid) return false;
       const reference = paymentReference.trim();
       if (!reference) {
@@ -153,13 +152,14 @@ export function useExpenseActions({
       }
       setBusyKey(`${EXPENSE_BUSY_PREFIX.payment}:${expenseId}`);
       try {
-        await client.request<MarkExpensePaymentStatusMutation>(MarkExpensePaymentStatusDocument, {
+        await client.request(MarkExpensePaymentStatusDocument, {
           expenseId,
           paymentStatus: EXPENSE_STATUS.paid,
           paymentReference: reference,
+          paymentEvidence,
         });
         await refresh();
-        setNotice({ variant: 'success', message: 'Payment marked as paid.' });
+        setNotice({ variant: 'success', message: 'Observed payment recorded. The unpaid balance remains open.' });
         return true;
       } catch (err) {
         setNotice({ variant: 'error', message: graphQlUserMessage(err) });

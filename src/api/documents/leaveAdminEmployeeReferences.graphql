@@ -1,0 +1,8 @@
+query LeaveAdminEmployeeReferences($search: String!, $offset: Int!) {
+  leaveAdminEmployeeReferences(search: $search, offset: $offset) {
+    id
+    employeeCode
+    fullName
+    isActive
+  }
+}

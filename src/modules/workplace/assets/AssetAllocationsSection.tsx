@@ -19,6 +19,8 @@ interface AssetAllocationsSectionProps {
   onFilterChange: (filter: PageFilter) => void;
   onAssign: () => void;
   onReturn: (row: AssetAssignmentRow) => void;
+  onAccept: (allocationId: string) => Promise<boolean>;
+  busyAction: string | null;
 }
 
 export default function AssetAllocationsSection(props: AssetAllocationsSectionProps) {
@@ -55,6 +57,12 @@ export default function AssetAllocationsSection(props: AssetAllocationsSectionPr
       : []),
     { key: 'allocatedOn', label: 'Allocated on' },
     {
+      key: 'acceptedAt',
+      label: 'Acceptance',
+      render: (row: AssetAssignmentRow) =>
+        row.acceptedAt ? `Accepted ${row.acceptedAt}` : 'Pending',
+    },
+    {
       key: 'expectedReturnOn',
       label: 'Expected return',
       render: (row: AssetAssignmentRow) => row.expectedReturnOn || '—',
@@ -74,6 +82,24 @@ export default function AssetAllocationsSection(props: AssetAllocationsSectionPr
                 Record return
               </Button>
             ),
+          },
+        ]
+      : []),
+    ...(!props.canReadInventory
+      ? [
+          {
+            key: 'accept',
+            label: 'Acceptance action',
+            render: (row: AssetAssignmentRow) =>
+              row.acceptedAt ? null : (
+                <Button
+                  size="sm"
+                  disabled={props.busyAction === `accept-${row.id}`}
+                  onClick={() => void props.onAccept(row.id)}
+                >
+                  Accept
+                </Button>
+              ),
           },
         ]
       : []),

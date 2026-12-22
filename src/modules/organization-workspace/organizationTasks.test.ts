@@ -12,6 +12,13 @@ const workspace = {
   canPayroll: false,
 };
 
+it('requires explicit payroll read access instead of a legacy manage grant', () => {
+  expect(organizationTasks(workspace, [{ capabilities: ['payroll:manage'] }])).toEqual([]);
+  expect(organizationTasks(workspace, [{ capabilities: ['payroll:read'] }])).toEqual([
+    { value: 'payroll', label: 'Scoped payroll' },
+  ]);
+});
+
 it('does not turn organization metadata administration into employee or payroll access', () => {
   expect(
     organizationTasks({ ...workspace, canManage: true }, [
@@ -44,7 +51,7 @@ it('opens company tasks from explicit capabilities when workspace metadata flags
           'role:manage',
           'workflow:manage',
           'onboarding:manage',
-          'payroll:manage',
+          'payroll:read',
           'analytics:read',
           'history:read',
         ],

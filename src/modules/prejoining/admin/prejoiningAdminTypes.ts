@@ -1,10 +1,5 @@
 export type PrejoiningStatus =
-  | 'DRAFT'
-  | 'SUBMITTED'
-  | 'CHANGES_REQUESTED'
-  | 'APPROVED'
-  | 'JOINED'
-  | 'CANCELLED';
+  'DRAFT' | 'SUBMITTED' | 'CHANGES_REQUESTED' | 'APPROVED' | 'JOINED' | 'CANCELLED';
 
 export interface PrejoiningField {
   key: string;
@@ -61,7 +56,6 @@ export interface DirectoryOption {
 }
 
 export interface ConfirmJoinedDraft {
-  employeeCode: string;
   dateOfJoining: string;
   departmentId: string;
   designationId: string;

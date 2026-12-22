@@ -1,115 +1,38 @@
 /* eslint-disable */
-import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
-export type Maybe<T> = T | null;
-export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
-/** All built-in and custom scalars, mapped to their actual values */
-export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  /**
-   * Implement the DateTime<Utc> scalar
-   *
-   * The input/output is a string in RFC3339 format.
-   */
-  DateTime: { input: string; output: string; }
-  /** A scalar that can represent any JSON value. */
-  JSON: { input: unknown; output: unknown; }
-  /**
-   * ISO 8601 calendar date without timezone.
-   * Format: %Y-%m-%d
-   *
-   * # Examples
-   *
-   * * `1994-11-13`
-   * * `2000-02-24`
-   */
-  NaiveDate: { input: string; output: string; }
-  /**
-   * A UUID is a unique 128-bit number, stored as 16 octets. UUIDs are parsed as
-   * Strings within GraphQL. UUIDs are used to assign unique identifiers to
-   * entities without requiring a central allocating authority.
-   *
-   * # References
-   *
-   * * [Wikipedia: Universally Unique Identifier](http://en.wikipedia.org/wiki/Universally_unique_identifier)
-   * * [RFC4122: A Universally Unique Identifier (UUID) URN Namespace](http://tools.ietf.org/html/rfc4122)
-   */
-  UUID: { input: string; output: string; }
-};
-
-export type AssignEmployeeSalaryStructureInput = {
-  annualCtc: Scalars['String']['input'];
-  effectiveFrom: Scalars['NaiveDate']['input'];
-  effectiveTo?: InputMaybe<Scalars['NaiveDate']['input']>;
-  employeeId: Scalars['ID']['input'];
-  overrides: Array<EmployeeSalaryComponentOverrideInput>;
-  salaryStructureId: Scalars['ID']['input'];
-};
-
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type CancelLoanFundingInput = {
-  loanId: Scalars['String']['input'];
+  loanId: string;
   meta: LoanCommandMetaInput;
-  reason: Scalars['String']['input'];
-};
-
-/** Create a `PENDING` arrear; paid out on the next pay run that includes the employee. */
-export type CreatePayrollArrearInput = {
-  /** Decimal string, e.g. "5000.00" */
-  amount: Scalars['String']['input'];
-  employeeId: Scalars['ID']['input'];
-  reason?: InputMaybe<Scalars['String']['input']>;
-};
-
-/** Create a new tenant payroll period row (`DRAFT`). One cycle per (tenant, month, year) in v1. */
-export type CreatePayrollCycleInput = {
-  /** Calendar month 1–12 */
-  month: Scalars['Int']['input'];
-  /** Display label, e.g. "April 2026 payroll" */
-  name: Scalars['String']['input'];
-  /** Optional pay-out date */
-  paymentDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  year: Scalars['Int']['input'];
+  reason: string;
 };
 
 export type DecideLoanRequestInput = {
-  agreementReference?: InputMaybe<Scalars['String']['input']>;
+  agreementReference?: string | null | undefined;
   decision: LoanRequestDecision;
-  effectiveFrom?: InputMaybe<Scalars['String']['input']>;
-  firstDueDate?: InputMaybe<Scalars['String']['input']>;
+  effectiveFrom?: string | null | undefined;
+  firstDueDate?: string | null | undefined;
   meta: LoanCommandMetaInput;
-  reason: Scalars['String']['input'];
-  requestId: Scalars['String']['input'];
-  stepId: Scalars['String']['input'];
-  terms?: InputMaybe<Scalars['JSON']['input']>;
-};
-
-export type EmployeeSalaryComponentOverrideInput = {
-  calculationBasis: Scalars['String']['input'];
-  calculationValue: Scalars['String']['input'];
-  isActive: Scalars['Boolean']['input'];
-  notes?: InputMaybe<Scalars['String']['input']>;
-  salaryComponentId: Scalars['ID']['input'];
+  reason: string;
+  requestId: string;
+  stepId: string;
+  terms?: unknown;
 };
 
 export type LoanCommandMetaInput = {
-  expectedVersion: Scalars['Int']['input'];
-  idempotencyKey: Scalars['String']['input'];
+  expectedVersion: number;
+  idempotencyKey: string;
 };
 
 export type LoanExitReviewInput = {
-  decision: Scalars['JSON']['input'];
-  exposureFingerprint: Scalars['String']['input'];
-  separationFingerprint: Scalars['String']['input'];
-  separationId: Scalars['UUID']['input'];
-  settlementDate: Scalars['NaiveDate']['input'];
+  decision: unknown;
+  exposureFingerprint: string;
+  separationFingerprint: string;
+  separationId: string;
+  settlementDate: string;
 };
 
 export enum LoanHistoricalPaymentKind {
@@ -130,486 +53,433 @@ export enum LoanRequestDecision {
 }
 
 export type PublishLoanPolicyInput = {
-  currency: Scalars['String']['input'];
-  effectiveFrom: Scalars['String']['input'];
-  effectiveTo?: InputMaybe<Scalars['String']['input']>;
-  key: Scalars['String']['input'];
+  currency: string;
+  effectiveFrom: string;
+  effectiveTo?: string | null | undefined;
+  key: string;
   meta: LoanCommandMetaInput;
-  minorUnits: Scalars['Int']['input'];
-  rules: Scalars['JSON']['input'];
+  minorUnits: number;
+  rules: unknown;
 };
 
 export type RecordHistoricalLoanPaymentInput = {
-  amount: Scalars['String']['input'];
-  evidenceReference: Scalars['String']['input'];
-  externalReference: Scalars['String']['input'];
+  amount: string;
+  evidenceReference: string;
+  externalReference: string;
   kind: LoanHistoricalPaymentKind;
-  loanId: Scalars['String']['input'];
+  loanId: string;
   meta: LoanCommandMetaInput;
-  method: Scalars['String']['input'];
-  reason: Scalars['String']['input'];
-  reconciliationReference: Scalars['String']['input'];
-  resignationExceptionReason?: InputMaybe<Scalars['String']['input']>;
-  reviewFingerprint: Scalars['String']['input'];
-  valueDate: Scalars['String']['input'];
+  method: string;
+  reason: string;
+  reconciliationReference: string;
+  resignationExceptionReason?: string | null | undefined;
+  reviewFingerprint: string;
+  valueDate: string;
 };
 
 export type RecordLoanPaymentInput = {
-  amount: Scalars['String']['input'];
-  evidenceReference: Scalars['String']['input'];
-  externalReference: Scalars['String']['input'];
-  loanId: Scalars['String']['input'];
+  amount: string;
+  evidenceReference: string;
+  externalReference: string;
+  loanId: string;
   meta: LoanCommandMetaInput;
-  method: Scalars['String']['input'];
-  resignationExceptionReason?: InputMaybe<Scalars['String']['input']>;
-  valueDate: Scalars['String']['input'];
+  method: string;
+  resignationExceptionReason?: string | null | undefined;
+  valueDate: string;
 };
 
 export type RetireLoanPolicyInput = {
   meta: LoanCommandMetaInput;
-  policyId: Scalars['String']['input'];
-  reason: Scalars['String']['input'];
+  policyId: string;
+  reason: string;
 };
 
 export type ReverseLoanPostingInput = {
-  loanId: Scalars['String']['input'];
+  loanId: string;
   meta: LoanCommandMetaInput;
-  postingId: Scalars['String']['input'];
-  reason: Scalars['String']['input'];
-  reconciliationReference: Scalars['String']['input'];
-  reviewFingerprint?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type SalaryStructureComponentInput = {
-  calculationBasis: Scalars['String']['input'];
-  calculationValue: Scalars['String']['input'];
-  displayOrder: Scalars['Int']['input'];
-  salaryComponentId: Scalars['ID']['input'];
+  postingId: string;
+  reason: string;
+  reconciliationReference: string;
+  reviewFingerprint?: string | null | undefined;
 };
 
 export type SaveFnfFinancialReviewInput = {
-  expectedFingerprint?: InputMaybe<Scalars['String']['input']>;
-  expectedRevision?: InputMaybe<Scalars['Int']['input']>;
-  input: Scalars['JSON']['input'];
-  separationId: Scalars['UUID']['input'];
-};
-
-export type SavePayrollUnpaidLeavePolicyInput = {
-  basicComponentCode?: InputMaybe<Scalars['String']['input']>;
-  dayDivisor?: InputMaybe<Scalars['String']['input']>;
-  enabled: Scalars['Boolean']['input'];
-  treatment?: InputMaybe<Scalars['String']['input']>;
+  expectedFingerprint?: string | null | undefined;
+  expectedRevision?: number | null | undefined;
+  input: unknown;
+  separationId: string;
 };
 
 export type SetLoanDeductionInput = {
-  amount: Scalars['String']['input'];
-  effectiveFrom: Scalars['String']['input'];
-  firstDueDate: Scalars['String']['input'];
-  loanId: Scalars['String']['input'];
+  amount: string;
+  effectiveFrom: string;
+  firstDueDate: string;
+  loanId: string;
   meta: LoanCommandMetaInput;
-  reason: Scalars['String']['input'];
+  reason: string;
   recovery: LoanRecoveryMode;
 };
 
 export type SetLoanPeriodOverrideInput = {
-  amount?: InputMaybe<Scalars['String']['input']>;
-  loanId: Scalars['String']['input'];
+  amount?: string | null | undefined;
+  loanId: string;
   meta: LoanCommandMetaInput;
-  pauseInterest: Scalars['Boolean']['input'];
-  periodStart: Scalars['String']['input'];
-  reason: Scalars['String']['input'];
+  pauseInterest: boolean;
+  periodStart: string;
+  reason: string;
 };
 
 export type SubmitLoanRequestInput = {
-  amount: Scalars['String']['input'];
-  employeeId?: InputMaybe<Scalars['String']['input']>;
+  amount: string;
+  employeeId?: string | null | undefined;
   meta: LoanCommandMetaInput;
-  notes?: InputMaybe<Scalars['String']['input']>;
-  policyId: Scalars['String']['input'];
-  preferences: Scalars['JSON']['input'];
-  purpose: Scalars['String']['input'];
-  requestId?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type UpsertFnfSettlementInput = {
-  bonusPayable?: InputMaybe<Scalars['String']['input']>;
-  gratuityAmount?: InputMaybe<Scalars['String']['input']>;
-  leaveEncashment?: InputMaybe<Scalars['String']['input']>;
-  recoveryAmount?: InputMaybe<Scalars['String']['input']>;
-  separationId: Scalars['ID']['input'];
-};
-
-export type UpsertPayrollComplianceSettingInput = {
-  arrearSalaryComponentCode?: InputMaybe<Scalars['String']['input']>;
-  baseSalaryComponentCode?: InputMaybe<Scalars['String']['input']>;
-  employerLegalName?: InputMaybe<Scalars['String']['input']>;
-  employerTan?: InputMaybe<Scalars['String']['input']>;
-  /** Omitted preserves the saved address; null or blank clears it. */
-  payslipCompanyAddress?: InputMaybe<Scalars['String']['input']>;
-  payslipEmployeeFields?: InputMaybe<Array<Scalars['String']['input']>>;
-  payslipHeaderTitle?: InputMaybe<Scalars['String']['input']>;
-  payslipLogoFileStorageId?: InputMaybe<Scalars['ID']['input']>;
-  payslipTemplate?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type UpsertSalaryComponentInput = {
-  code: Scalars['String']['input'];
-  componentType: Scalars['String']['input'];
-  formulaExpression?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  isActive: Scalars['Boolean']['input'];
-  isFixed: Scalars['Boolean']['input'];
-  isTaxable: Scalars['Boolean']['input'];
-  name: Scalars['String']['input'];
-};
-
-export type UpsertSalaryStructureInput = {
-  components: Array<SalaryStructureComponentInput>;
-  description?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name: Scalars['String']['input'];
+  notes?: string | null | undefined;
+  policyId: string;
+  preferences: unknown;
+  purpose: string;
+  requestId?: string | null | undefined;
 };
 
 export type WithdrawLoanRequestInput = {
   meta: LoanCommandMetaInput;
-  reason: Scalars['String']['input'];
-  requestId: Scalars['String']['input'];
+  reason: string;
+  requestId: string;
 };
 
-export type LoanAccountFieldsFragment = { __typename?: 'LoanAccount', id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown };
+export type LoanAccountFieldsFragment = { id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown };
 
-export type LoanRequestFieldsFragment = { __typename?: 'LoanRequest', id: string, employeeId: string, employeeName: string, employeeCode: string, policyId: string, preferences: unknown, createdAt: string, requestedAmount: string, currency: string, purpose: string, employeeNotes?: string | null, state: string, version: number, workflowInstanceId?: string | null, currentStepId?: string | null, isFinalApprovalStep: boolean, decisionReason?: string | null };
+export type LoanRequestFieldsFragment = { id: string, employeeId: string, employeeName: string, employeeCode: string, policyId: string, preferences: unknown, createdAt: string, requestedAmount: string, currency: string, purpose: string, employeeNotes: string | null, state: string, version: number, workflowInstanceId: string | null, currentStepId: string | null, isFinalApprovalStep: boolean, decisionReason: string | null };
 
-export type LoanCommandFieldsFragment = { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string };
+export type LoanCommandFieldsFragment = { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string };
 
 export type MyLoansQueryVariables = Exact<{
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type MyLoansQuery = { __typename?: 'QueryRoot', myLoans: { __typename?: 'LoanAccountConnection', nodes: Array<{ __typename?: 'LoanAccount', id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type MyLoansQuery = { myLoans: { nodes: Array<{ id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanAccountsQueryVariables = Exact<{
-  employeeId?: InputMaybe<Scalars['String']['input']>;
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
-  search?: InputMaybe<Scalars['String']['input']>;
-  state?: InputMaybe<Scalars['String']['input']>;
+  employeeId?: string | null | undefined;
+  after?: string | null | undefined;
+  first: number;
+  search?: string | null | undefined;
+  state?: string | null | undefined;
 }>;
 
 
-export type LoanAccountsQuery = { __typename?: 'QueryRoot', loanAccounts: { __typename?: 'LoanAccountConnection', nodes: Array<{ __typename?: 'LoanAccount', id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanAccountsQuery = { loanAccounts: { nodes: Array<{ id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type MyLoanRequestsQueryVariables = Exact<{
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type MyLoanRequestsQuery = { __typename?: 'QueryRoot', myLoanRequests: { __typename?: 'LoanRequestConnection', nodes: Array<{ __typename?: 'LoanRequest', id: string, employeeId: string, employeeName: string, employeeCode: string, policyId: string, preferences: unknown, createdAt: string, requestedAmount: string, currency: string, purpose: string, employeeNotes?: string | null, state: string, version: number, workflowInstanceId?: string | null, currentStepId?: string | null, isFinalApprovalStep: boolean, decisionReason?: string | null }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type MyLoanRequestsQuery = { myLoanRequests: { nodes: Array<{ id: string, employeeId: string, employeeName: string, employeeCode: string, policyId: string, preferences: unknown, createdAt: string, requestedAmount: string, currency: string, purpose: string, employeeNotes: string | null, state: string, version: number, workflowInstanceId: string | null, currentStepId: string | null, isFinalApprovalStep: boolean, decisionReason: string | null }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanRequestQueueQueryVariables = Exact<{
-  employeeId?: InputMaybe<Scalars['String']['input']>;
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
-  search?: InputMaybe<Scalars['String']['input']>;
-  state?: InputMaybe<Scalars['String']['input']>;
+  employeeId?: string | null | undefined;
+  after?: string | null | undefined;
+  first: number;
+  search?: string | null | undefined;
+  state?: string | null | undefined;
 }>;
 
 
-export type LoanRequestQueueQuery = { __typename?: 'QueryRoot', loanRequestQueue: { __typename?: 'LoanRequestConnection', nodes: Array<{ __typename?: 'LoanRequest', id: string, employeeId: string, employeeName: string, employeeCode: string, policyId: string, preferences: unknown, createdAt: string, requestedAmount: string, currency: string, purpose: string, employeeNotes?: string | null, state: string, version: number, workflowInstanceId?: string | null, currentStepId?: string | null, isFinalApprovalStep: boolean, decisionReason?: string | null }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanRequestQueueQuery = { loanRequestQueue: { nodes: Array<{ id: string, employeeId: string, employeeName: string, employeeCode: string, policyId: string, preferences: unknown, createdAt: string, requestedAmount: string, currency: string, purpose: string, employeeNotes: string | null, state: string, version: number, workflowInstanceId: string | null, currentStepId: string | null, isFinalApprovalStep: boolean, decisionReason: string | null }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanAccountQueryVariables = Exact<{
-  id: Scalars['String']['input'];
+  id: string;
 }>;
 
 
-export type LoanAccountQuery = { __typename?: 'QueryRoot', loanAccount: { __typename?: 'LoanAccount', id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown } };
+export type LoanAccountQuery = { loanAccount: { id: string, employeeId: string, employeeName: string, employeeCode: string, requestId: string, loanNumber: string, purpose: string, approvedPrincipal: string, currency: string, minorUnits: number, state: string, fundingState: string, version: number, principal: string, interest: string, outstanding: string, disbursed: string, repaid: string, unappliedCredit: string, terms: unknown } };
 
 export type LoanPolicyQueryVariables = Exact<{
-  id: Scalars['String']['input'];
+  id: string;
 }>;
 
 
-export type LoanPolicyQuery = { __typename?: 'QueryRoot', loanPolicy: { __typename?: 'LoanPolicy', id: string, key: string, version: number, currency: string, minorUnits: number, effectiveFrom: string, effectiveTo?: string | null, rules: unknown } };
+export type LoanPolicyQuery = { loanPolicy: { id: string, key: string, version: number, currency: string, minorUnits: number, effectiveFrom: string, effectiveTo: string | null, rules: unknown } };
 
 export type PreviewLoanApprovalQueryVariables = Exact<{
-  requestId: Scalars['String']['input'];
-  terms: Scalars['JSON']['input'];
-  effectiveFrom: Scalars['NaiveDate']['input'];
-  firstDueDate: Scalars['NaiveDate']['input'];
+  requestId: string;
+  terms: unknown;
+  effectiveFrom: string;
+  firstDueDate: string;
 }>;
 
 
-export type PreviewLoanApprovalQuery = { __typename?: 'QueryRoot', previewLoanApproval: unknown };
+export type PreviewLoanApprovalQuery = { previewLoanApproval: unknown };
 
 export type LoanSchedulePreviewQueryVariables = Exact<{
-  loanId: Scalars['String']['input'];
-  firstDueDate?: InputMaybe<Scalars['NaiveDate']['input']>;
+  loanId: string;
+  firstDueDate?: string | null | undefined;
 }>;
 
 
-export type LoanSchedulePreviewQuery = { __typename?: 'QueryRoot', loanSchedulePreview: unknown };
+export type LoanSchedulePreviewQuery = { loanSchedulePreview: unknown };
 
 export type LoanStatementQueryVariables = Exact<{
-  loanId: Scalars['String']['input'];
-  expectedVersion: Scalars['Int']['input'];
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  loanId: string;
+  expectedVersion: number;
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type LoanStatementQuery = { __typename?: 'QueryRoot', loanStatement: { __typename?: 'LoanPostingConnection', nodes: Array<{ __typename?: 'LoanPosting', id: string, kind: string, sourceKind: string, sourceId: string, valueDate: string, amount: string, principalDelta: string, interestDelta: string, reversalOf?: string | null }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanStatementQuery = { loanStatement: { nodes: Array<{ id: string, kind: string, sourceKind: string, sourceId: string, valueDate: string, amount: string, principalDelta: string, interestDelta: string, reversalOf: string | null }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanPoliciesQueryVariables = Exact<{
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type LoanPoliciesQuery = { __typename?: 'QueryRoot', loanPolicies: { __typename?: 'LoanPolicyConnection', nodes: Array<{ __typename?: 'LoanPolicy', id: string, key: string, version: number, currency: string, minorUnits: number, effectiveFrom: string, effectiveTo?: string | null, rules: unknown }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanPoliciesQuery = { loanPolicies: { nodes: Array<{ id: string, key: string, version: number, currency: string, minorUnits: number, effectiveFrom: string, effectiveTo: string | null, rules: unknown }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanLedgerQueryVariables = Exact<{
-  loanId: Scalars['String']['input'];
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  loanId: string;
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type LoanLedgerQuery = { __typename?: 'QueryRoot', loanLedger: { __typename?: 'LoanPostingConnection', nodes: Array<{ __typename?: 'LoanPosting', id: string, kind: string, sourceKind: string, sourceId: string, valueDate: string, amount: string, principalDelta: string, interestDelta: string, reversalOf?: string | null }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanLedgerQuery = { loanLedger: { nodes: Array<{ id: string, kind: string, sourceKind: string, sourceId: string, valueDate: string, amount: string, principalDelta: string, interestDelta: string, reversalOf: string | null }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanPaymentsQueryVariables = Exact<{
-  loanId: Scalars['String']['input'];
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  loanId: string;
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type LoanPaymentsQuery = { __typename?: 'QueryRoot', loanPayments: { __typename?: 'LoanPaymentConnection', nodes: Array<{ __typename?: 'LoanPayment', id: string, kind: string, amount: string, valueDate: string, method: string, externalReference: string, unappliedCredit: string, resignationExceptionReason?: string | null }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanPaymentsQuery = { loanPayments: { nodes: Array<{ id: string, kind: string, amount: string, valueDate: string, method: string, externalReference: string, unappliedCredit: string, resignationExceptionReason: string | null }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanSchedulesQueryVariables = Exact<{
-  loanId: Scalars['String']['input'];
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  loanId: string;
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type LoanSchedulesQuery = { __typename?: 'QueryRoot', loanSchedules: { __typename?: 'LoanScheduleConnection', nodes: Array<{ __typename?: 'LoanSchedule', id: string, version: number, effectiveFrom: string, monthlyAmount: string, recoveryMode: string, isProjection: boolean }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanSchedulesQuery = { loanSchedules: { nodes: Array<{ id: string, version: number, effectiveFrom: string, monthlyAmount: string, recoveryMode: string, isProjection: boolean }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type PublishLoanPolicyMutationVariables = Exact<{
   input: PublishLoanPolicyInput;
 }>;
 
 
-export type PublishLoanPolicyMutation = { __typename?: 'MutationRoot', publishLoanPolicy: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type PublishLoanPolicyMutation = { publishLoanPolicy: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type SubmitLoanRequestMutationVariables = Exact<{
   input: SubmitLoanRequestInput;
 }>;
 
 
-export type SubmitLoanRequestMutation = { __typename?: 'MutationRoot', submitLoanRequest: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type SubmitLoanRequestMutation = { submitLoanRequest: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type DecideLoanRequestMutationVariables = Exact<{
   input: DecideLoanRequestInput;
 }>;
 
 
-export type DecideLoanRequestMutation = { __typename?: 'MutationRoot', decideLoanRequest: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type DecideLoanRequestMutation = { decideLoanRequest: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type WithdrawLoanRequestMutationVariables = Exact<{
   input: WithdrawLoanRequestInput;
 }>;
 
 
-export type WithdrawLoanRequestMutation = { __typename?: 'MutationRoot', withdrawLoanRequest: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type WithdrawLoanRequestMutation = { withdrawLoanRequest: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type RecordLoanDisbursementMutationVariables = Exact<{
   input: RecordLoanPaymentInput;
 }>;
 
 
-export type RecordLoanDisbursementMutation = { __typename?: 'MutationRoot', recordLoanDisbursement: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type RecordLoanDisbursementMutation = { recordLoanDisbursement: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type RecordLoanReceiptMutationVariables = Exact<{
   input: RecordLoanPaymentInput;
 }>;
 
 
-export type RecordLoanReceiptMutation = { __typename?: 'MutationRoot', recordLoanReceipt: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type RecordLoanReceiptMutation = { recordLoanReceipt: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type SetLoanDeductionMutationVariables = Exact<{
   input: SetLoanDeductionInput;
 }>;
 
 
-export type SetLoanDeductionMutation = { __typename?: 'MutationRoot', setLoanDeduction: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type SetLoanDeductionMutation = { setLoanDeduction: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type SetLoanPeriodOverrideMutationVariables = Exact<{
   input: SetLoanPeriodOverrideInput;
 }>;
 
 
-export type SetLoanPeriodOverrideMutation = { __typename?: 'MutationRoot', setLoanPeriodOverride: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type SetLoanPeriodOverrideMutation = { setLoanPeriodOverride: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type ReverseLoanPostingMutationVariables = Exact<{
   input: ReverseLoanPostingInput;
 }>;
 
 
-export type ReverseLoanPostingMutation = { __typename?: 'MutationRoot', reverseLoanPosting: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type ReverseLoanPostingMutation = { reverseLoanPosting: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type PreviewLoanReversalQueryVariables = Exact<{
-  loanId: Scalars['String']['input'];
-  postingId: Scalars['String']['input'];
+  loanId: string;
+  postingId: string;
 }>;
 
 
-export type PreviewLoanReversalQuery = { __typename?: 'QueryRoot', previewLoanReversal: { __typename?: 'LoanCorrectionPreview', loanId: string, postingId: string, accountVersion: number, occurrenceDate: string, postingDate: string, currency: string, currentPrincipal: string, currentInterest: string, correctedPrincipal: string, correctedInterest: string, preservedPayrollPostings: Array<string>, reviewFingerprint: string } };
+export type PreviewLoanReversalQuery = { previewLoanReversal: { loanId: string, postingId: string, accountVersion: number, occurrenceDate: string, postingDate: string, currency: string, currentPrincipal: string, currentInterest: string, correctedPrincipal: string, correctedInterest: string, preservedPayrollPostings: Array<string>, reviewFingerprint: string } };
 
 export type LoanPolicyVersionsQueryVariables = Exact<{
-  after?: InputMaybe<Scalars['String']['input']>;
-  first?: InputMaybe<Scalars['Int']['input']>;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
 }>;
 
 
-export type LoanPolicyVersionsQuery = { __typename?: 'QueryRoot', loanPolicyVersions: { __typename?: 'LoanPolicyConnection', nodes: Array<{ __typename?: 'LoanPolicy', id: string, key: string, version: number, status: string, currency: string, minorUnits: number, effectiveFrom: string, effectiveTo?: string | null, rules: unknown }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanPolicyVersionsQuery = { loanPolicyVersions: { nodes: Array<{ id: string, key: string, version: number, status: string, currency: string, minorUnits: number, effectiveFrom: string, effectiveTo: string | null, rules: unknown }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type LoanApprovalWorkflowsQueryVariables = Exact<{
-  after?: InputMaybe<Scalars['String']['input']>;
-  first: Scalars['Int']['input'];
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type LoanApprovalWorkflowsQuery = { __typename?: 'QueryRoot', loanApprovalWorkflows: { __typename?: 'LoanApprovalWorkflowConnection', nodes: Array<{ __typename?: 'LoanApprovalWorkflow', id: string, name: string }>, pageInfo: { __typename?: 'LoanPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type LoanApprovalWorkflowsQuery = { loanApprovalWorkflows: { nodes: Array<{ id: string, name: string }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type SaveLoanRequestMutationVariables = Exact<{
   input: SubmitLoanRequestInput;
 }>;
 
 
-export type SaveLoanRequestMutation = { __typename?: 'MutationRoot', saveLoanRequest: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type SaveLoanRequestMutation = { saveLoanRequest: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type RetireLoanPolicyMutationVariables = Exact<{
   input: RetireLoanPolicyInput;
 }>;
 
 
-export type RetireLoanPolicyMutation = { __typename?: 'MutationRoot', retireLoanPolicy: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type RetireLoanPolicyMutation = { retireLoanPolicy: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type SetPayrollCyclePaymentDateMutationVariables = Exact<{
-  cycleId: Scalars['ID']['input'];
-  paymentDate: Scalars['NaiveDate']['input'];
-  expectedRevision?: InputMaybe<Scalars['Int']['input']>;
+  cycleId: string | number;
+  paymentDate: string;
+  expectedRevision?: number | null | undefined;
 }>;
 
 
-export type SetPayrollCyclePaymentDateMutation = { __typename?: 'MutationRoot', setPayrollCyclePaymentDate: boolean };
+export type SetPayrollCyclePaymentDateMutation = { setPayrollCyclePaymentDate: boolean };
 
 export type PreviewLoanExitReviewQueryVariables = Exact<{
-  separationId: Scalars['UUID']['input'];
-  settlementDate: Scalars['NaiveDate']['input'];
+  separationId: string;
+  settlementDate: string;
 }>;
 
 
-export type PreviewLoanExitReviewQuery = { __typename?: 'QueryRoot', previewLoanExitReview: { __typename?: 'LoanExitReviewPreview', separationId: string, employeeId: string, lastWorkingDate: string, separationFingerprint: string, exposure: unknown, payrollContext: unknown } };
+export type PreviewLoanExitReviewQuery = { previewLoanExitReview: { separationId: string, employeeId: string, lastWorkingDate: string, separationFingerprint: string, exposure: unknown, payrollContext: unknown } };
 
 export type SaveLoanExitReviewMutationVariables = Exact<{
   input: LoanExitReviewInput;
 }>;
 
 
-export type SaveLoanExitReviewMutation = { __typename?: 'MutationRoot', saveLoanExitReview: { __typename?: 'LoanExitReviewResult', id: string, separationId: string, exposure: unknown, decision: unknown } };
+export type SaveLoanExitReviewMutation = { saveLoanExitReview: { id: string, separationId: string, exposure: unknown, decision: unknown } };
 
 export type FnfFinancialReviewQueryVariables = Exact<{
-  separationId: Scalars['UUID']['input'];
+  separationId: string;
 }>;
 
 
-export type FnfFinancialReviewQuery = { __typename?: 'QueryRoot', fnfFinancialReview: { __typename?: 'FnfFinancialPreparation', revision?: number | null, fingerprint?: string | null, input?: unknown | null, legacyFiguresFingerprint?: string | null, settlement?: { __typename?: 'FnfSettlement', id: string, separationId: string, status: string, leaveEncashment?: string | null, gratuityAmount?: string | null, bonusPayable?: string | null, recoveryAmount?: string | null, netPayable?: string | null, financials?: unknown | null } | null } };
+export type FnfFinancialReviewQuery = { fnfFinancialReview: { revision: number | null, fingerprint: string | null, input: unknown, legacyFiguresFingerprint: string | null, settlement: { id: string, separationId: string, status: string, leaveEncashment: string | null, gratuityAmount: string | null, bonusPayable: string | null, recoveryAmount: string | null, netPayable: string | null, financials: unknown } | null } };
 
 export type PreviewFnfLoanExposureQueryVariables = Exact<{
-  separationId: Scalars['UUID']['input'];
-  settlementDate: Scalars['NaiveDate']['input'];
+  separationId: string;
+  settlementDate: string;
 }>;
 
 
-export type PreviewFnfLoanExposureQuery = { __typename?: 'QueryRoot', previewFnfLoanExposure: unknown };
+export type PreviewFnfLoanExposureQuery = { previewFnfLoanExposure: unknown };
 
 export type LoanFnfSettlementQueryVariables = Exact<{
-  separationId: Scalars['ID']['input'];
+  separationId: string | number;
 }>;
 
 
-export type LoanFnfSettlementQuery = { __typename?: 'QueryRoot', fnfSettlement?: { __typename?: 'FnfSettlement', id: string, separationId: string, status: string, leaveEncashment?: string | null, gratuityAmount?: string | null, bonusPayable?: string | null, recoveryAmount?: string | null, netPayable?: string | null, processedAt?: string | null, financials?: unknown | null } | null };
+export type LoanFnfSettlementQuery = { fnfSettlement: { id: string, separationId: string, status: string, leaveEncashment: string | null, gratuityAmount: string | null, bonusPayable: string | null, recoveryAmount: string | null, netPayable: string | null, processedAt: string | null, financials: unknown } | null };
 
 export type FinanceFollowUpOwnersQueryVariables = Exact<{
-  after?: InputMaybe<Scalars['UUID']['input']>;
-  first: Scalars['Int']['input'];
+  after?: string | null | undefined;
+  first: number;
 }>;
 
 
-export type FinanceFollowUpOwnersQuery = { __typename?: 'QueryRoot', financeFollowUpOwners: { __typename?: 'FinanceOwnerConnection', nodes: Array<{ __typename?: 'FinanceOwner', id: string, name: string }>, pageInfo: { __typename?: 'FinanceOwnerPageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type FinanceFollowUpOwnersQuery = { financeFollowUpOwners: { nodes: Array<{ id: string, name: string }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type SaveFnfFinancialReviewMutationVariables = Exact<{
   input: SaveFnfFinancialReviewInput;
 }>;
 
 
-export type SaveFnfFinancialReviewMutation = { __typename?: 'MutationRoot', saveFnfFinancialReview: { __typename?: 'FnfFinancialPreparation', revision?: number | null, fingerprint?: string | null, input?: unknown | null, legacyFiguresFingerprint?: string | null, settlement?: { __typename?: 'FnfSettlement', id: string, separationId: string, status: string, leaveEncashment?: string | null, gratuityAmount?: string | null, bonusPayable?: string | null, recoveryAmount?: string | null, netPayable?: string | null, financials?: unknown | null } | null } };
+export type SaveFnfFinancialReviewMutation = { saveFnfFinancialReview: { revision: number | null, fingerprint: string | null, input: unknown, legacyFiguresFingerprint: string | null, settlement: { id: string, separationId: string, status: string, leaveEncashment: string | null, gratuityAmount: string | null, bonusPayable: string | null, recoveryAmount: string | null, netPayable: string | null, financials: unknown } | null } };
 
 export type FinalizeReviewedFnfMutationVariables = Exact<{
-  separationId: Scalars['ID']['input'];
-  expectedRevision: Scalars['Int']['input'];
-  expectedFingerprint: Scalars['String']['input'];
+  separationId: string | number;
+  expectedRevision: number;
+  expectedFingerprint: string;
 }>;
 
 
-export type FinalizeReviewedFnfMutation = { __typename?: 'MutationRoot', finalizeFnfSettlement: { __typename?: 'FnfSettlement', id: string, separationId: string, status: string, netPayable?: string | null, financials?: unknown | null } };
+export type FinalizeReviewedFnfMutation = { finalizeFnfSettlement: { id: string, separationId: string, status: string, netPayable: string | null, financials: unknown } };
 
 export type ApproveSeparationWithFinanceMutationVariables = Exact<{
-  separationId: Scalars['ID']['input'];
-  financeReviewId?: InputMaybe<Scalars['ID']['input']>;
+  separationId: string | number;
+  financeReviewId?: string | number | null | undefined;
 }>;
 
 
-export type ApproveSeparationWithFinanceMutation = { __typename?: 'MutationRoot', approveSeparation: { __typename?: 'Separation', id: string, status: string } };
+export type ApproveSeparationWithFinanceMutation = { approveSeparation: { id: string, status: string } };
 
 export type CancelExitFinanceApprovalMutationVariables = Exact<{
-  operationId: Scalars['ID']['input'];
+  operationId: string | number;
 }>;
 
 
-export type CancelExitFinanceApprovalMutation = { __typename?: 'MutationRoot', cancelExitApproval: boolean };
+export type CancelExitFinanceApprovalMutation = { cancelExitApproval: boolean };
 
 export type ExitApprovalOperationQueryVariables = Exact<{
-  separationId: Scalars['ID']['input'];
+  separationId: string | number;
 }>;
 
 
-export type ExitApprovalOperationQuery = { __typename?: 'QueryRoot', exitApprovalOperation?: { __typename?: 'ExitApprovalOperation', id: string, reviewId: string, state: string, canResume: boolean } | null };
+export type ExitApprovalOperationQuery = { exitApprovalOperation: { id: string, reviewId: string, state: string, canResume: boolean } | null };
 
 export type CancelLoanFundingMutationVariables = Exact<{
   input: CancelLoanFundingInput;
 }>;
 
 
-export type CancelLoanFundingMutation = { __typename?: 'MutationRoot', cancelLoanFunding: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type CancelLoanFundingMutation = { cancelLoanFunding: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type LoanFinancialReconciliationQueryVariables = Exact<{
-  loanId: Scalars['String']['input'];
+  loanId: string;
 }>;
 
 
-export type LoanFinancialReconciliationQuery = { __typename?: 'QueryRoot', loanFinancialReconciliation?: unknown | null };
+export type LoanFinancialReconciliationQuery = { loanFinancialReconciliation: unknown };
 
 export type ReconcileLoanFinancialsMutationVariables = Exact<{
-  loanId: Scalars['String']['input'];
+  loanId: string;
 }>;
 
 
-export type ReconcileLoanFinancialsMutation = { __typename?: 'MutationRoot', reconcileLoanFinancials: unknown };
+export type ReconcileLoanFinancialsMutation = { reconcileLoanFinancials: unknown };
 
 export type PreviewHistoricalLoanPaymentQueryVariables = Exact<{
   input: RecordLoanPaymentInput;
@@ -617,28 +487,28 @@ export type PreviewHistoricalLoanPaymentQueryVariables = Exact<{
 }>;
 
 
-export type PreviewHistoricalLoanPaymentQuery = { __typename?: 'QueryRoot', previewHistoricalLoanPayment: unknown };
+export type PreviewHistoricalLoanPaymentQuery = { previewHistoricalLoanPayment: unknown };
 
 export type RecordHistoricalLoanPaymentMutationVariables = Exact<{
   input: RecordHistoricalLoanPaymentInput;
 }>;
 
 
-export type RecordHistoricalLoanPaymentMutation = { __typename?: 'MutationRoot', recordHistoricalLoanPayment: { __typename?: 'LoanCommandResult', recordId: string, loanId?: string | null, employeeId?: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
+export type RecordHistoricalLoanPaymentMutation = { recordHistoricalLoanPayment: { recordId: string, loanId: string | null, employeeId: string | null, version: number, state: string, postingIds: Array<string>, unappliedCredit: string } };
 
 export type PreviewLoanDeductionQueryVariables = Exact<{
   input: SetLoanDeductionInput;
 }>;
 
 
-export type PreviewLoanDeductionQuery = { __typename?: 'QueryRoot', previewLoanDeduction: unknown };
+export type PreviewLoanDeductionQuery = { previewLoanDeduction: unknown };
 
 export type PreviewLoanPeriodOverrideQueryVariables = Exact<{
   input: SetLoanPeriodOverrideInput;
 }>;
 
 
-export type PreviewLoanPeriodOverrideQuery = { __typename?: 'QueryRoot', previewLoanPeriodOverride: unknown };
+export type PreviewLoanPeriodOverrideQuery = { previewLoanPeriodOverride: unknown };
 
 export const LoanAccountFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LoanAccountFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"LoanAccount"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"employeeId"}},{"kind":"Field","name":{"kind":"Name","value":"employeeName"}},{"kind":"Field","name":{"kind":"Name","value":"employeeCode"}},{"kind":"Field","name":{"kind":"Name","value":"requestId"}},{"kind":"Field","name":{"kind":"Name","value":"loanNumber"}},{"kind":"Field","name":{"kind":"Name","value":"purpose"}},{"kind":"Field","name":{"kind":"Name","value":"approvedPrincipal"}},{"kind":"Field","name":{"kind":"Name","value":"currency"}},{"kind":"Field","name":{"kind":"Name","value":"minorUnits"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"fundingState"}},{"kind":"Field","name":{"kind":"Name","value":"version"}},{"kind":"Field","name":{"kind":"Name","value":"principal"}},{"kind":"Field","name":{"kind":"Name","value":"interest"}},{"kind":"Field","name":{"kind":"Name","value":"outstanding"}},{"kind":"Field","name":{"kind":"Name","value":"disbursed"}},{"kind":"Field","name":{"kind":"Name","value":"repaid"}},{"kind":"Field","name":{"kind":"Name","value":"unappliedCredit"}},{"kind":"Field","name":{"kind":"Name","value":"terms"}}]}}]} as unknown as DocumentNode<LoanAccountFieldsFragment, unknown>;
 export const LoanRequestFieldsFragmentDoc = {"kind":"Document","definitions":[{"kind":"FragmentDefinition","name":{"kind":"Name","value":"LoanRequestFields"},"typeCondition":{"kind":"NamedType","name":{"kind":"Name","value":"LoanRequest"}},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"employeeId"}},{"kind":"Field","name":{"kind":"Name","value":"employeeName"}},{"kind":"Field","name":{"kind":"Name","value":"employeeCode"}},{"kind":"Field","name":{"kind":"Name","value":"policyId"}},{"kind":"Field","name":{"kind":"Name","value":"preferences"}},{"kind":"Field","name":{"kind":"Name","value":"createdAt"}},{"kind":"Field","name":{"kind":"Name","value":"requestedAmount"}},{"kind":"Field","name":{"kind":"Name","value":"currency"}},{"kind":"Field","name":{"kind":"Name","value":"purpose"}},{"kind":"Field","name":{"kind":"Name","value":"employeeNotes"}},{"kind":"Field","name":{"kind":"Name","value":"state"}},{"kind":"Field","name":{"kind":"Name","value":"version"}},{"kind":"Field","name":{"kind":"Name","value":"workflowInstanceId"}},{"kind":"Field","name":{"kind":"Name","value":"currentStepId"}},{"kind":"Field","name":{"kind":"Name","value":"isFinalApprovalStep"}},{"kind":"Field","name":{"kind":"Name","value":"decisionReason"}}]}}]} as unknown as DocumentNode<LoanRequestFieldsFragment, unknown>;

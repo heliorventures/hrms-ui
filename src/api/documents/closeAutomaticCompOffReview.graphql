@@ -1,0 +1,13 @@
+mutation CloseAutomaticCompOffReview(
+  $sourceId: ID!
+  $expectedVersion: Int!
+  $expectedSnapshot: JSON!
+  $reason: String!
+) {
+  closeAutomaticCompOffReview(
+    sourceId: $sourceId
+    expectedVersion: $expectedVersion
+    expectedSnapshot: $expectedSnapshot
+    reason: $reason
+  )
+}

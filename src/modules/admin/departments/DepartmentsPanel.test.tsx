@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import {
   CompanyDepartmentsDocument,
@@ -47,6 +47,10 @@ const open = () =>
     </MemoryRouter>
   );
 
+beforeAll(async () => {
+  await import('./DepartmentsPanel');
+});
+
 beforeEach(() => {
   grant();
   fixture.request.mockResolvedValue({ companyDepartments: { nodes: [department], pageInfo } });
@@ -81,7 +85,6 @@ it('submits a real create with selected parent and reloads after success', async
   fireEvent.change(screen.getByLabelText('Department name'), {
     target: { value: '  Human Resources ' },
   });
-  fireEvent.change(screen.getByLabelText('Department code'), { target: { value: ' hr ' } });
   await screen.findByRole('option', { name: 'Operations (OPS)' });
   fireEvent.change(screen.getByLabelText('Parent department'), { target: { value: 'parent' } });
   fixture.request.mockResolvedValueOnce({
@@ -99,7 +102,7 @@ it('submits a real create with selected parent and reloads after success', async
       ([, variables]) =>
         JSON.stringify(variables) ===
         JSON.stringify({
-          input: { name: 'Human Resources', code: 'hr', parentDepartmentId: 'parent' },
+          input: { name: 'Human Resources', parentDepartmentId: 'parent' },
         })
     )
   ).toBe(true);
@@ -111,7 +114,6 @@ it('preserves the draft when creation fails', async () => {
   await screen.findByText('Operations');
   fireEvent.click(screen.getByRole('button', { name: 'Create department' }));
   fireEvent.change(screen.getByLabelText('Department name'), { target: { value: 'Engineering' } });
-  fireEvent.change(screen.getByLabelText('Department code'), { target: { value: 'ENG' } });
   await screen.findByRole('option', { name: 'Operations (OPS)' });
   fixture.request.mockRejectedValueOnce(new Error('Request failed'));
   fireEvent.click(screen.getByRole('button', { name: 'Save department' }));
@@ -178,7 +180,6 @@ it('ignores a successful create that returns after the company changes', async (
   await screen.findByText('Operations');
   fireEvent.click(screen.getByRole('button', { name: 'Create department' }));
   fireEvent.change(screen.getByLabelText('Department name'), { target: { value: 'Engineering' } });
-  fireEvent.change(screen.getByLabelText('Department code'), { target: { value: 'ENG' } });
   await screen.findByRole('option', { name: 'Operations (OPS)' });
   fixture.request.mockImplementation((document) =>
     document === CreateDepartmentDocument

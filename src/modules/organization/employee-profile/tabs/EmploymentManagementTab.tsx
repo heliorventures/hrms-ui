@@ -23,6 +23,7 @@ import { EmploymentActionModals } from '../components/EmploymentActionModals';
 import ImportedProfileDetails from '../components/ImportedProfileDetails';
 import { InfoCard } from '../components/InfoCard';
 import { LifecycleTimeline } from '../components/LifecycleTimeline';
+import ProbationManagement from '../components/ProbationManagement';
 import { SalaryTimeline } from '../components/SalaryTimeline';
 import { EmploymentStatusBadge } from '../components/StatusBadge';
 import { formatCompactDate, formatInrAnnual } from '../lib/masking';
@@ -338,6 +339,8 @@ export function EmploymentManagementTab({
           </Button>
         </div>
       </InfoCard>
+
+      <ProbationManagement key={employeeId} client={client} employeeId={employeeId} />
 
       <InfoCard
         title="Compensation"

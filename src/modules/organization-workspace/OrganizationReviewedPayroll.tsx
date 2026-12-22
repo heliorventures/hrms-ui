@@ -21,6 +21,7 @@ const OrganizationReviewedPayroll = ({ scope, company, cycleId, version, draft }
   const [reviewed, setReviewed] = useState(false);
   const [acknowledged, setAcknowledged] = useState<Set<string>>(() => new Set());
   const pending = resourcePending(scope, company.membershipId, cycleId);
+  const canGenerate = company.capabilities.includes('payroll:generate');
   const acknowledge = (id: string, enabled: boolean) =>
     setAcknowledged((previous) => {
       const next = new Set(previous);
@@ -32,7 +33,7 @@ const OrganizationReviewedPayroll = ({ scope, company, cycleId, version, draft }
     (employee) => !employee.requiresTaxAcknowledgement || acknowledged.has(employee.id)
   );
   const finalize = () => {
-    if (reviewed && complete)
+    if (canGenerate && reviewed && complete)
       void scope.commands.submit(
         scope.organization.id,
         company.name,
@@ -104,7 +105,7 @@ const OrganizationReviewedPayroll = ({ scope, company, cycleId, version, draft }
       </label>
       <Button
         variant="danger"
-        disabled={!draft.canFinalize || !reviewed || !complete || pending}
+        disabled={!canGenerate || !draft.canFinalize || !reviewed || !complete || pending}
         onClick={finalize}
       >
         Finalize reviewed payroll in {company.name}

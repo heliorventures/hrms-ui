@@ -18,6 +18,25 @@ const draft = {
   can_finalize: true,
   employees: [],
 };
+it('sets a missing cycle date before any draft exists', async () => {
+  const request = vi.fn().mockResolvedValue({ setPayrollCyclePaymentDate: true });
+  const client = new GraphQLClient('https://example.invalid');
+  Object.defineProperty(client, 'request', { value: request });
+  const reload = vi.fn().mockResolvedValue(undefined);
+  const { result } = renderHook(
+    () => usePayrollDraftActions(client, true, 'tenant-admin', reload),
+    {
+      wrapper,
+    }
+  );
+  await act(async () => result.current.repairPaymentDate('legacy-cycle', '2026-10-09'));
+  expect(request).toHaveBeenCalledWith(SetPayrollCyclePaymentDateDocument, {
+    cycleId: 'legacy-cycle',
+    paymentDate: '2026-10-09',
+    expectedRevision: null,
+  });
+  expect(reload).toHaveBeenCalledOnce();
+});
 beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
     callback(0);
@@ -52,7 +71,7 @@ it('saves the reviewed payment date and removes the stale draft until recalculat
   expect(result.current.draft).toBeNull();
   expect(reload).toHaveBeenCalledOnce();
 });
-it('calculates without finalization and confirms the exact reviewed revision', async () => {
+it('calculates without generating payslips and refuses unapproved generation', async () => {
   const request = vi
     .fn()
     .mockResolvedValueOnce({ payrollDraft: { ...draft, revision: 2 } })
@@ -73,12 +92,38 @@ it('calculates without finalization and confirms the exact reviewed revision', a
   });
   expect(result.current.draft?.revision).toBe(3);
   expect(reload).not.toHaveBeenCalled();
+  await act(async () => result.current.finalize([]));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(request).toHaveBeenCalledTimes(2);
+});
+it('opens a stored approved revision and confirms generation without recalculating it', async () => {
+  const review = {
+    status: 'APPROVED_LOCKED',
+    revision: 3,
+    fingerprint: 'reviewed-hash',
+    prepared_by: 'maker',
+    approved_by: 'checker',
+    policy_revision: 0,
+    single_operator: false,
+    reason: 'checked register',
+  };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce({ payrollDraft: { ...draft, review } })
+    .mockResolvedValueOnce({ finalizePayrollCycle: { status: 'PROCESSED' } });
+  const client = new GraphQLClient('https://example.invalid');
+  Object.defineProperty(client, 'request', { value: request });
+  const reload = vi.fn().mockResolvedValue(undefined);
+  const { result } = renderHook(() => usePayrollDraftActions(client, true, 'generator', reload), {
+    wrapper,
+  });
+  await act(async () => result.current.openDraft('cycle'));
   let pending: Promise<void> | undefined;
   act(() => {
     pending = result.current.finalize([]);
   });
-  expect(screen.getByRole('dialog', { name: 'Finalize and lock payroll?' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Finalize & Lock' }));
+  expect(screen.getByRole('dialog', { name: 'Generate approved payslips?' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Generate payslips' }));
   await act(async () => pending);
   expect(request).toHaveBeenLastCalledWith(finalizeMutation, {
     cycleId: 'cycle',

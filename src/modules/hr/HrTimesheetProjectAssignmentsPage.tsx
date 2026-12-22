@@ -4,7 +4,7 @@ import {
   EmployeeTimesheetProjectCodesDocument,
   OrgChartDocument,
   SetEmployeeTimesheetProjectsDocument,
-  TimesheetProjectsDocument,
+  TimesheetProjectCatalogueDocument,
   ViewerEmployeeIdDocument,
   type OrgChartQuery,
   type ViewerEmployeeIdQuery,
@@ -64,13 +64,24 @@ const HrTimesheetProjectAssignmentsPage = () => {
   }, [orgRows, seesCompanyWideEmployeeDirectory, viewerEmpId]);
 
   const reloadBase = useCallback(async () => {
-    const [orgR, catR, viewerR] = await Promise.all([
+    const loadCatalog = async () => {
+      const rows: { code: string; name: string }[] = [];
+      for (let offset = 0; ; offset += 100) {
+        const result = await client.request(TimesheetProjectCatalogueDocument, {
+          offset,
+          limit: 100,
+        });
+        rows.push(...result.timesheetProjectCatalogue);
+        if (result.timesheetProjectCatalogue.length < 100) return rows;
+      }
+    };
+    const [orgR, catalog, viewerR] = await Promise.all([
       client.request<OrgChartQuery>(OrgChartDocument, { limit: 500 }),
-      client.request(TimesheetProjectsDocument, { limit: 200 }),
+      loadCatalog(),
       client.request<ViewerEmployeeIdQuery>(ViewerEmployeeIdDocument).catch(() => null),
     ]);
     setOrgRows(orgR.orgChart ?? []);
-    setCatalog(catR.timesheetProjects ?? []);
+    setCatalog(catalog);
     setViewerEmpId(viewerR?.viewerEmployeeId?.trim() || null);
   }, [client]);
 
@@ -242,8 +253,8 @@ const HrTimesheetProjectAssignmentsPage = () => {
                   <>
                     {unrestricted && (
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Currently <strong>unrestricted</strong> — this employee may use any active
-                        project.
+                        No assignments selected. In open mode this employee may use any active
+                        project. In assigned-only mode, no assignments means no permitted project.
                       </p>
                     )}
                     <div className="max-h-72 space-y-2 overflow-y-auto rounded-lg border border-gray-200 p-3 dark:border-gray-700">

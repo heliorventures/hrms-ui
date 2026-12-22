@@ -24,11 +24,9 @@ const WorkflowWorkspace = ({ domain }: { domain: WorkflowDomain }) => {
         <AddWorkflowStepForm editor={editor} workspace={workspace} />
       </div>
       {workspace.error && (
-        <>
-          <FeedbackToast variant={'error'} messageKey={workspace.error}>
-            {workspace.error}
-          </FeedbackToast>
-        </>
+        <FeedbackToast variant={'error'} messageKey={workspace.error}>
+          {workspace.error}
+        </FeedbackToast>
       )}
       <div data-tour-anchor="workflows.records">
         <WorkflowRecords

@@ -55,7 +55,7 @@ export const adminHelpTasks: Readonly<Record<string, HelpTaskContent>> = {
     ],
     requiredFields: ['Policy scope', 'Effective date', 'Explicit activation for the first setup'],
     afterSave:
-      'Employee calendars use the location assignment and policy effective on each date. Company holidays and location holidays apply; an explicit working roster takes precedence. Saved leave date units remain frozen.',
+      'Employee calendars use the location assignment and policy effective on each date. Company holidays and location holidays apply; an explicit working roster takes precedence. Saved days for each leave date remain frozen.',
     checkStatus:
       'Review the current version, scheduled versions and monthly preview. Check an employee leave preview or attendance report after activation.',
     recovery: [
@@ -158,7 +158,7 @@ export const adminHelpTasks: Readonly<Record<string, HelpTaskContent>> = {
     checkStatus: 'Check the selected calendar and the employee Company holidays view.',
     recovery: [
       'Choose an active location from the named picker.',
-      'Review deletion confirmations; holiday edits affect future previews, while saved leave requests preserve their units.',
+      'Review deletion confirmations; holiday edits affect future previews, while saved leave requests preserve their calculated days.',
     ],
   },
   'expense-policy-matching': {

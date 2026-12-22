@@ -198,6 +198,12 @@ export const NAVIGATION_DESTINATIONS: readonly NavigationDestination[] = [
     'identity',
     'bank',
   ]),
+  page('people', '/probation/reviews', 'Probation Reviews', 24.5, [
+    'confirmation',
+    'hod',
+    'assessment',
+    'probation',
+  ]),
   page('people', '/organization/documents', 'Documents', 25, ['policies', 'handbook', 'files']),
   page('people', '/admin/company-locations', 'Company Locations', 26, [
     'office',

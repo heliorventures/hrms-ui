@@ -48,11 +48,11 @@ export const leaveHelpTasks: Readonly<Record<string, HelpTaskContent>> = {
       { id: 'open', text: 'Open Leave and choose Request Comp-off.' },
       {
         id: 'details',
-        text: 'Enter the worked date, requested units and reason. Supply the fields required by the displayed policy.',
+        text: 'Enter the worked date, requested days and reason. Supply the fields required by the displayed policy.',
       },
       { id: 'review', text: 'Review your request and submit it for the permitted HR decision.' },
     ],
-    requiredFields: ['Worked date', 'Requested units', 'Reason'],
+    requiredFields: ['Worked date', 'Requested days', 'Reason'],
     afterSave:
       'The request waits for the earning decision; submitting does not immediately credit leave.',
     checkStatus: 'Check the comp-off request status and available credits in Leave.',

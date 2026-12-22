@@ -1,7 +1,7 @@
 # Employee service department-management contract. Verify with codegen:departments --schema-path <Employee SDL>.
 input CreateDepartmentInput {
   name: String!
-  code: String!
+  code: String
   parentDepartmentId: ID
 }
 
@@ -17,4 +17,5 @@ extend type Query {
 
 extend type Mutation {
   createDepartment(input: CreateDepartmentInput!): Department!
+  renameDepartment(id: ID!, name: String!): Department!
 }

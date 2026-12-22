@@ -1,0 +1,49 @@
+mutation ReviewPayrollDraft(
+  $cycleId: ID!
+  $draftRevision: Int!
+  $fingerprint: String!
+  $action: String!
+  $reason: String!
+  $acknowledgement: JSON!
+) {
+  reviewPayrollDraft(
+    cycleId: $cycleId
+    draftRevision: $draftRevision
+    fingerprint: $fingerprint
+    action: $action
+    reason: $reason
+    acknowledgement: $acknowledgement
+  )
+}
+
+query PayrollRegisterPage($cycleId: ID!, $draftRevision: Int!, $offset: Int!, $limit: Int!) {
+  payrollRegisterPage(
+    cycleId: $cycleId
+    draftRevision: $draftRevision
+    offset: $offset
+    limit: $limit
+  )
+}
+
+query PayrollRegisterCsv($cycleId: ID!, $draftRevision: Int!, $fingerprint: String!) {
+  payrollRegisterCsv(cycleId: $cycleId, draftRevision: $draftRevision, fingerprint: $fingerprint)
+}
+
+query PayrollReviewPolicy {
+  payrollReviewPolicy
+}
+
+mutation SavePayrollReviewPolicy(
+  $allowSingleOperator: Boolean!
+  $expectedRevision: Int!
+  $reason: String!
+) {
+  savePayrollReviewPolicy(
+    allowSingleOperator: $allowSingleOperator
+    expectedRevision: $expectedRevision
+    reason: $reason
+  )
+}
+query PayrollReviewCycles {
+  payrollReviewCycles
+}

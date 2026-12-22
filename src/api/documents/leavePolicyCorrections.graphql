@@ -1,0 +1,14 @@
+query LeavePolicyCorrections($leaveTypeId: ID!) {
+  leavePolicyCorrections(leaveTypeId: $leaveTypeId) {
+    id
+    originalVersionId
+    effectiveFrom
+    revision
+    mode
+    rate
+    carryEnabled
+    maxCarryDays
+    expiryMode
+    reason
+  }
+}

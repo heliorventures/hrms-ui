@@ -1,14 +1,103 @@
 query RbacAccessBoard {
-  tenantDirectoryUsers(limit: 200) { id username email isActive }
-  tenantDirectoryRoles(limit: 200) { id name description isSystemRole }
-  tenantCatalogPermissions(limit: 500) { id resource action description supportedScopeTypes }
+  tenantDirectoryUsers(limit: 200) {
+    id
+    username
+    email
+    isActive
+  }
+  tenantDirectoryRoles(limit: 200) {
+    id
+    name
+    description
+    isSystemRole
+  }
+  tenantCatalogPermissions(limit: 500) {
+    id
+    resource
+    action
+    description
+    supportedScopeTypes
+  }
 }
 
 query RoleAccessConfiguration($roleId: ID!) {
-  permissionIdsForRole(roleId: $roleId)
-  permissionScopesForRole(roleId: $roleId) { resource action scopeType }
+  tenantRoleAccessConfiguration(roleId: $roleId) {
+    revision
+    permissionIds
+    scopes { resource action scopeType }
+  }
 }
 
-mutation SetRoleAccess($roleId: ID!, $permissionIds: [ID!]!, $scopes: [PermissionScopeAssignmentInput!]!) {
-  setRoleAccess(roleId: $roleId, permissionIds: $permissionIds, scopes: $scopes)
+mutation SetRoleAccess(
+  $roleId: ID!
+  $permissionIds: [ID!]!
+  $scopes: [PermissionScopeAssignmentInput!]!
+  $expectedRevision: Int!
+  $reason: String!
+) {
+  setRoleAccess(
+    roleId: $roleId
+    permissionIds: $permissionIds
+    scopes: $scopes
+    expectedRevision: $expectedRevision
+    reason: $reason
+  )
+}
+
+query EmployeeCodePolicy {
+  employeeCodePolicy {
+    prefix
+    padding
+    highWater
+    revision
+    preview
+    reviewRequired
+  }
+}
+
+mutation ConfigureEmployeeCodePolicy($input: ConfigureEmployeeCodePolicyInput!) {
+  configureEmployeeCodePolicy(input: $input) {
+    prefix
+    padding
+    highWater
+    revision
+    preview
+    reviewRequired
+  }
+}
+
+query TenantRoleControls {
+  tenantRoleControls {
+    id
+    name
+    isSystemRole
+    revision
+  }
+}
+
+mutation CreateTenantRole($name: String!, $reason: String!) {
+  createTenantRole(name: $name, reason: $reason) {
+    id
+    name
+    isSystemRole
+    revision
+  }
+}
+
+mutation RenameTenantRole($roleId: ID!, $name: String!, $expectedRevision: Int!, $reason: String!) {
+  renameTenantRole(
+    roleId: $roleId
+    name: $name
+    expectedRevision: $expectedRevision
+    reason: $reason
+  ) {
+    id
+    name
+    isSystemRole
+    revision
+  }
+}
+
+mutation ArchiveTenantRole($roleId: ID!, $expectedRevision: Int!, $reason: String!) {
+  archiveTenantRole(roleId: $roleId, expectedRevision: $expectedRevision, reason: $reason)
 }

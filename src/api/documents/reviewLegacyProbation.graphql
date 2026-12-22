@@ -1,0 +1,3 @@
+mutation ReviewLegacyProbation($input: ReviewLegacyProbationInput!) {
+  reviewLegacyProbation(input: $input)
+}

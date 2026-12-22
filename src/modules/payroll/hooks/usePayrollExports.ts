@@ -1,5 +1,5 @@
 import type { GraphQLClient } from 'graphql-request';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import {
   IndiaEpfMonthlyEcrPrepStubCsvDocument,
@@ -9,32 +9,15 @@ import {
   IndiaFyQuarterPayrollEmployeeTotalsCsvDocument,
   IndiaPfEsiMonthlySummaryCsvDocument,
   IndiaTdsMonthlySummaryCsvDocument,
-  PayrollBankTransferCsvDocument,
-  PayrollIndiaBulkNeftCreditCsvDocument,
 } from '../../../api/graphql/graphql';
 import { graphQlUserMessage } from '../../../utils/graphqlUserMessage';
 import { downloadCsv, monthToken } from '../payrollCsvDownload';
 import { indiaFyStartYearFromDate } from '../utils/indiaFy';
 
-export type MonthlyPayrollExportKey = 'tds' | 'pfEsi' | 'form24q' | 'epfEcr' | 'bank' | 'neft';
+import { usePayrollExportStatus } from './usePayrollExportStatus';
+
+export type MonthlyPayrollExportKey = 'tds' | 'pfEsi' | 'form24q' | 'epfEcr';
 export type FyPayrollExportKey = 'fyTotals' | 'fyQuarterTotals' | 'form16';
-
-type ExportStatus = Record<string, { exporting: boolean; error: string | null }>;
-
-const DEFAULT_MONTHLY_STATUS: ExportStatus = {
-  tds: { exporting: false, error: null },
-  pfEsi: { exporting: false, error: null },
-  form24q: { exporting: false, error: null },
-  epfEcr: { exporting: false, error: null },
-  bank: { exporting: false, error: null },
-  neft: { exporting: false, error: null },
-};
-
-const DEFAULT_FY_STATUS: ExportStatus = {
-  fyTotals: { exporting: false, error: null },
-  fyQuarterTotals: { exporting: false, error: null },
-  form16: { exporting: false, error: null },
-};
 
 export function usePayrollExports(
   client: GraphQLClient,
@@ -44,33 +27,16 @@ export function usePayrollExports(
   const [year, setYear] = useState(() => new Date().getFullYear());
   const [fyStartYear, setFyStartYear] = useState(() => indiaFyStartYearFromDate());
   const [fyQuarter, setFyQuarter] = useState(1);
-  const [monthlyStatus, setMonthlyStatus] = useState<ExportStatus>(DEFAULT_MONTHLY_STATUS);
-  const [fyStatus, setFyStatus] = useState<ExportStatus>(DEFAULT_FY_STATUS);
-
-  useEffect(() => {
-    setMonthlyStatus(DEFAULT_MONTHLY_STATUS);
-    setFyStatus(DEFAULT_FY_STATUS);
-  }, [enabled, ownerKey]);
+  const { monthlyStatus, fyStatus, updateMonthlyStatus, updateFyStatus } = usePayrollExportStatus(
+    enabled,
+    ownerKey
+  );
 
   const setLatestCyclePeriod = useCallback((cycle?: { month: number; year: number } | null) => {
     if (!cycle) return;
     setMonth(cycle.month);
     setYear(cycle.year);
   }, []);
-
-  const updateMonthlyStatus = useCallback(
-    (key: MonthlyPayrollExportKey, exporting: boolean, error: string | null) => {
-      setMonthlyStatus((current) => ({ ...current, [key]: { exporting, error } }));
-    },
-    []
-  );
-
-  const updateFyStatus = useCallback(
-    (key: FyPayrollExportKey, exporting: boolean, error: string | null) => {
-      setFyStatus((current) => ({ ...current, [key]: { exporting, error } }));
-    },
-    []
-  );
 
   const downloadMonthly = useCallback(
     async (key: MonthlyPayrollExportKey) => {
@@ -99,7 +65,7 @@ export function usePayrollExports(
             `india-form24q-salary-month-stub-${year}-${token}.csv`,
             res.indiaForm24QSalaryPaymentMonthlyStubCsv
           );
-        } else if (key === 'epfEcr') {
+        } else {
           const res = await client.request<{ indiaEpfMonthlyEcrPrepStubCsv: string }>(
             IndiaEpfMonthlyEcrPrepStubCsvDocument,
             { month, year }
@@ -107,21 +73,6 @@ export function usePayrollExports(
           downloadCsv(
             `india-epf-ecr-prep-stub-${year}-${token}.csv`,
             res.indiaEpfMonthlyEcrPrepStubCsv
-          );
-        } else if (key === 'bank') {
-          const res = await client.request<{ payrollBankTransferCsv: string }>(
-            PayrollBankTransferCsvDocument,
-            { month, year }
-          );
-          downloadCsv(`payroll-bank-transfer-${year}-${token}.csv`, res.payrollBankTransferCsv);
-        } else {
-          const res = await client.request<{ payrollIndiaBulkNeftCreditCsv: string }>(
-            PayrollIndiaBulkNeftCreditCsvDocument,
-            { month, year }
-          );
-          downloadCsv(
-            `payroll-india-bulk-neft-credit-${year}-${token}.csv`,
-            res.payrollIndiaBulkNeftCreditCsv
           );
         }
         updateMonthlyStatus(key, false, null);

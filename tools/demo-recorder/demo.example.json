@@ -39,5 +39,41 @@
     "purpose": "Demo training - client visit",
     "supportingFile": ""
   },
-  "payroll": { "payPeriodLabel": "", "financialYear": null }
+  "payroll": { "payPeriodLabel": "", "financialYear": null },
+  "assets": {
+    "categoryId": "",
+    "categoryName": "",
+    "categoryCode": "",
+    "namePrefix": "Demo asset",
+    "tagPrefix": "DEMO",
+    "serialPrefix": "",
+    "configurationInitial": "Memory: 16 GB\nStorage: 512 GB",
+    "configurationEdited": "Memory: 32 GB\nStorage: 1 TB",
+    "purchaseValue": "",
+    "purchaseDate": "",
+    "locationId": "",
+    "locationName": "",
+    "employeeId": "",
+    "employeeCode": "",
+    "employeeName": "",
+    "allocatedOn": "",
+    "expectedReturnOn": "",
+    "conditionAtAllocation": "Demo asset issued in good condition"
+  },
+  "projects": {
+    "projectName": "Demo project",
+    "projectRenamedName": "Demo project reviewed",
+    "taskName": "Demo task",
+    "taskRenamedName": "Demo task reviewed",
+    "employeeId": "",
+    "employeeLabel": "",
+    "expectedProjectCodes": null,
+    "allowEmptyAssignments": false,
+    "workDate": "",
+    "rejectionWorkDate": "",
+    "hours": "1.00",
+    "editedHours": "1.50",
+    "notes": "Demo training work",
+    "rejectionReason": "Demo correction required"
+  }
 }

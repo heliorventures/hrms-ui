@@ -1,16 +1,17 @@
-// @vitest-environment jsdom
-
-import { cleanup, render, screen } from '@testing-library/react';
+﻿// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { GraphQLClient } from 'graphql-request';
 import type { ComponentProps } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
 import LeaveBalancesSection from './LeaveBalancesSection';
 
+vi.mock('../../../contexts/AuthContext', () => ({ useAuth: () => ({ clientSession: null }) }));
 type LeaveBalancesModel = ComponentProps<typeof LeaveBalancesSection>['model'];
-
-const modelFor = (overrides: Partial<LeaveBalancesModel>): LeaveBalancesModel =>
+const modelFor = (client: GraphQLClient): LeaveBalancesModel =>
   ({
-    data: null,
+    client,
+    data: { leaveTypes: [], leavePolicies: [], holidayCalendars: [] },
     loading: false,
     error: null,
     provisionBusy: false,
@@ -26,73 +27,55 @@ const modelFor = (overrides: Partial<LeaveBalancesModel>): LeaveBalancesModel =>
       pending: '0',
       carried: '0',
     },
-    adjustmentForm: {
-      employeeId: '',
-      leaveTypeId: '',
-      year: '2026',
-      delta: '1',
-    },
+    adjustmentForm: { employeeId: '', leaveTypeId: '', year: '2026', delta: '1' },
     setBalanceForm: vi.fn(),
     setAdjustmentForm: vi.fn(),
     saveBalance: vi.fn(),
     adjustBalance: vi.fn(),
-    ...overrides,
-  }) as LeaveBalancesModel;
-
+  }) as unknown as LeaveBalancesModel;
 afterEach(cleanup);
 
-describe('LeaveBalancesSection employee picker availability', () => {
-  it('distinguishes initial loading and unavailable data from usable refresh data', () => {
-    const view = render(<LeaveBalancesSection model={modelFor({ loading: true })} />);
-
-    expect(screen.getAllByRole('status').map((status) => status.textContent)).toEqual([
-      'Loading employee options.',
-      'Loading employee options.',
-    ]);
-    expect(
-      screen.getAllByRole<HTMLSelectElement>('listbox').every((listbox) => listbox.disabled)
-    ).toBe(true);
-    expect(screen.queryAllByText('No employees found.')).toHaveLength(0);
-
-    view.rerender(
-      <LeaveBalancesSection model={modelFor({ error: 'Directory request failed.' })} />
-    );
-    expect(screen.getAllByRole('status').map((status) => status.textContent)).toEqual([
-      'Employee options could not be loaded. Refresh leave settings to try again.',
-      'Employee options could not be loaded. Refresh leave settings to try again.',
-    ]);
-
-    view.rerender(
-      <LeaveBalancesSection
-        model={modelFor({
-          loading: true,
-          error: 'Refresh failed.',
-          data: {
-            employees: [{ id: 'employee-1', employeeCode: 'E001', fullName: 'Asha Rao' }],
-            leaveTypes: [],
-            leavePolicies: [],
-            holidayCalendars: [],
-          },
-        })}
-      />
-    );
-    expect(screen.getAllByRole('status').map((status) => status.textContent)).toEqual([
-      '1 result available.',
-      '1 result available.',
-    ]);
-    expect(
-      screen.getAllByRole<HTMLSelectElement>('listbox').every((listbox) => !listbox.disabled)
-    ).toBe(true);
+it('lets both balance forms find an inactive employee using leave administration search', async () => {
+  const client = new GraphQLClient('https://example.invalid/graphql');
+  Object.defineProperty(client, 'request', {
+    value: vi.fn().mockResolvedValue({
+      leaveAdminEmployeeReferences: [
+        {
+          id: 'historical',
+          employeeCode: 'E101',
+          fullName: 'Historical Employee',
+          isActive: false,
+        },
+      ],
+    }),
   });
+  const model = modelFor(client);
+  render(<LeaveBalancesSection model={model} />);
+  const searches = screen.getAllByLabelText('Search employees');
+  fireEvent.change(searches[1], { target: { value: 'E101' } });
+  fireEvent.change(searches[2], { target: { value: 'E101' } });
+  await waitFor(() =>
+    expect(screen.getAllByRole('option', { name: /Historical Employee/ })).toHaveLength(2)
+  );
+  const employees = screen.getAllByLabelText('Employee');
+  fireEvent.change(employees[1], { target: { value: 'historical' } });
+  fireEvent.change(employees[2], { target: { value: 'historical' } });
+  expect(model.setBalanceForm).toHaveBeenCalledWith(
+    expect.objectContaining({ employeeId: 'historical' })
+  );
+  expect(model.setAdjustmentForm).toHaveBeenCalledWith(
+    expect.objectContaining({ employeeId: 'historical' })
+  );
+});
 
-  it('explains invariant balance recomputation without exposing a credit toggle', () => {
-    render(<LeaveBalancesSection model={modelFor({})} />);
-
-    expect(screen.queryByRole('checkbox', { name: /available balance/i })).toBeNull();
-    expect(
-      screen.getByText(
-        'Adjusts entitlement and consistently recomputes available balance from entitlement, carried forward, used, and pending days.'
-      )
-    ).toBeTruthy();
-  });
+it('explains invariant balance recomputation without exposing a credit toggle', () => {
+  render(
+    <LeaveBalancesSection model={modelFor(new GraphQLClient('https://example.invalid/graphql'))} />
+  );
+  expect(screen.queryByRole('checkbox', { name: /available balance/i })).toBeNull();
+  expect(
+    screen.getByText(
+      'Adjusts entitlement and consistently recomputes available balance from entitlement, carried forward, used, and pending days.'
+    )
+  ).toBeTruthy();
 });

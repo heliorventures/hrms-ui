@@ -1,5 +1,7 @@
 const ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const TASK_ID = /^[a-z0-9][a-z0-9-]{0,159}$/;
 const MEDIA = /^\/video-guides\/assets\/[a-f0-9]{64}\.(mp4|png|jpg|webp)$/;
+const CAPTION = /^\/video-guides\/assets\/[a-f0-9]{64}\.vtt$/;
 const DISCLOSURES = ['demo', 'sample-payroll', 'simulated-gps'];
 
 function text(value, maximum) {
@@ -25,6 +27,17 @@ function validVideo(video) {
     return false;
   if (typeof video.src !== 'string' || !MEDIA.test(video.src) || !video.src.endsWith('.mp4'))
     return false;
+  const versioned = ['captionSrc', 'transcript', 'contentVersion', 'taskId', 'language', 'sourceRun', 'recordedAt']
+    .some(field => video[field] !== undefined);
+  if (versioned && (
+    typeof video.captionSrc !== 'string' || !CAPTION.test(video.captionSrc)
+    || !Array.isArray(video.transcript) || video.transcript.length === 0
+    || video.transcript.length > 100 || !video.transcript.every(line => text(line, 4000))
+    || video.contentVersion !== video.src.split('/').pop().slice(0, 64)
+    || !text(video.taskId, 160) || !TASK_ID.test(video.taskId)
+    || video.language !== 'en' || !text(video.sourceRun, 80)
+    || !Number.isFinite(Date.parse(video.recordedAt))
+  )) return false;
   if (
     video.poster !== undefined &&
     (typeof video.poster !== 'string' || !MEDIA.test(video.poster) || video.poster.endsWith('.mp4'))

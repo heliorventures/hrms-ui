@@ -25,7 +25,37 @@ const ALL_SCOPE: readonly ExplicitPermissionScope[] = ['ALL'];
 const SELF_SCOPE: readonly ExplicitPermissionScope[] = ['SELF'];
 
 const CAPABILITY_ANY_RULES: Partial<Record<Capability, readonly Check[]>> = {
+  'route.probation.reviews': [
+    check(PERMISSIONS.employeeProbationManage, APPROVAL_SCOPE),
+    check(PERMISSIONS.employeeProbationHod, APPROVAL_SCOPE),
+    check(PERMISSIONS.employeeProbationHr, APPROVAL_SCOPE),
+  ],
+  'route.workplace.learning': [
+    check(PERMISSIONS.learningRead, SELF_SCOPE),
+    check(PERMISSIONS.learningManage, ALL_SCOPE),
+  ],
+  'route.payroll.pay': [
+    check(PERMISSIONS.payrollBankPrepare, ALL_SCOPE),
+    check(PERMISSIONS.payrollBankExport, ALL_SCOPE),
+    check(PERMISSIONS.payrollBankReconcile, ALL_SCOPE),
+    check(PERMISSIONS.payrollBankConfigure, ALL_SCOPE),
+    check(PERMISSIONS.payrollManage, ALL_SCOPE),
+    check(PERMISSIONS.payrollPrepare, ALL_SCOPE),
+    check(PERMISSIONS.payrollSubmit, ALL_SCOPE),
+    check(PERMISSIONS.payrollApprove, ALL_SCOPE),
+    check(PERMISSIONS.payrollGenerate, ALL_SCOPE),
+    check(PERMISSIONS.payrollRegisterExport, ALL_SCOPE),
+    check(PERMISSIONS.payrollReviewConfigure, ALL_SCOPE),
+    check(PERMISSIONS.payrollFnfPrepare, ALL_SCOPE),
+    check(PERMISSIONS.payrollFnfApprove, ALL_SCOPE),
+    check(PERMISSIONS.payrollFnfRecovery, ALL_SCOPE),
+    check(PERMISSIONS.payrollFnfCashSettle, ALL_SCOPE),
+    check(PERMISSIONS.payrollSalaryPaymentRefund, ALL_SCOPE),
+    check(PERMISSIONS.payrollFnfConfigure, ALL_SCOPE),
+  ],
   'route.admin.settings': [
+    check(PERMISSIONS.employeeProbationManage, ALL_SCOPE),
+    check(PERMISSIONS.sessionPolicyConfigure, ALL_SCOPE),
     check(PERMISSIONS.employeeManage, ALL_SCOPE),
     check(PERMISSIONS.employeeWrite, ALL_SCOPE),
     check(PERMISSIONS.roleManage, ALL_SCOPE),
@@ -46,6 +76,8 @@ const CAPABILITY_ANY_RULES: Partial<Record<Capability, readonly Check[]>> = {
     check(PERMISSIONS.expenseApprove, APPROVAL_SCOPE),
     check(PERMISSIONS.expenseManage, ALL_SCOPE),
     check(PERMISSIONS.expensePay, ALL_SCOPE),
+    check(PERMISSIONS.expenseTaxReview, ALL_SCOPE),
+    check(PERMISSIONS.expenseTaxConfigure, ALL_SCOPE),
     check(PERMISSIONS.travelRead, ANY_SCOPE),
     check(PERMISSIONS.travelSubmit, SELF_SCOPE),
     check(PERMISSIONS.travelApprove, APPROVAL_SCOPE),

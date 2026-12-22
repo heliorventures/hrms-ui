@@ -60,6 +60,6 @@ await generate({
   schema: text, documents: source,
   generates: { [resolve(root, 'src/api/loans') + '/']: {
     preset, presetConfig: { fragmentMasking: false, gqlTagName: 'loansGraphql' },
-    config: { onlyOperationTypes: true, useTypeImports: true, scalars: { JSON: 'unknown', DateTime: 'string', NaiveDate: 'string', UUID: 'string' } },
+    config: { enumType: 'native', onlyOperationTypes: true, useTypeImports: true, scalars: { JSON: 'unknown', DateTime: 'string', NaiveDate: 'string', UUID: 'string' } },
   } },
 }, true);

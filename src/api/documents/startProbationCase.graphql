@@ -1,0 +1,3 @@
+mutation StartProbationCase($input: StartProbationCaseInput!) {
+  startProbationCase(input: $input)
+}

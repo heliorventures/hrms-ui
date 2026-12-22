@@ -7,6 +7,7 @@ import {
   parseTimesheetHours,
   timesheetEntryCanDelete,
 } from '../timesheetRules';
+import { resolveTimesheetTaskName, type TimesheetTaskNames } from '../timesheetTaskNames';
 import type { EntryRow } from '../timesheetTypes';
 
 const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
@@ -17,6 +18,7 @@ interface CalendarCell {
 }
 
 interface TimesheetCalendarCardProps {
+  taskNames?: TimesheetTaskNames;
   calendarWeeks: CalendarCell[][];
   deleteBusyId: string | null;
   entriesByDate: Map<string, EntryRow[]>;
@@ -35,6 +37,7 @@ interface TimesheetCalendarCardProps {
 }
 
 const TimesheetCalendarCard = ({
+  taskNames = {},
   calendarWeeks,
   deleteBusyId,
   entriesByDate,
@@ -118,7 +121,11 @@ const TimesheetCalendarCard = ({
                         const summary = [
                           `${formatTimesheetHours(parseTimesheetHours(entry.hoursWorked))}h`,
                           entry.projectCode?.trim(),
-                          decoded.task.trim(),
+                          resolveTimesheetTaskName(
+                            taskNames,
+                            entry.projectCode,
+                            decoded.task
+                          ).trim(),
                         ]
                           .filter(Boolean)
                           .join(' - ');
@@ -217,7 +224,15 @@ const TimesheetCalendarCard = ({
                             ? entry.hoursWorked
                             : `${formatTimesheetHours(parsedHours)}h`;
                           const summary =
-                            [hours, entry.projectCode?.trim() || null, decoded.task?.trim() || null]
+                            [
+                              hours,
+                              entry.projectCode?.trim() || null,
+                              resolveTimesheetTaskName(
+                                taskNames,
+                                entry.projectCode,
+                                decoded.task
+                              ).trim() || null,
+                            ]
                               .filter(Boolean)
                               .join(' - ') || hours;
                           const editable = canEditRow(entry);

@@ -31,7 +31,7 @@ extend input SubmitTravelRequestInput {
 input UpsertExpenseCategoryAdminInput {
   id: ID
   name: String!
-  code: String!
+  code: String
   maxAmountPerClaim: String
 }
 

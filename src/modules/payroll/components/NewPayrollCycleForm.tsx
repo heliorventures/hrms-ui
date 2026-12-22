@@ -66,8 +66,9 @@ const NewPayrollCycleForm = ({
         className="min-w-0 w-full"
       />
       <Input
-        label="Payment Date (Optional)"
+        label="Payment Date"
         type="date"
+        required
         className="min-w-0 w-full"
         value={form.newCyclePayDate}
         onChange={(event) => onChange('newCyclePayDate', event.target.value)}

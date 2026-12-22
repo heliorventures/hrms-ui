@@ -1,0 +1,12 @@
+mutation SaveProbationPolicy($input: ConfigureProbationPolicyInput!) {
+  configureProbationPolicy(input: $input) {
+    id
+    version
+    durationMonths
+    topology
+    workflowId
+    effectiveFrom
+    applicabilityMode
+    employmentTypes
+  }
+}

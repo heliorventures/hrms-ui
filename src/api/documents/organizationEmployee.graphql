@@ -13,8 +13,12 @@ query OrganizationEmployeeChart {
   }
 }
 
-query OrganizationEmployeeDirectory($limit: Int! = 100, $after: String) {
-  employeeDirectoryPage(limit: $limit, after: $after) {
+query OrganizationEmployeeDirectory(
+  $limit: Int! = 100
+  $after: String
+  $sort: EmployeeDirectorySort! = DOJ_ASC
+) {
+  employeeDirectoryPage(limit: $limit, after: $after, sort: $sort) {
     rows {
       employeeId
       employeeCode

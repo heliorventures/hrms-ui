@@ -1,0 +1,16 @@
+query ProbationCase($employeeId: ID!) {
+  probationCase(employeeId: $employeeId) {
+    id
+    revision
+    state
+    eligibleFrom
+    baselineEligibleFrom
+    workflowStepId
+    assessment
+    recommendation
+    confirmationDate
+    releaseStatus
+    releaseReason
+    employeeRevision
+  }
+}

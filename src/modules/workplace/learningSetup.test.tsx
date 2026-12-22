@@ -36,9 +36,10 @@ beforeEach(() => {
 it('hides setup actions for narrow permission scope', async () => {
   state.scope = 'TEAM';
   renderPage(<LearningPage />);
-  await screen.findByText('No Skills Catalog.');
+  await screen.findByText('Learning access is unavailable.');
   expect(screen.queryByRole('button', { name: 'Create skill' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Create course' })).toBeNull();
+  expect(state.request).not.toHaveBeenCalled();
 });
 it('creates a skill and refreshes the catalog', async () => {
   renderPage(<LearningPage />);

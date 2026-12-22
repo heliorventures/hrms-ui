@@ -1,0 +1,20 @@
+[
+  ["employee-export", "Download permitted employee data", "EMPLOYEE", "/admin/employees", "employee:read", "src/modules/admin/components/EmployeeExportButton.tsx"],
+  ["employee-next-code", "Create an employee with the next code", "EMPLOYEE", "/admin/employees", "employee:manage", "src/modules/admin/components/CreateEmployeeModal.tsx"],
+  ["probation-case", "Start and extend probation", "EMPLOYEE", "/organization/employees", "employee:probation_manage", "src/modules/organization/employee-profile/components/ProbationManagement.tsx"],
+  ["probation-hod", "Review an employee confirmation", "EMPLOYEE", "/organization/employees", "employee:probation_hod", "src/modules/organization/employee-profile/components/ProbationWorkflow.tsx"],
+  ["probation-hr", "Confirm an employee and review leave release", "EMPLOYEE", "/organization/employees", "employee:probation_hr", "src/modules/organization/employee-profile/components/ProbationWorkflow.tsx"],
+  ["probation-legacy", "Review historical probation classification", "EMPLOYEE", "/organization/employees", "employee:probation_manage", "src/modules/organization/employee-profile/components/LegacyProbationReview.tsx"],
+  ["leave-half-day-transition", "Review historical leave days before activation", "LEAVE", "/admin/leave-settings", "leave:manage", "src/modules/admin/components/LeaveDayTransition.tsx"],
+  ["tenant-roles", "Create and maintain scoped company roles", "EMPLOYEE", "/hr/access", "role:manage", "src/modules/hr/components/TenantRoleLifecycle.tsx"],
+  ["payroll-review", "Review and submit the salary register", "PAYROLL", "/payroll/pay", "payroll:submit", "src/modules/payroll/PayrollPage.tsx"],
+  ["payroll-approve", "Approve and lock a salary register", "PAYROLL", "/payroll/pay", "payroll:approve", "src/modules/payroll/PayrollPage.tsx"],
+  ["payroll-generate", "Generate approved salary slips", "PAYROLL", "/payroll/pay", "payroll:generate", "src/modules/payroll/PayrollPage.tsx"],
+  ["bank-template", "Configure a salary CSV template", "PAYROLL", "/payroll/pay", "payroll:bank_configure", "src/modules/payroll/bank/BankTemplateEditor.tsx"],
+  ["bank-prepare", "Review and freeze a salary payment batch", "PAYROLL", "/payroll/pay", "payroll:bank_prepare", "src/modules/payroll/bank/BankBatchPrepare.tsx"],
+  ["bank-export", "Download a frozen salary CSV", "PAYROLL", "/payroll/pay", "payroll:bank_export", "src/modules/payroll/bank/BankBatchDetails.tsx"],
+  ["bank-reconcile", "Reconcile paid, failed and unknown salary payments", "PAYROLL", "/payroll/pay", "payroll:bank_reconcile", "src/modules/payroll/bank/BankReconcileForm.tsx"],
+  ["session-policy", "Configure the company login session policy", "EMPLOYEE", "/admin/settings", "session_policy:configure", "src/modules/admin/session-policy/SessionPolicyPanel.tsx"],
+  ["project-assignments", "Allocate permitted projects to employees", "ATTENDANCE", "/hr/timesheet-assignments", "timesheet:manage", "src/modules/hr/HrTimesheetProjectAssignmentsPage.tsx"],
+  ["fnf-review", "Review full and final settlement sources", "PAYROLL", "/workplace/onboarding", "payroll:fnf_prepare", "src/modules/loans/FnfFinanceReview.tsx"]
+]

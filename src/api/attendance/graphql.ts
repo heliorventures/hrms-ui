@@ -1,55 +1,17 @@
 /* eslint-disable */
-import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
-export type Maybe<T> = T | null;
-export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
-/** All built-in and custom scalars, mapped to their actual values */
-export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  /**
-   * Implement the DateTime<Utc> scalar
-   *
-   * The input/output is a string in RFC3339 format.
-   */
-  DateTime: { input: string; output: string; }
-  /**
-   * ISO 8601 calendar date without timezone.
-   * Format: %Y-%m-%d
-   *
-   * # Examples
-   *
-   * * `1994-11-13`
-   * * `2000-02-24`
-   */
-  NaiveDate: { input: string; output: string; }
-  /**
-   * ISO 8601 time without timezone.
-   * Allows for the nanosecond precision and optional leap second representation.
-   * Format: %H:%M:%S%.f
-   *
-   * # Examples
-   *
-   * * `08:59:60.123`
-   */
-  NaiveTime: { input: string; output: string; }
-};
-
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type AddManagedAttendanceSegmentInput = {
-  checkInDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkInTime: Scalars['NaiveTime']['input'];
-  checkOutDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkOutTime: Scalars['NaiveTime']['input'];
-  employeeId: Scalars['ID']['input'];
-  reason: Scalars['String']['input'];
-  workDate: Scalars['NaiveDate']['input'];
+  checkInDate?: string | null | undefined;
+  checkInTime: string;
+  checkOutDate?: string | null | undefined;
+  checkOutTime: string;
+  employeeId: string | number;
+  reason: string;
+  workDate: string;
 };
 
 /**
@@ -57,176 +19,129 @@ export type AddManagedAttendanceSegmentInput = {
  * Supply both actual dates for after-midnight or otherwise ambiguous wall times.
  */
 export type AddManualAttendanceSegmentInput = {
-  checkInDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkInTime: Scalars['NaiveTime']['input'];
-  checkOutDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkOutTime: Scalars['NaiveTime']['input'];
-  workDate: Scalars['NaiveDate']['input'];
-};
-
-export type CreateTimesheetEntryInput = {
-  description?: InputMaybe<Scalars['String']['input']>;
-  hoursWorked: Scalars['String']['input'];
-  projectCode?: InputMaybe<Scalars['String']['input']>;
-  workDate: Scalars['NaiveDate']['input'];
+  checkInDate?: string | null | undefined;
+  checkInTime: string;
+  checkOutDate?: string | null | undefined;
+  checkOutTime: string;
+  workDate: string;
 };
 
 /** Optional client GPS (browser / mobile) for the **current** punch (in or out). */
 export type PunchTodayInput = {
-  latitude?: InputMaybe<Scalars['Float']['input']>;
-  longitude?: InputMaybe<Scalars['Float']['input']>;
+  latitude?: number | null | undefined;
+  longitude?: number | null | undefined;
 };
 
 export type ScheduleAttendanceDayPolicyInput = {
   /** Tenant-local time in strict HH:mm format. */
-  boundaryTime: Scalars['String']['input'];
-  effectiveWorkDate: Scalars['NaiveDate']['input'];
-  expectedRevision: Scalars['Int']['input'];
+  boundaryTime: string;
+  effectiveWorkDate: string;
+  expectedRevision: number;
 };
 
 export type UpdateManagedAttendanceSegmentInput = {
-  checkInDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkInTime: Scalars['NaiveTime']['input'];
-  checkOutDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkOutTime: Scalars['NaiveTime']['input'];
-  expectedUpdatedAt: Scalars['DateTime']['input'];
-  id: Scalars['ID']['input'];
-  reason: Scalars['String']['input'];
-  workDate: Scalars['NaiveDate']['input'];
+  checkInDate?: string | null | undefined;
+  checkInTime: string;
+  checkOutDate?: string | null | undefined;
+  checkOutTime: string;
+  expectedUpdatedAt: string;
+  id: string | number;
+  reason: string;
+  workDate: string;
 };
 
 /** Correct the original completed or incomplete segment after client-side review. */
 export type UpdateManualAttendanceSegmentInput = {
-  checkInDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkInTime: Scalars['NaiveTime']['input'];
-  checkOutDate?: InputMaybe<Scalars['NaiveDate']['input']>;
-  checkOutTime: Scalars['NaiveTime']['input'];
-  id: Scalars['ID']['input'];
-  workDate: Scalars['NaiveDate']['input'];
-};
-
-export type UpdateTimesheetEntryInput = {
-  description?: InputMaybe<Scalars['String']['input']>;
-  hoursWorked: Scalars['String']['input'];
-  id: Scalars['ID']['input'];
-  projectCode?: InputMaybe<Scalars['String']['input']>;
-  workDate: Scalars['NaiveDate']['input'];
-};
-
-export type UpsertAttendanceAdjustmentPolicyInput = {
-  maxSelfAdjustDays: Scalars['Int']['input'];
-};
-
-export type UpsertAttendancePunchPolicyInput = {
-  ipAllowlist?: InputMaybe<Scalars['String']['input']>;
-  isEnforced: Scalars['Boolean']['input'];
-  maxDistanceMeters?: InputMaybe<Scalars['Int']['input']>;
-  siteLatitude?: InputMaybe<Scalars['Float']['input']>;
-  siteLongitude?: InputMaybe<Scalars['Float']['input']>;
-};
-
-export type UpsertHolidayCalendarInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  locationId?: InputMaybe<Scalars['ID']['input']>;
-  name: Scalars['String']['input'];
-  year: Scalars['Int']['input'];
-};
-
-export type UpsertHolidayDayInput = {
-  calendarId: Scalars['ID']['input'];
-  holidayDate: Scalars['NaiveDate']['input'];
-  holidayType?: InputMaybe<Scalars['String']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  name: Scalars['String']['input'];
-};
-
-export type UpsertTimesheetLockPolicyInput = {
-  editableWeekSpan: Scalars['Int']['input'];
-  lockApprovedEntries: Scalars['Boolean']['input'];
+  checkInDate?: string | null | undefined;
+  checkInTime: string;
+  checkOutDate?: string | null | undefined;
+  checkOutTime: string;
+  id: string | number;
+  workDate: string;
 };
 
 export type MyAttendanceBoardQueryVariables = Exact<{
-  fromDate: Scalars['NaiveDate']['input'];
-  toDate: Scalars['NaiveDate']['input'];
-  first?: InputMaybe<Scalars['Int']['input']>;
-  after?: InputMaybe<Scalars['String']['input']>;
+  fromDate: string;
+  toDate: string;
+  first?: number | null | undefined;
+  after?: string | null | undefined;
 }>;
 
 
-export type MyAttendanceBoardQuery = { __typename?: 'QueryRoot', shifts: Array<{ __typename?: 'Shift', id: string, name: string, startTime?: string | null, endTime?: string | null, workHours?: number | null, isNightShift: boolean }>, myAttendanceSummary: { __typename?: 'AttendancePeriodSummary', completedMinutes: number, workedDays: number, averageMinutes?: number | null, incompleteSegments: number }, myAttendance: { __typename?: 'AttendanceConnection', edges: Array<{ __typename?: 'AttendanceEdge', cursor: string, node: { __typename?: 'Attendance', id: string, employeeId: string, workDate: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, checkInLat?: string | null, checkInLng?: string | null, checkOutLat?: string | null, checkOutLng?: string | null, status?: string | null, source?: string | null, lateMinutes?: number | null } }>, pageInfo: { __typename?: 'AttendancePageInfo', endCursor?: string | null, hasNextPage: boolean } } };
+export type MyAttendanceBoardQuery = { shifts: Array<{ id: string, name: string, startTime: string | null, endTime: string | null, workHours: number | null, isNightShift: boolean }>, myAttendanceSummary: { completedMinutes: number, workedDays: number, averageMinutes: number | null, incompleteSegments: number }, myAttendance: { edges: Array<{ cursor: string, node: { id: string, employeeId: string, workDate: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, checkInLat: string | null, checkInLng: string | null, checkOutLat: string | null, checkOutLng: string | null, status: string | null, source: string | null, lateMinutes: number | null } }>, pageInfo: { endCursor: string | null, hasNextPage: boolean } } };
 
 export type AttendanceCurrentDayWindowQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AttendanceCurrentDayWindowQuery = { __typename?: 'QueryRoot', attendanceDayWindow: { __typename?: 'AttendanceDayWindow', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } };
+export type AttendanceCurrentDayWindowQuery = { attendanceDayWindow: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } };
 
 export type AttendanceCorrectionWindowsQueryVariables = Exact<{
-  workDate: Scalars['NaiveDate']['input'];
+  workDate: string;
 }>;
 
 
-export type AttendanceCorrectionWindowsQuery = { __typename?: 'QueryRoot', currentWindow: { __typename?: 'AttendanceDayWindow', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number }, selectedWindow: { __typename?: 'AttendanceDayWindow', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } };
+export type AttendanceCorrectionWindowsQuery = { currentWindow: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number }, selectedWindow: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } };
 
 export type AttendancePolicySettingsQueryVariables = Exact<{
-  slim?: Scalars['Int']['input'];
+  slim?: number;
 }>;
 
 
-export type AttendancePolicySettingsQuery = { __typename?: 'QueryRoot', attendanceDayPolicy: { __typename?: 'AttendanceDayPolicy', revision: number, initialized: boolean, legacyActivationPending: boolean, legacyActivationDate?: string | null, currentPolicy: { __typename?: 'AttendanceDayPolicyVersion', effectiveWorkDate: string, boundaryMinutes: number, timezone: string }, pendingPolicy?: { __typename?: 'AttendanceDayPolicyVersion', effectiveWorkDate: string, boundaryMinutes: number, timezone: string } | null, currentWindow: { __typename?: 'AttendanceDayWindow', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } }, attendancePunchPolicy: { __typename?: 'AttendancePunchPolicy', id?: string | null, tenantId: string, isEnforced: boolean, siteLatitude?: number | null, siteLongitude?: number | null, maxDistanceMeters?: number | null, ipAllowlist?: string | null, updatedAt?: string | null }, shifts: Array<{ __typename?: 'Shift', id: string, name: string, startTime?: string | null, endTime?: string | null, workHours?: number | null, isNightShift: boolean }> };
+export type AttendancePolicySettingsQuery = { attendanceDayPolicy: { revision: number, initialized: boolean, legacyActivationPending: boolean, legacyActivationDate: string | null, currentPolicy: { effectiveWorkDate: string, boundaryMinutes: number, timezone: string }, pendingPolicy: { effectiveWorkDate: string, boundaryMinutes: number, timezone: string } | null, currentWindow: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } }, attendancePunchPolicy: { id: string | null, tenantId: string, isEnforced: boolean, siteLatitude: number | null, siteLongitude: number | null, maxDistanceMeters: number | null, ipAllowlist: string | null, updatedAt: string | null }, shifts: Array<{ id: string, name: string, startTime: string | null, endTime: string | null, workHours: number | null, isNightShift: boolean }> };
 
 export type PreviewAttendanceDayPolicyQueryVariables = Exact<{
   input: ScheduleAttendanceDayPolicyInput;
 }>;
 
 
-export type PreviewAttendanceDayPolicyQuery = { __typename?: 'QueryRoot', previewAttendanceDayPolicy: { __typename?: 'AttendanceDayPolicyPreview', revision: number, transition: { __typename?: 'AttendanceDayWindow', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number }, following: { __typename?: 'AttendanceDayWindow', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } } };
+export type PreviewAttendanceDayPolicyQuery = { previewAttendanceDayPolicy: { revision: number, transition: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number }, following: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } } };
 
 export type ScheduleAttendanceDayPolicyMutationVariables = Exact<{
   input: ScheduleAttendanceDayPolicyInput;
 }>;
 
 
-export type ScheduleAttendanceDayPolicyMutation = { __typename?: 'MutationRoot', scheduleAttendanceDayPolicy: { __typename?: 'AttendanceDayPolicy', revision: number, initialized: boolean, legacyActivationPending: boolean, legacyActivationDate?: string | null, currentPolicy: { __typename?: 'AttendanceDayPolicyVersion', effectiveWorkDate: string, boundaryMinutes: number, timezone: string }, pendingPolicy?: { __typename?: 'AttendanceDayPolicyVersion', effectiveWorkDate: string, boundaryMinutes: number, timezone: string } | null, currentWindow: { __typename?: 'AttendanceDayWindow', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } } };
+export type ScheduleAttendanceDayPolicyMutation = { scheduleAttendanceDayPolicy: { revision: number, initialized: boolean, legacyActivationPending: boolean, legacyActivationDate: string | null, currentPolicy: { effectiveWorkDate: string, boundaryMinutes: number, timezone: string }, pendingPolicy: { effectiveWorkDate: string, boundaryMinutes: number, timezone: string } | null, currentWindow: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number } } };
 
 export type AttendancePunchDaySummaryQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AttendancePunchDaySummaryQuery = { __typename?: 'QueryRoot', punchDaySummary: { __typename?: 'PunchDaySummary', workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number, totalWorkedMinutes: number, openSegment?: { __typename?: 'Attendance', id: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, checkInLat?: string | null, checkInLng?: string | null, checkOutLat?: string | null, checkOutLng?: string | null, source?: string | null, status?: string | null } | null, segments: Array<{ __typename?: 'Attendance', id: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, checkInLat?: string | null, checkInLng?: string | null, checkOutLat?: string | null, checkOutLng?: string | null, source?: string | null, status?: string | null }> } };
+export type AttendancePunchDaySummaryQuery = { punchDaySummary: { workDate: string, startsAt: string, endsAt: string, timezone: string, boundaryMinutes: number, totalWorkedMinutes: number, openSegment: { id: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, checkInLat: string | null, checkInLng: string | null, checkOutLat: string | null, checkOutLng: string | null, source: string | null, status: string | null } | null, segments: Array<{ id: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, checkInLat: string | null, checkInLng: string | null, checkOutLat: string | null, checkOutLng: string | null, source: string | null, status: string | null }> } };
 
 export type AttendancePunchTodayMutationVariables = Exact<{
-  input?: InputMaybe<PunchTodayInput>;
+  input?: PunchTodayInput | null | undefined;
 }>;
 
 
-export type AttendancePunchTodayMutation = { __typename?: 'MutationRoot', punchToday: { __typename?: 'Attendance', id: string, workDate: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, checkInLat?: string | null, checkInLng?: string | null, checkOutLat?: string | null, checkOutLng?: string | null, source?: string | null, status?: string | null } };
+export type AttendancePunchTodayMutation = { punchToday: { id: string, workDate: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, checkInLat: string | null, checkInLng: string | null, checkOutLat: string | null, checkOutLng: string | null, source: string | null, status: string | null } };
 
 export type AttendanceAddManualSegmentMutationVariables = Exact<{
   input: AddManualAttendanceSegmentInput;
 }>;
 
 
-export type AttendanceAddManualSegmentMutation = { __typename?: 'MutationRoot', addManualAttendanceSegment: { __typename?: 'Attendance', id: string, workDate: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, source?: string | null, status?: string | null } };
+export type AttendanceAddManualSegmentMutation = { addManualAttendanceSegment: { id: string, workDate: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, source: string | null, status: string | null } };
 
 export type AttendanceUpdateManualSegmentMutationVariables = Exact<{
   input: UpdateManualAttendanceSegmentInput;
 }>;
 
 
-export type AttendanceUpdateManualSegmentMutation = { __typename?: 'MutationRoot', updateManualAttendanceSegment: { __typename?: 'Attendance', id: string, workDate: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, source?: string | null, status?: string | null } };
+export type AttendanceUpdateManualSegmentMutation = { updateManualAttendanceSegment: { id: string, workDate: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, source: string | null, status: string | null } };
 
 export type AttendanceAddManagedSegmentMutationVariables = Exact<{
   input: AddManagedAttendanceSegmentInput;
 }>;
 
 
-export type AttendanceAddManagedSegmentMutation = { __typename?: 'MutationRoot', addManagedAttendanceSegment: { __typename?: 'ManagedAttendance', id: string, employeeId: string, employeeName: string, employeeCode: string, workDate: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, status?: string | null, source?: string | null, regularizationStatus?: string | null, createdAt: string, updatedAt: string } };
+export type AttendanceAddManagedSegmentMutation = { addManagedAttendanceSegment: { id: string, employeeId: string, employeeName: string, employeeCode: string, workDate: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, status: string | null, source: string | null, regularizationStatus: string | null, createdAt: string, updatedAt: string } };
 
 export type AttendanceUpdateManagedSegmentMutationVariables = Exact<{
   input: UpdateManagedAttendanceSegmentInput;
 }>;
 
 
-export type AttendanceUpdateManagedSegmentMutation = { __typename?: 'MutationRoot', updateManagedAttendanceSegment: { __typename?: 'ManagedAttendance', id: string, employeeId: string, employeeName: string, employeeCode: string, workDate: string, checkInAt?: string | null, checkOutAt?: string | null, checkInTime?: string | null, checkOutTime?: string | null, status?: string | null, source?: string | null, regularizationStatus?: string | null, createdAt: string, updatedAt: string } };
+export type AttendanceUpdateManagedSegmentMutation = { updateManagedAttendanceSegment: { id: string, employeeId: string, employeeName: string, employeeCode: string, workDate: string, checkInAt: string | null, checkOutAt: string | null, checkInTime: string | null, checkOutTime: string | null, status: string | null, source: string | null, regularizationStatus: string | null, createdAt: string, updatedAt: string } };
 
 
 export const MyAttendanceBoardDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"MyAttendanceBoard"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"fromDate"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"NaiveDate"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"toDate"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"NaiveDate"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"first"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}},"defaultValue":{"kind":"IntValue","value":"50"}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"after"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"String"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"shifts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"limit"},"value":{"kind":"IntValue","value":"100"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"startTime"}},{"kind":"Field","name":{"kind":"Name","value":"endTime"}},{"kind":"Field","name":{"kind":"Name","value":"workHours"}},{"kind":"Field","name":{"kind":"Name","value":"isNightShift"}}]}},{"kind":"Field","name":{"kind":"Name","value":"myAttendanceSummary"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"fromDate"},"value":{"kind":"Variable","name":{"kind":"Name","value":"fromDate"}}},{"kind":"Argument","name":{"kind":"Name","value":"toDate"},"value":{"kind":"Variable","name":{"kind":"Name","value":"toDate"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"completedMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"workedDays"}},{"kind":"Field","name":{"kind":"Name","value":"averageMinutes"}},{"kind":"Field","name":{"kind":"Name","value":"incompleteSegments"}}]}},{"kind":"Field","name":{"kind":"Name","value":"myAttendance"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"fromDate"},"value":{"kind":"Variable","name":{"kind":"Name","value":"fromDate"}}},{"kind":"Argument","name":{"kind":"Name","value":"toDate"},"value":{"kind":"Variable","name":{"kind":"Name","value":"toDate"}}},{"kind":"Argument","name":{"kind":"Name","value":"first"},"value":{"kind":"Variable","name":{"kind":"Name","value":"first"}}},{"kind":"Argument","name":{"kind":"Name","value":"after"},"value":{"kind":"Variable","name":{"kind":"Name","value":"after"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"edges"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"cursor"}},{"kind":"Field","name":{"kind":"Name","value":"node"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"employeeId"}},{"kind":"Field","name":{"kind":"Name","value":"workDate"}},{"kind":"Field","name":{"kind":"Name","value":"checkInAt"}},{"kind":"Field","name":{"kind":"Name","value":"checkOutAt"}},{"kind":"Field","name":{"kind":"Name","value":"checkInTime"}},{"kind":"Field","name":{"kind":"Name","value":"checkOutTime"}},{"kind":"Field","name":{"kind":"Name","value":"checkInLat"}},{"kind":"Field","name":{"kind":"Name","value":"checkInLng"}},{"kind":"Field","name":{"kind":"Name","value":"checkOutLat"}},{"kind":"Field","name":{"kind":"Name","value":"checkOutLng"}},{"kind":"Field","name":{"kind":"Name","value":"status"}},{"kind":"Field","name":{"kind":"Name","value":"source"}},{"kind":"Field","name":{"kind":"Name","value":"lateMinutes"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"pageInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"endCursor"}},{"kind":"Field","name":{"kind":"Name","value":"hasNextPage"}}]}}]}}]}}]} as unknown as DocumentNode<MyAttendanceBoardQuery, MyAttendanceBoardQueryVariables>;

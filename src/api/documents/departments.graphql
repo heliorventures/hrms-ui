@@ -28,7 +28,28 @@ mutation CreateDepartment($input: CreateDepartmentInput!) {
 
 query EmployeeDepartmentReferences($page: PageInput, $search: String) {
   employeeDepartmentReferences(page: $page, search: $search) {
-    nodes { id name code parentDepartmentId }
-    pageInfo { totalCount totalPages currentPage perPage hasNextPage hasPrevPage }
+    nodes {
+      id
+      name
+      code
+      parentDepartmentId
+    }
+    pageInfo {
+      totalCount
+      totalPages
+      currentPage
+      perPage
+      hasNextPage
+      hasPrevPage
+    }
+  }
+}
+
+mutation RenameDepartment($id: ID!, $name: String!) {
+  renameDepartment(id: $id, name: $name) {
+    id
+    name
+    code
+    parentDepartmentId
   }
 }

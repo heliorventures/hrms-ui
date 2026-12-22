@@ -50,6 +50,7 @@ export default function AssetModal({
     purchaseValue: editing?.purchaseValue ?? '',
     purchaseDate: editing?.purchaseDate ?? '',
     locationId: editing?.locationId ?? '',
+    configurationDetails: editing?.configurationDetails ?? '',
   });
   const [errors, setErrors] = useState<FieldErrors<AssetFormValues>>({});
   const submit = async (event: FormEvent) => {
@@ -146,6 +147,19 @@ export default function AssetModal({
             setValues((current) => ({ ...current, purchaseDate: event.target.value }))
           }
         />
+        <label className="md:col-span-2">
+          <span>Configuration details</span>
+          <textarea
+            className="block w-full rounded border p-2"
+            value={values.configurationDetails}
+            onChange={(event) =>
+              setValues((current) => ({ ...current, configurationDetails: event.target.value }))
+            }
+          />
+          {errors.configurationDetails ? (
+            <span role="alert">{errors.configurationDetails}</span>
+          ) : null}
+        </label>
         <Select
           label="Location"
           value={values.locationId}

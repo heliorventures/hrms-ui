@@ -1,7 +1,9 @@
 import { useState } from 'react';
 
+import type { RbacAccessBoardQuery } from '../../api/rbac/graphql';
 import Card from '../../components/common/Card';
 import FeedbackToast from '../../components/common/FeedbackToast';
+import Input from '../../components/common/Input';
 import PageHeader from '../../components/common/PageHeader';
 import PageInformation from '../../components/common/PageInformation';
 import { useFeedbackState } from '../../hooks/useFeedbackState';
@@ -9,11 +11,46 @@ import { useGraphClient } from '../../hooks/useGraphClient';
 
 import RbacAccessTabs from './components/RbacAccessTabs';
 import RolePermissionsPanel from './components/RolePermissionsPanel';
+import TenantRoleLifecycle from './components/TenantRoleLifecycle';
 import UserRolesPanel from './components/UserRolesPanel';
 import type { RbacAccessTab } from './rbacTypes';
 import { useRbacDirectory } from './useRbacDirectory';
 import { useRbacRoleAccess } from './useRbacRoleAccess';
 import { useRbacUserRoles } from './useRbacUserRoles';
+
+const RoleEditor = ({
+  access,
+  roles,
+  reload,
+}: {
+  access: ReturnType<typeof useRbacRoleAccess>;
+  roles: RbacAccessBoardQuery['tenantDirectoryRoles'];
+  reload: () => Promise<void>;
+}) => (
+  <>
+    <TenantRoleLifecycle onChanged={reload} />
+    <Input
+      label="Access change reason"
+      value={access.reason}
+      onChange={(event) => access.setReason(event.target.value)}
+      maxLength={1000}
+      fullWidth
+    />
+    <RolePermissionsPanel
+      loading={access.loading}
+      permissionIds={access.permissionIds}
+      permissionsByResource={access.permissionsByResource}
+      roles={roles}
+      selectedRoleId={access.selectedRoleId}
+      scopeRows={access.scopeRows}
+      saving={access.saving}
+      onRoleChange={access.selectRole}
+      onSave={() => void access.save()}
+      onTogglePermission={access.toggle}
+      onScopeChange={access.changeScope}
+    />
+  </>
+);
 
 const HrAccessManagementPage = () => {
   const client = useGraphClient('client');
@@ -24,6 +61,21 @@ const HrAccessManagementPage = () => {
   const users = useRbacUserRoles(client, board, setError, setInfo);
   const access = useRbacRoleAccess(client, board, setError, setInfo);
   const roles = board?.tenantDirectoryRoles ?? [];
+  const editor =
+    tab === 'users' ? (
+      <UserRolesPanel
+        loading={users.loading}
+        roles={roles}
+        selectedRoleIds={users.roleIds}
+        selectedUserId={users.selectedUserId}
+        users={board?.tenantDirectoryUsers ?? []}
+        onSave={() => void users.save()}
+        onSelectUser={users.selectUser}
+        onToggleRole={users.toggle}
+      />
+    ) : (
+      <RoleEditor access={access} roles={roles} reload={reload} />
+    );
 
   return (
     <div className="space-y-4">
@@ -56,34 +108,7 @@ const HrAccessManagementPage = () => {
           setInfo(null);
         }}
       />
-      {loading && <p className="text-sm text-gray-500">Loading Directory...</p>}
-      {!loading && tab === 'users' && (
-        <UserRolesPanel
-          loading={users.loading}
-          roles={roles}
-          selectedRoleIds={users.roleIds}
-          selectedUserId={users.selectedUserId}
-          users={board?.tenantDirectoryUsers ?? []}
-          onSave={() => void users.save()}
-          onSelectUser={users.selectUser}
-          onToggleRole={users.toggle}
-        />
-      )}
-      {!loading && tab !== 'users' && (
-        <RolePermissionsPanel
-          loading={access.loading}
-          permissionIds={access.permissionIds}
-          permissionsByResource={access.permissionsByResource}
-          roles={roles}
-          selectedRoleId={access.selectedRoleId}
-          scopeRows={access.scopeRows}
-          saving={access.saving}
-          onRoleChange={access.selectRole}
-          onSave={() => void access.save()}
-          onTogglePermission={access.toggle}
-          onScopeChange={access.changeScope}
-        />
-      )}
+      {loading ? <p className="text-sm text-content-muted">Loading Directory...</p> : editor}
     </div>
   );
 };

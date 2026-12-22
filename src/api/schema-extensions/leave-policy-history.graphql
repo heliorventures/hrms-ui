@@ -1,0 +1,74 @@
+type LeavePolicyHistoryVersion {
+  id: ID!
+  effectiveFrom: NaiveDate!
+  mode: String!
+  rate: String!
+  expiryMode: String!
+  reason: String!
+}
+extend type Query {
+  leavePolicyHistory(leaveTypeId: ID!): [LeavePolicyHistoryVersion!]!
+}
+extend type Mutation {
+  reviewLeavePolicyCorrection(input: ReviewLeavePolicyCorrectionInput!): ID!
+  correctLeaveHistory(
+    employeeId: ID!
+    leaveTypeId: ID!
+    policyCorrectionIds: [ID!]!
+    requestId: ID!
+    reason: String!
+    reviewed: JSON!
+  ): ID!
+  snapshotLeavePolicyHistory(
+    policyId: ID!
+    effectiveFrom: NaiveDate!
+    expiryMode: String!
+    reason: String!
+  ): ID!
+  reviewLeaveYearClose(
+    employeeId: ID!
+    leaveTypeId: ID!
+    year: Int!
+    policyVersionId: ID!
+    openingCarry: String!
+    used: String!
+    reserved: String!
+    encashed: String!
+    reason: String!
+  ): ID!
+  reviewLeavePeriodPolicy(
+    employeeId: ID!
+    leaveTypeId: ID!
+    period: NaiveDate!
+    reason: String!
+  ): Boolean!
+}
+input ReviewLeavePolicyCorrectionInput {
+  originalVersionId: ID!
+  mode: String!
+  rate: String!
+  carryEnabled: Boolean!
+  maxCarryDays: String
+  expiryMode: String!
+  reason: String!
+}
+type LeavePolicyCorrection {
+  id: ID!
+  originalVersionId: ID!
+  effectiveFrom: NaiveDate!
+  revision: Int!
+  mode: String!
+  rate: String!
+  carryEnabled: Boolean!
+  maxCarryDays: String
+  expiryMode: String!
+  reason: String!
+}
+extend type Query {
+  leavePolicyCorrections(leaveTypeId: ID!): [LeavePolicyCorrection!]!
+  leaveHistoryCorrectionPreview(
+    employeeId: ID!
+    leaveTypeId: ID!
+    policyCorrectionIds: [ID!]!
+  ): JSON!
+}

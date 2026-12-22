@@ -1,5 +1,3 @@
-/* Guides are silent demonstrations with captions burned into the video. */
-/* eslint-disable jsx-a11y/media-has-caption */
 import { useEffect, useRef, useState } from 'react';
 
 import Button from '../../components/common/Button';
@@ -64,8 +62,15 @@ const VideoGuidePlayer = ({ video }: { video: VideoGuide }) => {
         className="aspect-video max-h-[65vh] w-full rounded-xl bg-slate-950"
       >
         <source src={video.src} type="video/mp4" />
+        <track kind="captions" src={video.captionSrc} srcLang="en" label="English" />
         Your browser does not support video playback.
       </video>
+      {video.transcript ? (
+        <details className="mt-3 text-sm">
+          <summary>Read transcript</summary>
+          <p className="mt-2 whitespace-pre-line">{video.transcript.join('\n\n')}</p>
+        </details>
+      ) : null}
       {failed ? (
         <p role="alert" className="mt-3 text-sm text-status-danger">
           This video could not be loaded. Please refresh or try again later.
@@ -74,6 +79,7 @@ const VideoGuidePlayer = ({ video }: { video: VideoGuide }) => {
       <div className="mt-3 flex flex-wrap justify-between gap-2 text-sm text-content-muted">
         <span>
           {DISCLOSURES[video.disclosure]} · {Math.ceil(video.durationSeconds)} seconds
+          {video.recordedAt ? ` · Recorded ${new Date(video.recordedAt).toLocaleDateString()}` : ''}
         </span>
         <span role="status">{message}</span>
       </div>

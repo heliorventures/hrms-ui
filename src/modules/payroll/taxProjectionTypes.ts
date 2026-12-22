@@ -52,10 +52,14 @@ export interface DraftCalculation {
 }
 export interface PayrollDraft {
   cycle_id: string;
+  year?: number;
+  month?: number;
   revision: number;
   fingerprint: string;
   can_finalize: boolean;
   finalization_block_reason?: string | null;
+  review?: PayrollReviewState | null;
+  register?: PayrollRegister | null;
   employees: {
     employee_id: string;
     employee_label?: string;
@@ -68,4 +72,47 @@ export interface PayrollDraft {
       arrears?: { id: string; amount: string; reason: string | null }[];
     } | null;
   }[];
+}
+
+export interface PayrollReviewState {
+  status: 'SUBMITTED' | 'APPROVED_LOCKED' | 'REJECTED' | 'GENERATED';
+  revision: number;
+  fingerprint: string;
+  prepared_by: string | null;
+  approved_by: string | null;
+  policy_revision: number;
+  single_operator: boolean;
+  reason: string;
+}
+
+export interface PayrollRegister {
+  cycle_id: string;
+  revision: number;
+  fingerprint: string;
+  register_fingerprint: string;
+  period: string;
+  approval_policy_revision: number;
+  currency: string;
+  status: string;
+  total_count: number;
+  offset: number;
+  columns: string[];
+  rows: {
+    employee_id: string;
+    employee: string;
+    outcome: string;
+    reason: string | null;
+    values: Record<string, string>;
+    evidence: unknown;
+  }[];
+  totals: Record<string, string>;
+}
+
+export interface PayrollReviewPermissions {
+  configure?: boolean;
+  prepare: boolean;
+  submit: boolean;
+  approve: boolean;
+  generate: boolean;
+  export: boolean;
 }

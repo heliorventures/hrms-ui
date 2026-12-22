@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 
+import Button from '../../../components/common/Button';
 import Select from '../../../components/common/Select';
 import { usePageTabs } from '../../../hooks/usePageTabs';
 import { PageWorkspaceContext } from '../../../navigation/pageWorkspaceContext';
@@ -15,6 +16,7 @@ interface WorkspaceSectionsProps {
   model: AssetsWorkspaceModel;
   canManageAssets: boolean;
   canReadInventory: boolean;
+  canViewOwnAssets: boolean;
   onCreateAsset: () => void;
   onEditAsset: (row: AssetRow) => void;
   onRetireAsset: (row: AssetRow) => void;
@@ -80,6 +82,30 @@ const InventoryPanels = (props: WorkspaceSectionsProps & { activeTab: string }) 
   );
 };
 
+const AssetAssignmentViewFilter = ({
+  model,
+  canReadInventory,
+  canViewOwnAssets,
+}: Pick<WorkspaceSectionsProps, 'model' | 'canReadInventory' | 'canViewOwnAssets'>) =>
+  canReadInventory && canViewOwnAssets ? (
+    <div role="group" aria-label="Assignment view" className="mb-3 flex gap-2">
+      <Button
+        size="sm"
+        variant={model.selfOnly ? 'outline' : 'primary'}
+        onClick={() => model.setSelfOnly(false)}
+      >
+        All assignments
+      </Button>
+      <Button
+        size="sm"
+        variant={model.selfOnly ? 'primary' : 'outline'}
+        onClick={() => model.setSelfOnly(true)}
+      >
+        My Assets
+      </Button>
+    </div>
+  ) : null;
+
 const AssetsWorkspaceSections = (props: WorkspaceSectionsProps) => {
   const { model, canManageAssets, canReadInventory } = props;
   const workspace = useContext(PageWorkspaceContext);
@@ -120,17 +146,24 @@ const AssetsWorkspaceSections = (props: WorkspaceSectionsProps) => {
         hidden={activeTab !== 'assignments'}
         tabIndex={0}
       >
+        <AssetAssignmentViewFilter
+          model={model}
+          canReadInventory={canReadInventory}
+          canViewOwnAssets={props.canViewOwnAssets}
+        />
         <AssetAllocationsSection
           rows={model.activeAssignments}
           filter={model.allocationFilter}
           pageInfo={model.allocationPageInfo}
           loading={model.loading.allocations}
           error={model.errors.allocations}
-          canManage={canManageAssets}
-          canReadInventory={canReadInventory}
+          canManage={canManageAssets && !model.selfOnly}
+          canReadInventory={canReadInventory && !model.selfOnly}
           onFilterChange={model.setAllocationFilter}
           onAssign={props.onAssign}
           onReturn={props.onReturn}
+          onAccept={model.acceptAsset}
+          busyAction={model.busyAction}
         />
       </div>
       <div

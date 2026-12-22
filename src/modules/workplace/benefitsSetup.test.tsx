@@ -68,7 +68,7 @@ describe('benefit setup save', () => {
           title: 'Create type',
           mutation: SaveBenefitType,
           fields: [],
-          values: { name: '  Medical  ', code: 'MED', category: '' },
+          values: { name: '  Medical  ', category: '' },
         }}
         onClose={close}
         onSaved={refresh}
@@ -78,7 +78,7 @@ describe('benefit setup save', () => {
     await screen.findByRole('button', { name: 'Retry refresh' });
     expect(request).toHaveBeenCalledWith(SaveBenefitType, {
       id: null,
-      input: { name: 'Medical', code: 'MED', category: null },
+      input: { name: 'Medical', category: null },
     });
     expect(close).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Retry refresh' }));

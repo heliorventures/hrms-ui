@@ -52,6 +52,9 @@ export const ConfirmJoinedModal = (props: ConfirmModalProps) => {
     >
       <fieldset disabled={props.busy} className="space-y-4">
         <p className="text-sm text-content-secondary">Candidate: {props.candidate?.email}</p>
+        <p className="text-sm text-content-secondary">
+          Employee code will be allocated automatically.
+        </p>
         {props.error ? (
           <FeedbackToast variant={'error'} messageKey={props.error}>
             {props.error}
@@ -76,13 +79,6 @@ const EmploymentFields = (props: ConfirmModalProps) => {
   return (
     <>
       {' '}
-      <Input
-        label="Employee code"
-        required
-        fullWidth
-        value={props.draft.employeeCode}
-        onChange={(event) => props.onChange({ ...props.draft, employeeCode: event.target.value })}
-      />
       <Input
         label="Date of joining"
         required

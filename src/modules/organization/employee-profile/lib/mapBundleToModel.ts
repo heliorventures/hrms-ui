@@ -1,7 +1,4 @@
-import type {
-  EmployeePrivateProfileQuery,
-  PayrollEmploymentHistoryQuery,
-} from '../../../../api/graphql/graphql';
+import type { PayrollEmploymentHistoryQuery } from '../../../../api/graphql/graphql';
 import { employeeStatusForDisplay } from '../../../employeeStatus';
 import type { EmployeeProfileLocationQuery } from '../profileDocuments';
 import type {
@@ -213,7 +210,7 @@ export function mapBundleToEmployeeProfileModel(
   }
 
   const documents: DocumentRow[] = (bundle.employeeDocuments ?? []).map(
-    (d: NonNullable<EmployeePrivateProfileQuery['employeeDocuments']>[number]) => {
+    (d: NonNullable<EmployeeProfileLocationQuery['employeeDocuments']>[number]) => {
       const uploadedBy =
         d.uploadedByUserId && emp.userId && d.uploadedByUserId === emp.userId ? 'EMPLOYEE' : 'HR';
       return {
